@@ -11,7 +11,7 @@ module Maintenance
     Maintenance::Inventory Maintenance::Shipments Maintenance::ShipmentExpenseCandidates Maintenance::BatchesBackfill
     Maintenance::Sales Maintenance::SalesRecalculate
     Maintenance::Money Maintenance::CashCounts Maintenance::Expenses
-    Maintenance::SingleFarm Maintenance::PlotsFromLots Maintenance::LoansToCashBox
+    Maintenance::SingleFarm Maintenance::PlotsFromLots Maintenance::LoansToCashBox Maintenance::OriginFromLots
   ].freeze
 
   def self.tasks = TASKS.map(&:constantize)

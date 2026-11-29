@@ -77,6 +77,7 @@ module Sales
         return @shipment.save if (@invoice_ids.empty? && @conversion_ids.empty?) || !lots_from_invoices?
 
         chosen_lots = @shipment.batch_ids
+        @shipment.warehouse ||= Warehouse.main!
         saved = Shipment.transaction do
           lot = ShipmentLot.new(shipment: @shipment, invoice_ids: @invoice_ids, invoices: policy_scope(Invoice), user: Current.user,
                                 percents: params.dig(:shipment, :invoice_percents)&.permit(*@invoice_ids)&.to_h || {},

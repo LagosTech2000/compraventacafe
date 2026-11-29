@@ -307,6 +307,35 @@ es:
       success: "Combustible del día cerrado."
     destroy:
       success: "Combustible del día reabierto."
+  satisfaction_surveys:
+    audit_label: "Encuesta de conformidad de %{name}"
+    show:
+      title: "¿Cómo va el sistema?"
+      intro: "Ya trabajan con %{modules}. Queremos saber si el sistema ya cubre lo que necesitan en su día a día."
+      agreement: "Al estar de acuerdo con el sistema se puede proceder a crear y firmar el contrato de finalización y empezar a gozar los 3 meses de soporte gratis."
+      agreement_help: "Si algo falta, díganlo aquí con el mayor detalle posible: cada cosa por separado."
+      satisfied_question: "¿Están satisfechos con el sistema?"
+      complete_question: "¿Lo sienten completo?"
+      "yes": "Sí"
+      "no": "No"
+      missing_title: "¿Qué falta para que esté completo?"
+      missing_help: "Una cosa por fila: qué tipo de cosa es, en qué módulo, qué tan urgente y qué necesitan exactamente (qué pantalla, qué dato, qué debería pasar)."
+      add_item: "Agregar otra"
+      pick: "Selecciona…"
+      description_placeholder: "Ej.: En Nueva compra, que avise si el productor ya vendió hoy en otra bodega."
+      comments: "Comentarios (opcional)"
+      comments_placeholder: "Lo que quieran agregar."
+      later: "Responder después"
+      submit: "Enviar"
+      preview: "Prueba: así la ven los administradores. Al enviarla no se guarda nada."
+      preview_sent: "Prueba: no se guardó nada."
+    thanks:
+      title: "¡Gracias!"
+      agreed: "Nos pondremos en contacto para preparar el contrato de finalización."
+      pending: "Trabajaremos en lo que nos dijeron que falta y les avisaremos."
+      close: "Cerrar"
+    postpone:
+      success: "Se la volveremos a mostrar más adelante."
   sessions:
     new:
       title: "Iniciar sesión"
@@ -741,6 +770,21 @@ es:
         payments_none: "%{count} abonos con café → sin cuenta (%{amount})."
         box_after: "%{box} quedaría en %{balance} hasta su próximo arqueo."
         done: "Listo: %{loans} préstamos y %{payments} abonos cambiaron de cuenta; la cuenta de préstamos quedó desactivada."
+      shipments_origin_from_lots:
+        title: "Salidas sin báscula local: toman el peso de sus lotes"
+        what: "A cada salida guardada sin báscula local que tiene lotes le pone como báscula local las libras brutas y netas de sus lotes, como a las nuevas. Si está vendida, su venta se recalcula con ese peso."
+        after: "Esas salidas sacan su café del inventario, tienen diferencia con el comprador y merma 0. Sus sacos locales quedan vacíos: se pueden escribir editándola."
+        risk: "Bajo, se puede deshacer."
+        title_section: "Salidas sin báscula local con lotes"
+        found:
+          zero: "No hay salidas sin báscula local con lotes."
+          one: "1 salida tomaría el peso de sus lotes."
+          other: "%{count} salidas tomarían el peso de sus lotes."
+        line: "Remisión %{number} · %{date} → %{gross} lb brutas · %{net} lb netas %{sale}"
+        with_sale: "(recalcula la venta %{number})"
+        done:
+          one: "1 salida tomó el peso de sus lotes."
+          other: "%{count} salidas tomaron el peso de sus lotes."
   money_movements:
     invoice: "Factura %{number}"
     processing_cost: "%{concept} · proceso %{number}"
@@ -2233,6 +2277,13 @@ es:
         paid: "La venta está cobrada."
     home:
       index:
+        cushion:
+          label: "Ver las cifras"
+          normal: "Modo normal"
+          cushion: "Modo colchón"
+          title: "Colchón de decimales"
+          totals: "%{pounds} lb · %{quintals} QQ · %{money}"
+          help: "Lo que no se ve en las cifras enteras de esta página: los decimales que se cortaron, sumados (lo de «Hoy» también está en la temporada, así que cuenta dos veces). Solo esta página cambia; las demás pantallas siguen con decimales."
         whats_next: "Qué sigue"
         whats_next_help: "La venta del café en cuatro pasos. Lo resaltado tiene trabajo pendiente."
         today: "Hoy, %{date}"
@@ -2774,6 +2825,9 @@ es:
         nothing: "Todavía no lleva café marcado."
         carries: "Lleva %{gross} lb brutas · %{net} lb netas."
         against: "La báscula local da %{gross} lb brutas (%{percent} %) contra eso."
+        shrink: "Merma: %{gross} lb brutas · %{net} lb netas (%{percent} %): las compras dicen más que la báscula local."
+        gain: "Pesó más: %{gross} lb brutas · %{net} lb netas (%{percent} %) más que lo que dicen las compras."
+        shrink_from_lots: "Sin báscula local: su peso es el de lo que lleva, sin merma."
         lot_observations: "Armado al registrar la salida, con las facturas de «¿Qué café lleva?»."
         process_lot_observations: "Armado al procesar café, con las facturas de «¿Qué café lleva?»."
         lot_error: "No se pudo armar el lote: %{message}"
@@ -2868,7 +2922,10 @@ es:
         batch_pounds: "%{gross} lb brutas · %{net} lb netas"
         no_batches: "No hay lotes libres de este estado del café en esta bodega. Crea uno con «Nuevo lote»."
         skip_origin: "Sin báscula local (solo administradores)"
-        skip_origin_help: "La salida se guarda sin peso ni sacos locales: no saca café del inventario y no tiene diferencia entre básculas hasta que alguien escriba la báscula local editando la salida."
+        skip_origin_help: "La báscula local toma el peso de los lotes y las facturas que lleva (brutas y netas): sin merma. Escribe los sacos que lleva el vehículo."
+        lots_sacks: "Sacos que lleva el vehículo"
+        lots_sacks_help: "Salen en la remisión. El peso local es el de sus lotes."
+        origin_from_lots: "Esta salida no pasó por la báscula local: su peso es el de sus lotes."
         complete_origin: "Esta salida se registró sin báscula local: escribe su peso para completarla."
         new_buyer: "Nuevo comprador"
         transport: "Transporte"
@@ -2912,6 +2969,7 @@ es:
         edit: "Editar"
         remission: "Imprimir remisión"
         origin_missing: "Esta salida se registró sin báscula local: no ha sacado café del inventario y no tiene diferencia entre básculas hasta que se complete."
+        origin_from_lots: "Báscula local: tomada de sus lotes (no pasó por la báscula local)."
         complete_origin: "Completar báscula local"
         void: "Anular"
         confirm_void: "¿Anular esta salida? Su café vuelve al inventario. No se puede deshacer."
@@ -3157,7 +3215,7 @@ es:
         title_advance: "Aplicar el anticipo %{number} de %{buyer}"
         title_sale: "Aplicar anticipos a la venta %{number}"
         help_advance: "Marca las ventas y escribe qué % del anticipo toma cada una; al lado sale el dinero que equivale y lo que le queda a la venta. Se le cobra «con anticipo»: no mueve dinero."
-        help_sale: "Marca los anticipos y escribe qué % de cada uno se aplica a esta venta. Un anticipo de un banco paga ventas de cualquier comprador."
+        help_sale: "Marca los anticipos y escribe qué % de cada uno se aplica a esta venta. Salen los de su comprador y los de los bancos (un banco paga ventas de cualquier comprador)."
         advance_room: "Anticipo de %{amount} · saldo %{balance} (%{percent} libre)."
         sale_room: "Venta de %{buyer} · falta por cobrar %{due}."
         mark_column: "Marcar"
@@ -4081,6 +4139,7 @@ es:
       destroy:
         success: "Arqueo quitado."
       list:
+        count: "%{count} arqueos: desliza la lista para ver los de antes."
         title: "Arqueos"
         help: "Lo que se contó contra el saldo del sistema ese día. La diferencia entra a la cuenta como ajuste (desde el 20/11/2026); si faltó dinero, sale en rojo. Solo se quita el último."
         new: "Hacer arqueo"
@@ -4339,6 +4398,9 @@ es:
         promissory_note: "Pagaré"
         loan_contract: "Contrato"
         label: "Imprimir %{document} del préstamo %{number}"
+        given:
+          promissory_note: "✓ Se le otorgó el pagaré"
+          loan_contract: "✓ Se le otorgó el contrato"
         blank: "El documento todavía no tiene texto: un administrador lo escribe en Administración → Documentos privados."
         count:
           zero: "No se ha impreso"
@@ -6607,6 +6669,14 @@ es:
           - "Los préstamos que todavía no vencen no cuentan hasta que se paguen o venzan."
           - "Sin préstamos que cuenten, aparece «Sin historial»."
     screens:
+      satisfaction_surveys:
+        show:
+          title: "¿Cómo va el sistema?"
+          summary: "Cuéntennos si están satisfechos con el sistema y si lo sienten completo; si algo falta, cada cosa por separado y con detalle."
+          steps:
+            - "Respondan las dos preguntas."
+            - "Si no lo sienten completo, escriban lo que falta: tipo, módulo, urgencia y qué necesitan exactamente. «Agregar otra» suma más."
+            - "Toquen «Enviar», o «Responder después» para verla otro día."
       sessions:
         form:
           title: "Iniciar sesión"
@@ -6807,6 +6877,13 @@ es:
             tips:
               - "Lo que pasa después sobre algo del día cerrado sí entra: el pago de hoy de una factura vieja o el peso en destino de una salida que salió ese día."
               - "Solo el usuario principal reabre el último día cerrado, con motivo; queda en la auditoría."
+        satisfaction_responses:
+          index:
+            title: "Encuesta de conformidad"
+            summary: "La encuesta que sale a los administradores para saber si están satisfechos y si el sistema está completo. Solo la ve el usuario principal."
+            steps:
+              - "«Ver la encuesta (prueba)» la abre como la verán los administradores; enviarla en prueba no guarda nada."
+              - "Abajo salen las respuestas: quién, cuándo, si están satisfechos, si lo sienten completo y lo que falta."
         control_centers:
           show:
             title: "Centro de control"
@@ -7337,6 +7414,7 @@ es:
             tips:
               - "El inventario sube con cada compra y baja con cada salida, en libras netas por estado del café."
               - "Si hay salidas con una diferencia de peso mayor a la tolerancia, sale un aviso con el enlace a ellas."
+              - "«Modo colchón» (arriba, cada usuario el suyo): las libras, los quintales y los lempiras del Resumen salen sin decimales y al pie, en «Colchón de decimales», lo que se cortó. Solo cambia esta página."
         shipments:
           index:
             title: "Salidas de vehículos"
@@ -8852,11 +8930,28 @@ es:
         success: "Día %{date} cerrado."
       reopen:
         success: "Día %{date} reabierto."
+    satisfaction_responses:
+      index:
+        title: "Encuesta de conformidad"
+        waiting: "Sale sola a los administradores desde el %{date}, al entrar, hasta que alguien la responda. Nunca habla de fechas ni plazos."
+        answered: "Ya la respondieron: no sale a nadie más."
+        preview: "Ver la encuesta (prueba)"
+        responses: "Respuestas"
+        empty: "Todavía nadie la ha respondido."
+        satisfied:
+          "true": "Satisfechos"
+          "false": "No satisfechos"
+        complete:
+          "true": "Lo sienten completo"
+          "false": "Falta algo"
+        postponed: "La dejaron para después"
+        postponed_line: "%{name}: el %{date}"
     control_centers:
       tabs:
         label: "Partes del Centro de control"
         features: "Desarrollos cotizados aparte"
         maintenance: "Mantenimiento de datos"
+        survey: "Encuesta de conformidad"
       show:
         title: "Centro de control"
         help: "Los desarrollos que se cotizan aparte: cuáles están activos, sus horas, lo útiles que son y su precio. Uno apagado no existe para nadie más que para ti. Solo tú ves esta página."
@@ -9553,6 +9648,12 @@ es:
       coffee_batch:
         one: "Lote"
         other: "Lotes"
+      satisfaction_response:
+        one: "Encuesta de conformidad"
+        other: "Encuestas de conformidad"
+      satisfaction_response_item:
+        one: "Lo que falta"
+        other: "Lo que falta"
       daily_close_confirmation:
         one: "Confirmación de cierre diario"
         other: "Confirmaciones de cierre diario"
@@ -9943,6 +10044,7 @@ es:
         observations: "Observaciones"
         active: "Activo"
       shipment:
+        origin_from_lots: "Báscula local tomada de los lotes"
         active_sale_line: "Venta activa"
         shrink_reason: "Motivo de la merma"
         difference_reason: "Motivo de la diferencia con el comprador"
@@ -10189,6 +10291,29 @@ es:
         supply_id: "Insumo"
         quantity: "Cantidad"
         amount: "Costo (L)"
+      satisfaction_response:
+        user: "Respondió"
+        user_id: "Respondió"
+        satisfied: "Satisfechos"
+        complete: "Completo"
+        comments: "Comentarios"
+        items: "Lo que falta"
+      satisfaction_response_item:
+        satisfaction_response: "Encuesta"
+        satisfaction_response_id: "Encuesta"
+        kind: "Tipo"
+        kind/feature: "Funcionalidad"
+        kind/validation: "Validación"
+        kind/tool: "Herramienta"
+        kind/report: "Reporte"
+        kind/other: "Otro"
+        module_key: "Módulo"
+        module_key/general: "General (todo el sistema)"
+        urgency: "Urgencia"
+        urgency/high: "Alta"
+        urgency/medium: "Media"
+        urgency/low: "Baja"
+        description: "¿Qué necesitan?"
       daily_close_confirmation:
         module_key: "Módulo"
         day: "Día"
@@ -10419,6 +10544,8 @@ es:
         user_id: "Imprimió"
         body: "Texto impreso"
       user:
+        survey_postponed_on: "Encuesta pospuesta el"
+        sales_cushion: "Modo colchón en el Resumen de Comercialización"
         webauthn_id: "Identificador de huellas"
         name: "Nombre completo"
         email_address: "Correo electrónico"
@@ -11024,6 +11151,10 @@ es:
           attributes:
             day:
               taken: "ya tiene su cierre de combustible: no se hace dos veces"
+        satisfaction_response:
+          attributes:
+            items:
+              blank: "faltan: si no lo sienten completo, digan qué falta"
         daily_close_confirmation:
           attributes:
             day:
@@ -11162,6 +11293,7 @@ es:
               received: "La salida ya se pesó en destino: ya no cambia. Para corregirla, primero quita la báscula del comprador."
               sold_destination: "La salida está en una venta, que cobra con la báscula del comprador: quítala de la venta o anula la venta antes de quitar esa báscula."
               carrier_and_driver: "Lleva un transportista o un motorista, no los dos."
+              skip_needs_lots: "Sin báscula local: marca los lotes o las facturas que lleva; su peso es el de la báscula local."
               has_batches: "La salida tiene lotes: su estado del café y su bodega no cambian. Quita sus lotes primero."
               batches_gone: "Alguno de los lotes elegidos ya no existe."
               lot_invoices_unavailable: "Alguna de las facturas elegidas ya no está libre o es de otro estado del café o de otra bodega: revisa «¿Qué café lleva?»."
@@ -11217,6 +11349,7 @@ es:
           attributes:
             base:
               sale_voided: "La venta está anulada."
+              other_buyer: "El anticipo es de %{buyer}: solo paga sus propias ventas (los de un banco pagan cualquiera)."
             percent:
               over_advance: "pasa de lo libre del anticipo (%{free})"
             amount:

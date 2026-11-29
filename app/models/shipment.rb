@@ -9,9 +9,10 @@
 # between both scales is shown, and stands out when it passes the
 # tolerance of the site settings. A sale (Sale) charges the destination net.
 #
-# Administrators may leave the local scale empty (Fernando, 2026-11-12):
-# then it takes no coffee out of the stock and has no difference between
-# scales until someone completes it (#origin_missing?), even once sold.
+# Administrators may leave the local scale out (Fernando, 2026-11-12). Since
+# 2026-11-29 its weight is then its lots' (#origin_from_lots: gross and net
+# of the lots it carries, the sacks typed; no shrink); it needs lots or
+# invoices. Before, it stayed empty (#origin_missing?) until completed.
 #
 # Stages: in transit → received (weighed at destination) → sold; or voided.
 # Weights are kept as calculated: they change only when an input does.
@@ -93,7 +94,8 @@ class Shipment < ApplicationRecord
   # enter it (Fernando, 2026-11-18): never blocks otherwise; the detail
   # says what is missing (#missing_reasons).
   validate :reasons_given, if: :asking_reasons
-  with_options unless: :origin_left_empty? do
+  validate :lots_for_the_weight, if: :skipping_origin?
+  with_options unless: -> { origin_left_empty? || origin_from_lots? } do
     validates :origin_gross_weight, numericality: { greater_than: 0, less_than: MAX_WEIGHT }
     validates :origin_sacks, numericality: { only_integer: true, greater_than: 0, less_than: MAX_SACKS }
     validate :inputs_of_origin
@@ -107,10 +109,12 @@ class Shipment < ApplicationRecord
 
   # First: by weighings, the local gross weight and sacks come from them.
   before_validation { self.warehouse ||= Warehouse.main! if new_record? }
+  before_validation :scale_back, if: :scale_given?
   before_validation :clear_origin, if: :skipping_origin?
-  before_validation :sum_weighings, unless: :origin_left_empty?
+  before_validation :origin_from_its_lots, if: -> { skipping_origin? || (origin_from_lots? && @batch_ids) }
+  before_validation :sum_weighings, unless: -> { origin_left_empty? || origin_from_lots? }
   before_validation :clear_unused_inputs
-  before_validation -> { calculate("origin") }, if: -> { !origin_left_empty? && recalculate?("origin") }
+  before_validation -> { calculate("origin") }, if: -> { !origin_left_empty? && !origin_from_lots? && recalculate?("origin") }
   before_validation -> { calculate("destination") }, if: -> { recalculate?("destination") }
   before_validation :assign_season
   # The employee chosen as driver wins over a name typed.
@@ -357,7 +361,7 @@ class Shipment < ApplicationRecord
     def clear_unused_inputs
       SIDES.each do |side|
         next if side == "destination" && !destination_entered?
-        next if side == "origin" && origin_left_empty?
+        next if side == "origin" && (origin_left_empty? || origin_from_lots?)
 
         if cherry?
           self["#{side}_humidity_percent"] = self["#{side}_damage_percent"] = nil
@@ -487,6 +491,33 @@ class Shipment < ApplicationRecord
 
     def skipping_origin? = ActiveModel::Type::Boolean.new.cast(skip_origin) && origin_skippable.present?
 
+    # An administrator unchecked «Sin báscula local» on one that took its
+    # lots' weight: the local scale typed counts again.
+    def scale_given? = origin_from_lots? && origin_skippable.present? && skip_origin.present? && !ActiveModel::Type::Boolean.new.cast(skip_origin)
+
+    def scale_back
+      self.origin_from_lots = false
+      self.origin_net_weight = nil if origin_net_weight == origin_net_weight_in_database
+    end
+
+    # Its lots' gross and net pounds are the local scale's (Fernando,
+    # 2026-11-29); the sacks stay as typed. No humidity, damage nor tare:
+    # its net comes from its purchases.
+    def origin_from_its_lots
+      totals = CoffeeBatch::Totals.by_batch(batch_ids)
+      self.origin_from_lots = true
+      self.origin_weight_mode = "single"
+      %w[humidity_percent damage_percent yield_factor tare].each { self["origin_#{it}"] = nil }
+      self.origin_gross_weight = totals.values.sum(0.to_d, &:gross).round(2)
+      self.origin_net_weight = totals.values.sum(0.to_d, &:net).round(2)
+    end
+
+    def lots_for_the_weight
+      errors.add(:base, :skip_needs_lots) if batch_ids.blank?
+      errors.add(:origin_sacks, :blank) if origin_sacks.blank?
+      errors.add(:origin_sacks, :invalid) if origin_sacks.present? && !(origin_sacks.positive? && origin_sacks < MAX_SACKS)
+    end
+
     # Empty and staying so: an administrator chose it, or it was saved empty
     # and nothing of the local scale comes now (an arrival, another edit).
     def origin_left_empty?
@@ -496,9 +527,11 @@ class Shipment < ApplicationRecord
       origin_gross_weight.blank? && origin_sacks.blank? && kept_weighings.empty?
     end
 
-    # Without the local scale: nothing of it is kept.
+    # Without the local scale: nothing of it is kept but the sacks typed.
     def clear_origin
+      sacks = origin_sacks
       ORIGIN_COLUMNS.each { self[it] = nil }
+      self.origin_sacks = sacks
       self.origin_weight_mode = "single"
       weighings.each(&:mark_for_destruction)
     end

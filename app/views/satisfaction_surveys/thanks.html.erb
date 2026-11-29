@@ -1,0 +1,9 @@
+<% content_for :title, t(".title") %>
+<div class="max-w-2xl space-y-4" data-satisfaction-survey-thanks>
+  <% if @preview %>
+    <p class="flash-notice" role="status"><%= t("satisfaction_surveys.show.preview_sent") %></p>
+  <% end %>
+  <h1 class="text-2xl font-bold"><%= t(".title") %></h1>
+  <p><%= t(@response.satisfied && @response.complete ? ".agreed" : ".pending") %></p>
+  <%= cancel_button root_path, label: t(".close") %>
+</div>

@@ -34,7 +34,10 @@ RSpec.describe "What coffee a shipment carries", type: :system do
     end
 
     fill_in "shipment_origin_gross_weight", with: "990"
-    expect(page).to have_css("[data-shipment-coffee-target='total']", text: "−10.00 lb brutas (−1.00 %)")
+    # The shrink as it is typed (Fernando, 2026-11-29): the purchases − the local scale.
+    expect(page).to have_css("[data-shipment-coffee-target='shrink']", text: "Merma: 10.00 lb brutas")
+    fill_in "shipment_origin_gross_weight", with: "1010"
+    expect(page).to have_css("[data-shipment-coffee-target='shrink']", text: "Pesó más: 10.00 lb brutas")
 
     # A % per invoice (Fernando, 2026-11-20): half of the old one.
     fill_in "carry_percent_invoice_#{old.id}", with: "50"

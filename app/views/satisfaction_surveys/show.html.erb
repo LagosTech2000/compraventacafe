@@ -1,0 +1,73 @@
+<% content_for :title, t(".title") %>
+<%# The satisfaction survey (Fernando, 2026-11-29). It never speaks of dates or deadlines. %>
+<% modules = (AppModule::KEYS - %w[administration]).map { AppModule.human_name(it) }.to_sentence %>
+<% kinds = SatisfactionResponseItem::KINDS.map { [ SatisfactionResponseItem.human_attribute_name("kind/#{it}"), it ] } %>
+<% urgencies = SatisfactionResponseItem::URGENCIES.map { [ SatisfactionResponseItem.human_attribute_name("urgency/#{it}"), it ] } %>
+<% module_options = SatisfactionResponseItem::MODULES.map { [ it == "general" ? SatisfactionResponseItem.human_attribute_name("module_key/general") : AppModule.human_name(it), it ] } %>
+<div class="max-w-3xl space-y-5" data-controller="satisfaction-survey" data-satisfaction-survey-preview-value="<%= @preview.present? %>"
+     data-satisfaction-survey-postpone-url-value="<%= postpone_satisfaction_survey_path %>">
+  <% if @preview %>
+    <p class="flash-notice" role="status"><%= t(".preview") %></p>
+  <% end %>
+  <div>
+    <h1 class="text-2xl font-bold"><%= t(".title") %></h1>
+    <p class="mt-2 text-ink-muted"><%= t(".intro", modules:) %></p>
+  </div>
+  <div class="panel border-l-4 border-l-primary p-4">
+    <p class="font-semibold"><%= t(".agreement") %></p>
+    <p class="mt-1 text-sm text-ink-muted"><%= t(".agreement_help") %></p>
+  </div>
+
+  <%= form_with model: @response, url: satisfaction_survey_path(preview: (@preview ? 1 : nil)), class: "space-y-5",
+        data: { controller: "form-validation", action: "submit->satisfaction-survey#submitted" } do |form| %>
+    <%= render "shared/form_errors", record: @response %>
+    <% { satisfied: :satisfied_question, complete: :complete_question }.each do |field, question| %>
+      <fieldset>
+        <legend class="field-label"><%= t(".#{question}") %></legend>
+        <div class="flex flex-wrap gap-4">
+          <% [ [ true, :yes ], [ false, :no ] ].each do |value, label| %>
+            <label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
+              <%= form.radio_button field, value, required: true, class: "size-4 accent-primary",
+                    data: (field == :complete ? { satisfaction_survey_target: "complete", action: "satisfaction-survey#toggle" } : {}) %>
+              <%= t(".#{label}") %>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+    <% end %>
+
+    <%# What is missing, each thing apart, as specific as possible. %>
+    <section class="space-y-3" data-satisfaction-survey-target="missing" hidden>
+      <div>
+        <h2 class="font-semibold"><%= t(".missing_title") %></h2>
+        <p class="text-sm text-ink-muted"><%= t(".missing_help") %></p>
+      </div>
+      <div class="space-y-3" data-satisfaction-survey-target="items">
+        <%= form.fields_for :items do |item_form| %>
+          <%= render "satisfaction_surveys/item_fields", form: item_form, kinds:, urgencies:, module_options: %>
+        <% end %>
+      </div>
+      <template data-satisfaction-survey-target="template">
+        <%= form.fields_for :items, SatisfactionResponseItem.new, child_index: "NEW_RECORD" do |item_form| %>
+          <%= render "satisfaction_surveys/item_fields", form: item_form, kinds:, urgencies:, module_options: %>
+        <% end %>
+      </template>
+      <button type="button" class="btn btn-sm" data-action="satisfaction-survey#add"><%= t(".add_item") %></button>
+    </section>
+
+    <div>
+      <%= form.label :comments, t(".comments"), class: "field-label" %>
+      <%= form.text_area :comments, rows: 3, maxlength: 2_000, class: "field-input", placeholder: t(".comments_placeholder") %>
+    </div>
+
+    <div class="flex flex-wrap justify-end gap-3">
+      <% unless @preview %>
+        <button type="submit" form="satisfaction-postpone" class="btn" formnovalidate><%= t(".later") %></button>
+      <% end %>
+      <%= form.submit t(".submit"), class: "btn btn-primary" %>
+    </div>
+  <% end %>
+  <% unless @preview %>
+    <%= form_with url: postpone_satisfaction_survey_path, method: :post, id: "satisfaction-postpone", data: { action: "submit->satisfaction-survey#submitted" } do %><% end %>
+  <% end %>
+</div>

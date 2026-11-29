@@ -11,9 +11,10 @@ import { Controller } from "@hotwired/stimulus"
 // that goes in. A shipment also lists finished processes, below the
 // invoices (Fernando, 2026-11-22).
 export default class extends Controller {
-  static targets = ["item", "empty", "total", "percent", "processes"]
+  static targets = ["item", "empty", "total", "percent", "processes", "shrink"]
   static values = { today: String, lastDepartures: Object, texts: Object,
-                    scope: { type: String, default: "shipment" }, stateField: { type: String, default: "coffee_state" } }
+                    scope: { type: String, default: "shipment" }, stateField: { type: String, default: "coffee_state" },
+                    shrinkTolerance: Number }
 
   connect() {
     this.form = this.element.closest("form")
@@ -23,6 +24,9 @@ export default class extends Controller {
     }
     this.form?.addEventListener("change", this.onChange)
     this.form?.addEventListener("input", this.onChange)
+    // The local scale's net, as its preview computes it (weighing_calculator_controller.js).
+    this.onWeighed = () => this.summing()
+    this.form?.addEventListener("weighing-calculator:weighed", this.onWeighed)
     this.pounds = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     this.filter()
   }
@@ -30,6 +34,7 @@ export default class extends Controller {
   disconnect() {
     this.form?.removeEventListener("change", this.onChange)
     this.form?.removeEventListener("input", this.onChange)
+    this.form?.removeEventListener("weighing-calculator:weighed", this.onWeighed)
   }
 
   current() {
@@ -116,6 +121,7 @@ export default class extends Controller {
       .concat(lots.map((item) => ({ gross: parseFloat(item.dataset.gross) || 0, net: parseFloat(item.dataset.net) || 0 })))
     const gross = shares.reduce((total, share) => total + share.gross, 0)
     const net = shares.reduce((total, share) => total + share.net, 0)
+    this.showShrink(gross, net)
     if (!(gross > 0)) {
       this.totalTarget.textContent = this.textsValue.nothing
       this.totalTarget.classList.remove("text-danger")
@@ -123,7 +129,8 @@ export default class extends Controller {
     }
     let text = this.textsValue.carries.replace("%{gross}", this.pounds.format(gross)).replace("%{net}", this.pounds.format(net))
     const local = parseFloat(this.form?.querySelector(`[name='${this.scopeValue}[origin_gross_weight]']`)?.value)
-    if (local > 0) {
+    // With the shrink box (a shipment), the local scale is said there.
+    if (local > 0 && !this.hasShrinkTarget) {
       const difference = Math.round((local - gross) * 100) / 100
       const percent = Math.round((difference * 10000) / gross) / 100
       const sign = (value) => (value > 0 ? "+" : value < 0 ? "−" : "")
@@ -132,5 +139,38 @@ export default class extends Controller {
         .replace("%{percent}", `${sign(percent)}${this.pounds.format(Math.abs(percent))}`)
     }
     this.totalTarget.textContent = text
+  }
+
+  // Merma (Fernando, 2026-11-29: «si pongo el peso de las compras y la
+  // báscula local, es la merma»): what it carries − the local scale, gross
+  // and net, its % over the net it carries; red past the shrink tolerance.
+  // Without the local scale, its weight is its lots': no shrink.
+  showShrink(gross, net) {
+    if (!this.hasShrinkTarget) return
+    const field = this.form?.querySelector(`[name='${this.scopeValue}[origin_gross_weight]']`)
+    const skipping = this.form?.querySelector(`[name='${this.scopeValue}[skip_origin]'][type=checkbox]`)?.checked
+    const local = parseFloat(field?.value)
+    const scale = this.form && this.application.getControllerForElementAndIdentifier(this.form, "weighing-calculator")
+    const localNet = scale?.lastNet
+    this.shrinkTarget.classList.remove("text-danger")
+    if (skipping && gross > 0) {
+      this.shrinkTarget.hidden = false
+      this.shrinkTarget.textContent = this.textsValue.from_lots
+      return
+    }
+    if (!(gross > 0) || !(local > 0) || field?.disabled) {
+      this.shrinkTarget.hidden = true
+      return
+    }
+    const shrinkGross = Math.round((gross - local) * 100) / 100
+    const shrinkNet = localNet === null || localNet === undefined ? null : Math.round((net - localNet) * 100) / 100
+    const percent = shrinkNet !== null && net > 0 ? Math.round((shrinkNet * 10000) / net) / 100 : null
+    const text = (shrinkNet ?? shrinkGross) < 0 ? this.textsValue.gain : this.textsValue.shrink
+    this.shrinkTarget.textContent = text
+      .replace("%{gross}", this.pounds.format(Math.abs(shrinkGross)))
+      .replace("%{net}", shrinkNet === null ? "—" : this.pounds.format(Math.abs(shrinkNet)))
+      .replace("%{percent}", percent === null ? "—" : this.pounds.format(Math.abs(percent)))
+    this.shrinkTarget.hidden = false
+    if (this.shrinkToleranceValue > 0 && percent !== null && Math.abs(percent) > this.shrinkToleranceValue) this.shrinkTarget.classList.add("text-danger")
   }
 }

@@ -64,6 +64,8 @@ Rails.application.routes.draw do
     # Centro de control (only User::DATA_EXPORTER_ID): the developments
     # quoted apart (PaidFeature) and the data maintenance tasks.
     resource :control_center, only: :show
+    # The satisfaction survey's answers and its test (Fernando, 2026-11-29).
+    resources :satisfaction_responses, path: "control-center/survey", only: :index
     # The day closed for the whole business (Fernando, 2026-11-18).
     resources :day_closes, only: %i[ index create ], controller: "business_day_closes" do
       member { patch :reopen }
@@ -114,6 +116,8 @@ Rails.application.routes.draw do
   # Comercialización (Fernando, 2026-10-23): vehicles leave with coffee for a
   # buyer, are weighed again there, and are sold and collected.
   namespace :sales do
+    # «Modo colchón» of the Resumen, each user's (Fernando, 2026-11-29).
+    resource :cushion_mode, only: :update
     root "home#index"
     # «Nueva salida»: to sell, to process or to another warehouse.
     resource :departure, only: :new
@@ -271,6 +275,10 @@ Rails.application.routes.draw do
 
   # «Confirmar cierre» of a daily close and the day's fuel close (Fernando, 2026-11-23).
   resources :daily_close_confirmations, only: %i[ create destroy ]
+  # The satisfaction survey, in the modal (Fernando, 2026-11-29).
+  resource :satisfaction_survey, only: %i[ show create ] do
+    post :postpone
+  end
   resources :fuel_day_closes, only: %i[ create destroy ]
 
   namespace :loans do

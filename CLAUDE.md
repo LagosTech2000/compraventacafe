@@ -877,6 +877,14 @@ El primer administrador se crea con `db:seed` leyendo `ADMIN_NAME`,
   insignias llevan borde (se leen aunque el navegador no imprima fondos);
   `print-exact` conserva los colores del logo. Un spec revisa el
   encabezado en cada impreso (`spec/requests/printables_spec.rb`).
+  **Nada se corta en papel** (Fernando, 2026-11-29: el estado de cuenta
+  perdía su historial desde la segunda hoja): las pestañas ocultas se
+  imprimen con una regla **dentro de `@layer base`** (el `[hidden]` de
+  Tailwind es `!important` en esa capa y le gana a uno fuera de ella); lo
+  que se desplaza en pantalla (`overflow-*`, `max-h-*`) se imprime
+  completo; las celdas de las tablas se ajustan al ancho de la hoja y una
+  fila no se parte; con una ventana abierta se imprime **la de más
+  arriba, completa**, y no la página de atrás.
 - `raise_on_missing_translations` está activo en desarrollo y test: una clave
   que falte en `es.yml` rompe la página o el spec.
 - El nombre del negocio, su ubicación, su RTN y su logo se configuran en
@@ -1306,6 +1314,23 @@ de la solicitud (hoy tardan menos de 1 s). Correr `batches:backfill` y
 `purchases:assign_single_farm` en producción espera la aprobación del
 cliente.
 
+**Encuesta de conformidad** (`SatisfactionResponse` +
+`SatisfactionResponseItem`, Fernando, 2026-11-29): desde el
+**2026-12-07** (`SatisfactionResponse::STARTS_ON`) les sale sola a los
+**administradores** (nunca al usuario 1), en la ventana, al abrir una lista
+o un detalle (nunca sobre un formulario; `satisfaction_survey_src` en el
+layout): si están satisfechos, si lo sienten completo y, si no, **lo que
+falta, cada cosa por separado** (tipo: funcionalidad, validación,
+herramienta, reporte u otro; módulo; urgencia; descripción de al menos 15
+letras) y comentarios. Dice que al estar de acuerdo se puede crear y firmar
+el contrato de finalización y empezar los 3 meses de soporte gratis, y
+**nunca menciona fechas ni plazos**. «Responder después» (o cerrarla) la
+deja hasta el día siguiente para ese usuario (`User#survey_postponed_on`);
+**cuando alguien la envía, no sale a nadie más**. En el Centro de control,
+pestaña «Encuesta de conformidad» (solo el usuario 1): «Ver la encuesta
+(prueba)» la abre como la ven los administradores sin guardar nada, y abajo
+las respuestas y quién la pospuso.
+
 **Cierres diarios** (Compra de café, Comercialización y Préstamos;
 Fernando, 2026-11-23): flechas al día anterior y siguiente junto a la fecha
 (`shared/_day_picker`, nunca después de hoy); **«Confirmar cierre»**
@@ -1399,7 +1424,10 @@ es llenar su carpeta, no crearla.
   que ven el préstamo; al pasar el puntero, **solo administradores** ven
   las últimas `PrivateDocumentPrint::HISTORY_SIZE` (fecha y usuario; abren
   el impreso), en una tarjeta fija en pantalla (`print_count_controller.js`)
-  que la tabla no corta. Papel carta, con el membrete.
+  que la tabla no corta. Papel carta, con el membrete. **En papel** (un
+  estado de cuenta, la lista impresa) no salen el botón ni el contador:
+  solo «✓ Se le otorgó el pagaré» / «… el contrato» si ya se imprimió
+  (Fernando, 2026-11-29); si no, nada.
 - El estado de cuenta de un productor lleva «Ver productor» (su página en
   Compra de café), para quien ve ese módulo.
 
@@ -1775,7 +1803,11 @@ contado/crédito, forma de pago) [CONFIRMADO]:
   `shipment_coffee_controller.js`), con «Compras de hoy», «Desde la última
   salida» (de ese estado y bodega), «Todo» y «Ninguna», y lo que lleva
   (estas facturas y los lotes marcados) contra las brutas de la báscula
-  local. **También los procesos terminados** (Fernando, 2026-11-22: «en
+  local. **La merma al escribir** (Fernando, 2026-11-29): bajo lo que
+  lleva, «Merma: X lb brutas · Y lb netas (Z %)» (o «Pesó más…») contra la
+  báscula local y las netas de su vista previa
+  (`weighing-calculator:weighed`, `shipment_coffee_controller.js#showShrink`),
+  en rojo si pasa la tolerancia de merma. **También los procesos terminados** (Fernando, 2026-11-22: «en
   salida seleccionar procesos»), en su propia tabla debajo de las facturas,
   del estado y la bodega de la salida, con su «Lleva (%)»
   (`ShipmentLot.process_options`, `CoffeeBatchConversion`); **el lote toma
@@ -1785,6 +1817,18 @@ contado/crédito, forma de pago) [CONFIRMADO]:
   `CoffeeBatchInvoice`), junto con la salida o nada
   (`ShipmentsController#save_with_lot`). Para quien puede armar lotes con
   facturas. La pantalla de Lotes queda para los casos especiales.
+- **Modo colchón** (Fernando, 2026-11-29) [CONFIRMADO: un switch por
+  usuario; solo el Resumen de Comercialización]: arriba del Resumen, «Modo
+  normal» / «Modo colchón» (`User#sales_cushion`,
+  `sales/cushion_modes#update`). En modo colchón las **libras, quintales y
+  lempiras** de esa página salen **sin decimales, cortados hacia el cero**
+  (5.86 → 5; −5.86 → −5) y al pie, **«Colchón de decimales»**, la suma de
+  todo lo cortado por unidad, con su signo (lo de «Hoy» también está en la
+  temporada: cuenta dos veces). Los porcentajes no cambian. Lo hace
+  `DecimalCushion`: `Sales::HomeController` pone `@cushion` y los helpers
+  (`format_pounds`, `format_quintals`, `format_money`, `signed_pounds`,
+  `format_shrink`) cortan solo mientras la vista lo tiene; ninguna otra
+  pantalla, impreso ni reporte cambia.
 - **Merma** (Fernando, 2026-11-13) [CONFIRMADO]: **lo que dicen las compras
   de sus lotes − lo que pesó la báscula local**, en libras **brutas y
   netas** (brutas primero); positiva = se perdió peso, negativa = pesó
@@ -1838,6 +1882,18 @@ contado/crédito, forma de pago) [CONFIRMADO]:
   (`Sale#recalculate_weights!`).
   Guardar otra cosa (el peso en destino) la deja vacía
   (`origin_left_empty?`). El detalle avisa con «Completar báscula local».
+  **Desde el 2026-11-29 toma el peso de sus lotes** (Fernando: «que tome
+  el peso del lote y que pueda colocar los sacos que lleva ese camión»):
+  marcada, las brutas y netas locales son las de sus lotes y facturas de
+  «¿Qué café lleva?» (`Shipment#origin_from_lots`, `origin_from_its_lots`;
+  sin humedad, daño ni tara), se escriben **los sacos** (obligatorios,
+  salen en la remisión), la merma queda en 0 y la diferencia con el
+  comprador es contra ese peso; **sin lotes ni facturas no se guarda**. Si
+  cambian sus lotes (también al quitar uno desde el detalle), el peso se
+  vuelve a tomar; desmarcarla vuelve a la báscula escrita. Las de antes con
+  lotes, con la tarea `shipments:origin_from_lots`
+  (`Maintenance::OriginFromLots`, recalcula su venta; sus sacos quedan
+  vacíos).
 - **Pesadas: abiertas en camino, cerradas al pesar en destino** (Fernando,
   2026-11-18: «que no se pueda editar ... ni salidas»; reemplaza lo del
   2026-11-15, cuando un administrador editaba las pesadas de una vendida).
@@ -1960,9 +2016,11 @@ contado/crédito, forma de pago) [CONFIRMADO]:
   #index`, con filtros, orden y totales; o desde la ficha del comprador).
   Después se **aplica a una o varias ventas por un % del anticipo**, como
   las facturas en un lote (`BuyerAdvanceSale`, `sales/buyer_advance_sales`,
-  `advance_shares_controller.js`): desde el anticipo («Aplicar a ventas»:
-  ventas por cobrar de **cualquier comprador**) o desde la venta («Aplicar
-  anticipo»: anticipos pendientes); entre todas no pasa del 100 % (con lo
+  `advance_shares_controller.js`): desde el anticipo («Aplicar a ventas»)
+  o desde la venta («Aplicar anticipo»). **Un anticipo paga solo las
+  ventas de su comprador; el de un banco, las de cualquiera** (Fernando,
+  2026-11-29: «que solo aparezcan los anticipos de ese comprador»,
+  `BuyerAdvanceSale#same_buyer_or_bank`, `Buyer#bank?`); entre todas no pasa del 100 % (con lo
   devuelto) y no pasa de lo que la venta debe; todo junto o nada. Cada
   aplicación **crea el cobro «con anticipo»** de la venta (`SalePayment`
   `advance`, sin cuenta, no mueve dinero; solo existe con su aplicación).

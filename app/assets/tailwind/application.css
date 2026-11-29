@@ -1032,11 +1032,6 @@ tr.live-new > td {
     background: #fff !important;
   }
 
-  /* Every tab's panel goes on paper (shared/_tabs), not only the one shown. */
-  [role="tabpanel"][hidden] {
-    display: block !important;
-  }
-
   .btn,
   .help-button,
   .chip,
@@ -1078,6 +1073,88 @@ tr.live-new > td {
   .print-exact {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+}
+
+/* Every tab's panel goes on paper (shared/_tabs), not only the one shown.
+   In Tailwind's base layer: its [hidden] rule is !important there, and an
+   !important outside the layer loses to it (Fernando, 2026-11-29: the
+   history of the estado de cuenta never printed). */
+@layer base {
+  @media print {
+    [role="tabpanel"][hidden] {
+      display: block !important;
+    }
+  }
+}
+
+/* Nothing is cut on paper (Fernando, 2026-11-29: «que se vea siempre el
+   contenido en todos los imprimibles»): what scrolls on screen prints whole,
+   wide tables wrap their cells to the page's width, and a row is not split
+   between sheets. */
+@media print {
+  .overflow-x-auto,
+  .overflow-y-auto,
+  .overflow-auto,
+  .overflow-hidden {
+    overflow: visible !important;
+  }
+
+  [class*="max-h-"] {
+    max-height: none !important;
+  }
+
+  .data-table {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .data-table th,
+  .data-table td {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  .data-table tr,
+  .data-card {
+    break-inside: avoid;
+  }
+
+  .cell-actions {
+    display: none !important;
+  }
+
+  /* With a window open, the topmost one is what prints, whole, and not the
+     page behind it (ModalSupport::MODAL_FRAMES stack as siblings). */
+  body:has(dialog.modal[open]) > :not(dialog.modal[open]) {
+    display: none !important;
+  }
+
+  dialog.modal[open]:has(~ dialog.modal[open]) {
+    display: none !important;
+  }
+
+  dialog.modal[open] {
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  dialog.modal[open]::backdrop {
+    display: none;
+  }
+
+  dialog.modal[open] > turbo-frame {
+    padding: 0 !important;
   }
 }
 

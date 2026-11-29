@@ -61,7 +61,9 @@ RSpec.describe "Shipment scales" do
   end
 
   it "still completes a local scale left empty after the sale, and the sale follows" do
-    shipment = create(:shipment, :received, buyer:, created_by: clerk, skip_origin: "1", origin_skippable: true)
+    # One saved empty before 2026-11-29 (now «Sin báscula local» takes the lots' weight).
+    shipment = create(:shipment, :received, buyer:, created_by: clerk)
+    shipment.update_columns(Shipment::ORIGIN_COLUMNS.index_with(nil))
     sale = create(:sale, buyer:, user: admin, shipments: [ shipment ])
     expect(sale.origin_net_weight).to be_nil
 

@@ -6,6 +6,8 @@ module Sales
       authorize [ :sales, :home ]
       return unless module_home_or_first_tab("sales")
 
+      # «Modo colchón», each user's (Fernando, 2026-11-29): this page only.
+      @cushion = DecimalCushion.new if Current.user.sales_cushion?
       @stock = CoffeeStock.new
       @alert = CherryAlert.new
       shipments = policy_scope(Shipment)

@@ -3,7 +3,7 @@
 <dl class="flex flex-wrap gap-3">
   <% {
        sales: summary.sales_count, buyers: summary.buyers_count,
-       net_weight: format_pounds(summary.net_weight), quintals: format_pounds(summary.quintals),
+       net_weight: format_pounds(summary.net_weight), quintals: format_quintals(summary.quintals),
        difference: format_pounds(summary.net_difference),
        difference_amount: format_money(summary.difference_amount),
        total: format_money(summary.total), balance_due: format_money(summary.balance_due)

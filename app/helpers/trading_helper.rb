@@ -1,6 +1,11 @@
 module TradingHelper
   def format_pounds(value)
-    number_with_precision(value, precision: 2, delimiter: ",")
+    plain_figure(cushion_cut(:pounds, value))
+  end
+
+  # Quintals, formatted as pounds; apart only for the «modo colchón» (DecimalCushion).
+  def format_quintals(value)
+    plain_figure(cushion_cut(:quintals, value))
   end
 
   # Gross pounds first and net beside (Fernando, 2026-11-13: «en toda parte
@@ -17,7 +22,19 @@ module TradingHelper
   end
 
   def format_money(value)
-    number_to_currency(value)
+    number_to_currency(cushion_cut(:money, value), **(cushion_active? ? { precision: 0 } : {}))
+  end
+
+  # «Modo colchón» (Fernando, 2026-11-29): only while the view has a
+  # DecimalCushion (Comercialización's Resumen, for who turned it on).
+  def cushion_active? = instance_variable_get(:@cushion).present?
+
+  def cushion_cut(unit, value)
+    cushion_active? && value ? instance_variable_get(:@cushion).cut(unit, value) : value
+  end
+
+  def plain_figure(value)
+    number_with_precision(value, precision: cushion_active? ? 0 : 2, delimiter: ",")
   end
 
   # "10 %", "2.5 %": a percent without trailing zeros.

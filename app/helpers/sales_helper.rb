@@ -4,8 +4,9 @@ module SalesHelper
   def format_shrink(pounds)
     return "—" if pounds.nil?
 
+    pounds = cushion_cut(:pounds, pounds)
     sign = pounds.positive? ? "+" : (pounds.negative? ? "−" : "")
-    t("sales.shipments.shrink.pounds", value: "#{sign}#{format_pounds(pounds.abs)}")
+    t("sales.shipments.shrink.pounds", value: "#{sign}#{plain_figure(pounds.abs)}")
   end
 
   def shrink_class(pounds) = pounds.to_d.positive? ? "text-danger" : (pounds.to_d.negative? ? "text-success" : "")
@@ -93,9 +94,11 @@ module SalesHelper
   end
 
   # "+1,000.00" / "−487.06" / "0.00": a kardex move in or out.
-  def signed_pounds(value)
+  # unit: :quintals for QQ (the «modo colchón» keeps them apart).
+  def signed_pounds(value, unit: :pounds)
+    value = cushion_cut(unit, value)
     sign = if value.positive? then "+" elsif value.negative? then "−" else "" end
-    "#{sign}#{format_pounds(value.abs)}"
+    "#{sign}#{plain_figure(value.abs)}"
   end
 
   private

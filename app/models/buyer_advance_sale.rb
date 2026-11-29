@@ -21,7 +21,7 @@ class BuyerAdvanceSale < ApplicationRecord
   validates :percent, numericality: { greater_than: 0, less_than_or_equal_to: 100 }
   validates :amount, numericality: { greater_than: 0 }
   validates :sale_id, uniqueness: { scope: :buyer_advance_id }
-  validate :within_advance, :within_sale, :not_before_advance, on: :create
+  validate :within_advance, :within_sale, :not_before_advance, :same_buyer_or_bank, on: :create
 
   before_validation :settle_amount, on: :create
   after_create :collect
@@ -73,5 +73,13 @@ class BuyerAdvanceSale < ApplicationRecord
 
     def refresh_advance
       BuyerAdvance.find_by(id: buyer_advance_id)&.refresh_status!
+    end
+
+    # A buyer's advance pays only its own sales; a bank's, any (Fernando, 2026-11-29).
+    def same_buyer_or_bank
+      return unless buyer_advance && sale
+      return if buyer_advance.buyer_id == sale.buyer_id || buyer_advance.buyer&.bank?
+
+      errors.add(:base, :other_buyer, buyer: buyer_advance.buyer.name)
     end
 end

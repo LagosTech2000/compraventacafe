@@ -9,10 +9,15 @@ module Sales
 
     def new
       if @advance
+        sales = policy_scope(Sale).active.where.not(payment_status: "paid")
+        # A buyer's advance pays its own sales; a bank's, anyone's (Fernando, 2026-11-29).
+        sales = sales.where(buyer_id: @advance.buyer_id) unless @advance.buyer.bank?
         @filter = SaleFilter.new(params)
-        @sales, @next_page = @filter.results(policy_scope(Sale).active.where.not(payment_status: "paid"))
+        @sales, @next_page = @filter.results(sales)
       else
-        @advances = policy_scope(BuyerAdvance).pending.where("#{BuyerAdvance::BALANCE_SQL} > 0")
+        # The sale's buyer's advances and the banks' (Fernando, 2026-11-29).
+        buyers = Buyer.where(kind: "bank").or(Buyer.where(id: @sale.buyer_id)).select(:id)
+        @advances = policy_scope(BuyerAdvance).pending.where("#{BuyerAdvance::BALANCE_SQL} > 0").where(buyer_id: buyers)
                                               .includes(:buyer, :applications, :refunds).order(:received_on, :id).to_a
       end
     end
