@@ -140,7 +140,7 @@
         </div>
         <%# Administrators may leave it empty (Fernando, 2026-11-12): completed later. %>
         <% if skippable %>
-          <% skipping = ActiveModel::Type::Boolean.new.cast(shipment.skip_origin) || (shipment.persisted? && shipment.origin_missing? && shipment.skip_origin.nil?) %>
+          <% skipping = ActiveModel::Type::Boolean.new.cast(shipment.skip_origin) || (shipment.persisted? && (shipment.origin_missing? || shipment.origin_from_lots?) && shipment.skip_origin.nil?) %>
           <label class="flex min-h-11 cursor-pointer items-start gap-2 text-sm">
             <%= form.hidden_field :skip_origin, value: "0", id: nil %>
             <%= form.check_box :skip_origin, { checked: skipping, class: "mt-0.5 size-4 accent-primary",
@@ -148,10 +148,20 @@
             <span><span class="font-medium"><%= t(".skip_origin") %></span>
               <span class="block text-xs text-ink-muted"><%= t(".skip_origin_help") %></span></span>
           </label>
+          <%# Its weight is its lots'; only the sacks are typed (Fernando, 2026-11-29). %>
+          <div class="max-w-xs" data-skip-origin-target="lots" <%= "hidden" unless skipping %>>
+            <%= form.label :origin_sacks, t(".lots_sacks"), for: "shipment_lots_sacks", class: "field-label" %>
+            <%= form.number_field :origin_sacks, id: "shipment_lots_sacks", min: 1, max: Shipment::MAX_SACKS - 1, step: 1, inputmode: "numeric",
+                  required: true, disabled: !skipping, class: "field-input" %>
+            <p class="mt-1 text-xs text-ink-muted"><%= t(".lots_sacks_help") %></p>
+          </div>
+        <% elsif shipment.persisted? && shipment.origin_from_lots? %>
+          <p class="flash-notice" role="status"><%= t(".origin_from_lots") %></p>
         <% elsif shipment.persisted? && shipment.origin_missing? %>
           <p class="flash-notice" role="status"><%= t(".complete_origin") %></p>
         <% end %>
-        <fieldset class="m-0 min-w-0 space-y-3 border-0 p-0" <%= tag.attributes(data: { skip_origin_target: ("fields" if skippable) }) %>>
+        <% from_lots_locked = !skippable && shipment.persisted? && shipment.origin_from_lots? %>
+        <fieldset class="m-0 min-w-0 space-y-3 border-0 p-0" <%= tag.attributes(data: { skip_origin_target: ("fields" if skippable) }, hidden: from_lots_locked, disabled: from_lots_locked) %>>
         <%# In one figure, or by weighings (as in the purchases): then the
             gross weight and the sacks are their sums. %>
         <fieldset>

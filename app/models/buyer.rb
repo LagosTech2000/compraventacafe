@@ -35,6 +35,9 @@ class Buyer < ApplicationRecord
 
   def audit_label = name
 
+  # A bank's advances pay the sales of any buyer (Fernando, 2026-11-29).
+  def bank? = kind == "bank"
+
   def human_kind = self.class.human_attribute_name("kind/#{kind}")
 
   # Advances given minus what was taken off its active sales «con anticipo».

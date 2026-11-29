@@ -205,22 +205,28 @@ RSpec.describe "Sales screens", type: :system do
 
   def dom_id(record, prefix) = ActionView::RecordIdentifier.dom_id(record, prefix)
 
-  # Administrators may leave the local scale empty (Fernando, 2026-11-12).
-  it "hides the local scale with «Sin báscula local» and saves the shipment without it" do
+  # Without the local scale, its weight is its lots' and only the sacks are typed (Fernando, 2026-11-29).
+  it "hides the local scale with «Sin báscula local», asks the sacks and takes the weight of what it carries" do
+    producer = create(:producer)
+    purchase = create(:purchase, producer:, gross_weight: 1_000, purchased_at: 1.hour.ago)
+    invoice = InvoiceIssuer.new(producer:, user:, purchase_ids: [ purchase.id ], payment_status: "pending").call.invoice
     visit new_sales_shipment_path
     select "Beneficio Henola", from: "shipment_buyer_id"
     choose "Un motorista"
     fill_in "shipment_driver_name", with: "Pedro Lara"
+    expect(page).to have_no_field("shipment_lots_sacks")
     check "Sin báscula local (solo administradores)"
     expect(page).to have_no_field("shipment_origin_gross_weight")
-    select "Uva", from: "shipment_coffee_state"
-    expect(page).to have_no_field("shipment_origin_yield_factor")
+    expect(page).to have_field("shipment_lots_sacks")
     uncheck "Sin báscula local (solo administradores)"
-    expect(page).to have_field("shipment_origin_yield_factor")
+    expect(page).to have_field("shipment_origin_gross_weight")
     check "Sin báscula local (solo administradores)"
 
+    check "carry_invoice_#{invoice.id}"
+    expect(page).to have_css("[data-shipment-coffee-target='shrink']", text: "sin merma")
+    fill_in "shipment_lots_sacks", with: "6"
     click_button "Registrar salida"
     expect(page).to have_text("Remisión 0001 registrada para Beneficio Henola")
-    expect(Shipment.last).to be_origin_missing
+    expect(Shipment.last).to have_attributes(origin_from_lots: true, origin_gross_weight: 1_000, origin_sacks: 6, origin_net_weight: purchase.net_weight)
   end
 end

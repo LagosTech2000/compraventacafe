@@ -105,6 +105,9 @@ export default class extends Controller {
   }
 
   show(net, tare = null) {
+    // What the scale gives, for the shrink of «¿Qué café lleva?» (Fernando, 2026-11-29).
+    this.lastNet = net
+    this.dispatch("weighed", { detail: { net } })
     this.tareTarget.textContent = tare === null ? "—" : this.pounds.format(tare)
     this.netTarget.textContent = net === null ? "—" : this.pounds.format(net)
     this.quintalsTarget.textContent = net === null ? "—" : this.pounds.format(Math.round((net / this.quintalWeightValue) * 100) / 100)

@@ -24,7 +24,11 @@ module Sales
     def destroy
       authorize @shipment, :destroy?, policy_class: ShipmentBatchPolicy
       batch = @shipment.coffee_batches.find(params[:id])
-      batch.update!(shipment: nil)
+      Shipment.transaction do
+        batch.update!(shipment: nil)
+        # Its weight is its lots' (Fernando, 2026-11-29): taken again without this one.
+        @shipment.update!(batch_ids: @shipment.coffee_batch_ids) if @shipment.origin_from_lots?
+      end
       redirect_to sales_shipment_path(@shipment, anchor: "shipment-cost"), notice: t(".success", batch: batch.label), status: :see_other
     end
 

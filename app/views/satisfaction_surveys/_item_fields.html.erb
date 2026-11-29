@@ -1,0 +1,20 @@
+<%# One thing that is missing (SatisfactionResponseItem). %>
+<div class="data-card grid gap-3 sm:grid-cols-3" data-satisfaction-survey-target="item">
+  <div>
+    <%= form.label :kind, class: "field-label" %>
+    <%= form.select :kind, kinds, { prompt: t("satisfaction_surveys.show.pick") }, class: "field-input", data: { required_when_missing: true } %>
+  </div>
+  <div>
+    <%= form.label :module_key, class: "field-label" %>
+    <%= form.select :module_key, module_options, { prompt: t("satisfaction_surveys.show.pick") }, class: "field-input", data: { required_when_missing: true } %>
+  </div>
+  <div>
+    <%= form.label :urgency, class: "field-label" %>
+    <%= form.select :urgency, urgencies, { prompt: t("satisfaction_surveys.show.pick") }, class: "field-input", data: { required_when_missing: true } %>
+  </div>
+  <div class="sm:col-span-3">
+    <%= form.label :description, class: "field-label" %>
+    <%= form.text_area :description, rows: 2, minlength: 15, maxlength: 1_000, class: "field-input",
+          placeholder: t("satisfaction_surveys.show.description_placeholder"), data: { required_when_missing: true } %>
+  </div>
+</div>

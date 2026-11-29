@@ -48,6 +48,15 @@ module ApplicationHelper
   end
 
   # "Cancelar": closes the modal when inside it, otherwise goes back to `path`.
+  # The satisfaction survey opens on its own while due (Fernando,
+  # 2026-11-29): on a list or a detail, never over a form being filled.
+  def satisfaction_survey_src
+    return unless authenticated? && request.get? && action_name.in?(%w[index show]) && controller_name != "satisfaction_surveys"
+    return unless SatisfactionResponse.due_for?(Current.user)
+
+    satisfaction_survey_path
+  end
+
   def cancel_button(path, label: t("shared.cancel"))
     if modal_request?
       button_tag label, type: "button", class: "btn", data: { action: "modal#close" }

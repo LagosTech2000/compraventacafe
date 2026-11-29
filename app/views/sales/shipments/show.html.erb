@@ -28,6 +28,10 @@
   </div>
 </div>
 
+<%# Without the local scale, its weight is its lots' (Fernando, 2026-11-29). %>
+<% if @shipment.origin_from_lots? %>
+  <p class="flash-notice mb-4" role="status" data-origin-from-lots><%= t(".origin_from_lots") %></p>
+<% end %>
 <%# Registered without the local scale (Fernando, 2026-11-12): to complete. %>
 <% if @shipment.origin_missing? && !@shipment.voided? %>
   <div class="flash-alert mb-4 flex flex-wrap items-center justify-between gap-3" role="status" data-origin-missing>

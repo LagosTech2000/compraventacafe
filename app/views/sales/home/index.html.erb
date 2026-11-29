@@ -5,6 +5,18 @@
 <%= render "sales/nav" %>
 <h1 class="sr-only"><%= t("sales.nav.home") %></h1>
 
+<%# «Modo colchón», each user's (Fernando, 2026-11-29): this page's totals without decimals. %>
+<div class="mb-4 flex flex-wrap items-center justify-end gap-2 print:hidden" data-cushion-switch>
+  <span class="text-xs text-ink-muted"><%= t(".cushion.label") %></span>
+  <div class="inline-flex gap-1 rounded-full bg-surface-2 p-1" role="group" aria-label="<%= t(".cushion.label") %>">
+    <% { false => :normal, true => :cushion }.each do |on, key| %>
+      <%= button_to t(".cushion.#{key}"), sales_cushion_mode_path, method: :patch, params: { on: on ? "1" : "0" },
+            class: "btn btn-sm #{"btn-primary" if Current.user.sales_cushion? == on}", form_class: "inline",
+            aria: { pressed: Current.user.sales_cushion? == on } %>
+    <% end %>
+  </div>
+</div>
+
 <h2 class="mb-1 text-lg font-semibold"><%= t(".whats_next") %></h2>
 <p class="mb-3 text-sm text-ink-muted"><%= t(".whats_next_help") %></p>
 
@@ -93,4 +105,18 @@
   <h2 class="mt-8 mb-3 text-lg font-semibold"><%= format_season_dates(@season) %></h2>
   <%= render "sales/summary", summary: @season_summary %>
   <%= render "sales/quintal_gain", summary: @season_summary, id: "season" %>
+<% end %>
+
+<%# What the «modo colchón» cut from this page's figures, by unit (DecimalCushion). Last: it sums what the page drew. %>
+<% if @cushion %>
+  <section class="mt-8 panel p-4" aria-labelledby="sales-cushion" data-cushion>
+    <h2 id="sales-cushion" class="font-semibold"><%= t(".cushion.title") %></h2>
+    <p class="mt-1 text-lg font-bold tabular-nums">
+      <% signed = ->(value, text) { "#{value.negative? ? "−" : "+"}#{text}" } %>
+      <%= t(".cushion.totals", pounds: signed.(@cushion.total(:pounds), number_with_precision(@cushion.total(:pounds).abs, precision: 2, delimiter: ",")),
+                                quintals: signed.(@cushion.total(:quintals), number_with_precision(@cushion.total(:quintals).abs, precision: 2, delimiter: ",")),
+                                money: signed.(@cushion.total(:money), number_to_currency(@cushion.total(:money).abs))) %>
+    </p>
+    <p class="mt-1 text-xs text-ink-muted"><%= t(".cushion.help") %></p>
+  </section>
 <% end %>

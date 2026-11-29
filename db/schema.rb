@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -1091,6 +1091,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_140000) do
     t.index ["voided_by_id"], name: "index_sales_on_voided_by_id"
   end
 
+  create_table "satisfaction_response_items", force: :cascade do |t|
+    t.bigint "satisfaction_response_id", null: false
+    t.string "kind", null: false
+    t.string "module_key", null: false
+    t.string "urgency", null: false
+    t.text "description", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["satisfaction_response_id"], name: "index_satisfaction_response_items_on_satisfaction_response_id"
+  end
+
+  create_table "satisfaction_responses", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.boolean "satisfied", null: false
+    t.boolean "complete", null: false
+    t.text "comments"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_satisfaction_responses_on_user_id"
+  end
+
   create_table "saved_reports", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "report_key", null: false
@@ -1186,6 +1207,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_140000) do
     t.decimal "trip_price", precision: 12, scale: 2
     t.string "shrink_reason", limit: 500
     t.string "difference_reason", limit: 500
+    t.boolean "origin_from_lots", default: false, null: false
     t.index ["buyer_id"], name: "index_shipments_on_buyer_id"
     t.index ["carrier_id"], name: "index_shipments_on_carrier_id"
     t.index ["created_by_id"], name: "index_shipments_on_created_by_id"
@@ -1428,6 +1450,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_140000) do
     t.string "window_style", default: "modal", null: false
     t.string "nav_position", default: "top", null: false
     t.string "webauthn_id"
+    t.boolean "sales_cushion", default: false, null: false
+    t.date "survey_postponed_on"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["webauthn_id"], name: "index_users_on_webauthn_id", unique: true
   end
@@ -1652,6 +1676,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_140000) do
   add_foreign_key "sales", "buyers"
   add_foreign_key "sales", "users", column: "created_by_id"
   add_foreign_key "sales", "users", column: "voided_by_id"
+  add_foreign_key "satisfaction_response_items", "satisfaction_responses"
+  add_foreign_key "satisfaction_responses", "users"
   add_foreign_key "saved_reports", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "shipment_costs", "money_accounts"

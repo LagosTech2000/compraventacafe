@@ -14,7 +14,9 @@ class MovementFilter < ListFilter
   field :account, :text
   # Without the cash counts' adjustments (Fernando, 2026-11-23: «que en
   # movimientos no tomara en cuenta lo que entró y salió por ajuste por
-  # arqueo»): they stay in the balances and the account statements.
+  # arqueo»): they stay in the balances and in an account's statement
+  # (fixed_account), whose balance after each movement must end in the
+  # account's balance (Fernando, 2026-11-29: Ficohsa's did not).
   SOURCES = MoneyMovements::SOURCES - %w[cash_counts]
 
   field :source, :choice, in: SOURCES
@@ -60,7 +62,7 @@ class MovementFilter < ListFilter
   def movements
     @movements ||= begin
       list = MoneyMovements.new(range: from || to ? (from..to) : nil, account: account_id, owner: Current.owner,
-                                sources: MoneyMovements.sources_for(@user) & SOURCES).all
+                                sources: MoneyMovements.sources_for(@user) & (@fixed_account.present? ? MoneyMovements::SOURCES : SOURCES)).all
       list = list.reject(&:transfer?) if account_id.nil?
       list = list.select { |movement| movement.source == source } if source
       list = list.select { |movement| movement.direction == direction } if direction

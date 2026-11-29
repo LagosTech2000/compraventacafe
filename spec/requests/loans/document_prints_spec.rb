@@ -150,4 +150,16 @@ RSpec.describe "Printing private documents" do
     get loans_credit_account_path(create(:loan).person)
     expect(page.css("a").map { it.text.squish }).not_to include("Ver productor")
   end
+
+  # On paper, only whether it was given (Fernando, 2026-11-29): no button, no counter.
+  it "prints «Se le otorgó» for what was printed, and nothing for what was not" do
+    create(:private_document_print, person:, loan:, private_document: note, user: admin)
+    sign_in admin
+    get loans_credit_account_path(person)
+    row = page.at_css("tr#loan_#{loan.id}")
+    expect(row.at_css("[data-document-given='promissory_note']").text).to eq("✓ Se le otorgó el pagaré")
+    expect(row.at_css("[data-document-given='promissory_note']")["class"]).to include("hidden", "print:inline")
+    expect(row.at_css("[data-document-given='loan_contract']")).to be_nil
+    expect(row.at_css("#loan-#{loan.id}-promissory_note")["class"]).to include("print:hidden")
+  end
 end

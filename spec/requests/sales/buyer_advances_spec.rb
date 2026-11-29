@@ -129,4 +129,24 @@ RSpec.describe "Sales buyer advances" do
     post sales_advance_applications_path, params: { advance_id: advance.id, shares: { sale.id => { chosen: "1", percent: "10" } } }
     expect(flash[:alert]).to eq("No tienes permiso para hacer eso.")
   end
+
+  # A buyer's advance pays only its own sales; a bank's, anyone's (Fernando, 2026-11-29).
+  it "offers a sale only its buyer's advances and the banks', and refuses another buyer's" do
+    sale = sale_of(buyer, total: 5_000)
+    own = create(:buyer_advance, buyer:, amount: 1_000, money_account: bank)
+    banks = create(:buyer_advance, buyer: create(:buyer, kind: "bank"), amount: 1_000, money_account: bank)
+    others = create(:buyer_advance, buyer: create(:buyer), amount: 1_000, money_account: bank)
+
+    get new_sales_advance_application_path(sale_id: sale.id)
+    offered = page.css("[data-advance-application-choices] tbody tr").map(&:text).join
+    expect(offered).to include(own.buyer.name, banks.buyer.name)
+    expect(offered).not_to include(others.buyer.name)
+
+    post sales_advance_applications_path, params: { sale_id: sale.id, shares: { others.id => { chosen: "1", percent: "10" } } }
+    expect(flash[:alert]).to include("solo paga sus propias ventas")
+    expect(sale.reload.payments).to be_empty
+
+    get new_sales_advance_application_path(advance_id: others.id)
+    expect(response.body).not_to include(sale.display_number)
+  end
 end

@@ -44,4 +44,24 @@ RSpec.describe "Finance cash counts" do
     post finance_cash_counts_path, params: { cash_count: { money_account_id: box.id, counted_on: Time.zone.today + 1, counted_amount: "10" } }
     expect(response).to have_http_status(:unprocessable_content)
   end
+
+  # An account's statement ends in its balance, the adjustments included (Fernando, 2026-11-29).
+  it "keeps the adjustment in the account's statement, which ends in its balance" do
+    post finance_cash_counts_path, params: { cash_count: { money_account_id: box.id, counted_on: Time.zone.today, counted_amount: "1950" } }
+    get finance_money_account_path(box)
+    expect(response.body).to include(I18n.t("money_movements.cash_count"))
+    filter = MovementFilter.new(ActionController::Parameters.new({}).permit!)
+    filter.user = admin
+    filter.fixed_account = box.id.to_s
+    rows, = filter.results(nil)
+    expect(rows.first.balance).to eq(AccountBalance.new.for(box))
+  end
+
+  # About five rows, scrolling inside (Fernando, 2026-11-29).
+  it "lists the counts in a box that scrolls" do
+    6.times { |i| box.cash_counts.create!(counted_on: Time.zone.today - 10 + i, counted_amount: 2_000, created_by: admin) }
+    get finance_money_account_path(box)
+    expect(page.at_css("[data-cash-counts-scroll]")["class"]).to include("max-h-64", "overflow-auto")
+    expect(response.body).to include("6 arqueos")
+  end
 end

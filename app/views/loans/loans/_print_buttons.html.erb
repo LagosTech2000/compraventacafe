@@ -9,7 +9,11 @@
   <% count = document_prints.count(loan, document)
      prints = document_prints.history(loan, document)
      label = t("loans.loans.print_buttons.#{document.key}") %>
-  <span class="inline-flex items-center gap-1.5" id="loan-<%= loan.id %>-<%= document.key %>">
+  <%# On paper, not the button nor its counter: only whether it was given (Fernando, 2026-11-29). %>
+  <% if count.positive? %>
+    <span class="hidden text-xs font-medium print:inline" data-document-given="<%= document.key %>"><%= t("loans.loans.print_buttons.given.#{document.key}") %></span>
+  <% end %>
+  <span class="inline-flex items-center gap-1.5 print:hidden" id="loan-<%= loan.id %>-<%= document.key %>">
     <% if !can_print %>
       <span class="text-xs font-medium text-ink-muted"><%= label %></span>
     <% elsif document.blank_body? %>

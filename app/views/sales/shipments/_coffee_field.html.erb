@@ -25,7 +25,11 @@
          data-shipment-coffee-scope-value="<%= scope %>" data-shipment-coffee-state-field-value="<%= state_field %>"
          data-shipment-coffee-today-value="<%= Time.zone.today.iso8601 %>"
          data-shipment-coffee-last-departures-value="<%= last_departures.to_json %>"
-         data-shipment-coffee-texts-value="<%= { carries: t(".carries", gross: "%{gross}", net: "%{net}"), against: t(".against", gross: "%{gross}", percent: "%{percent}"), nothing: t(".nothing") }.to_json %>">
+         data-shipment-coffee-texts-value="<%= { carries: t(".carries", gross: "%{gross}", net: "%{net}"), against: t(".against", gross: "%{gross}", percent: "%{percent}"), nothing: t(".nothing"),
+                                                             shrink: t(".shrink", gross: "%{gross}", net: "%{net}", percent: "%{percent}"),
+                                                             gain: t(".gain", gross: "%{gross}", net: "%{net}", percent: "%{percent}"),
+                                                             from_lots: t(".shrink_from_lots") }.to_json %>"
+         data-shipment-coffee-shrink-tolerance-value="<%= WeightTolerance.shrink_percent.to_f if !process && WeightTolerance.shrink_percent %>">
   <div>
     <h2 id="<%= scope %>-coffee-title" class="text-lg font-semibold"><%= t(".title") %></h2>
     <p class="text-xs text-ink-muted"><%= t(process ? ".process_help" : ".help") %></p>
@@ -129,4 +133,8 @@
     </div>
   <% end %>
   <p class="panel p-3 text-sm" data-shipment-coffee-target="total" aria-live="polite"><%= t(".nothing") %></p>
+  <%# The shrink as it is typed (Fernando, 2026-11-29): what it carries − the local scale. %>
+  <% unless process %>
+    <p class="panel p-3 text-sm font-semibold" data-shipment-coffee-target="shrink" aria-live="polite" hidden></p>
+  <% end %>
 </section>

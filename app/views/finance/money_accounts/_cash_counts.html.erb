@@ -8,10 +8,12 @@
       <%= modal_link_to t("finance.cash_counts.list.new"), new_finance_cash_count_path(account: account.id), class: "btn btn-sm btn-primary" %>
     <% end %>
   </div>
-  <p class="mt-1 text-sm text-ink-muted"><%= t("finance.cash_counts.list.help") %></p>
+  <p class="mt-1 text-sm text-ink-muted"><%= t("finance.cash_counts.list.help") %>
+    <% if counts.size > 5 %><span class="font-medium"><%= t("finance.cash_counts.list.count", count: counts.size) %></span><% end %></p>
   <% if counts.any? %>
-    <div class="mt-3 overflow-x-auto panel">
-      <table class="data-table data-table-compact" data-controller="table-sort">
+    <%# About five rows high, scrolling inside, its header fixed (Fernando, 2026-11-29: the page grew too long). %>
+    <div class="mt-3 max-h-64 overflow-auto panel" data-cash-counts-scroll>
+      <table class="data-table data-table-compact [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-10 [&_thead_th]:bg-surface" data-controller="table-sort">
         <thead>
           <tr>
             <th><%= CashCount.human_attribute_name(:counted_on) %></th>

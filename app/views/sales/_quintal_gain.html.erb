@@ -13,17 +13,17 @@
     <dl class="mt-3 flex flex-wrap gap-3">
       <div class="stat min-w-0 flex-1 basis-40" data-gain="purchase_quintals">
         <dt><%= t("#{scope}.purchase_quintals") %></dt>
-        <dd data-live-value><%= format_pounds(gain.purchase_quintals) %></dd>
+        <dd data-live-value><%= format_quintals(gain.purchase_quintals) %></dd>
         <p class="text-xs text-ink-muted"><%= t("#{scope}.local_net", pounds: format_pounds(gain.local_net)) %></p>
       </div>
       <div class="stat min-w-0 flex-1 basis-40" data-gain="sale_quintals">
         <dt><%= t("#{scope}.sale_quintals") %></dt>
-        <dd data-live-value><%= format_pounds(gain.sale_quintals) %></dd>
+        <dd data-live-value><%= format_quintals(gain.sale_quintals) %></dd>
         <p class="text-xs text-ink-muted"><%= t("#{scope}.buyer_net", pounds: format_pounds(gain.buyer_net)) %></p>
       </div>
       <div class="stat min-w-0 flex-1 basis-40 ring-2 ring-primary" data-gain="quintals">
         <dt><%= t("#{scope}.quintals") %></dt>
-        <dd data-live-value class="<%= "text-danger" if gain.quintals.negative? %>"><%= signed_pounds(gain.quintals) %></dd>
+        <dd data-live-value class="<%= "text-danger" if gain.quintals.negative? %>"><%= signed_pounds(gain.quintals, unit: :quintals) %></dd>
         <p class="text-xs text-ink-muted"><%= t("#{scope}.percent", percent: gain.percent ? format_percent(gain.percent) : "—") %></p>
       </div>
       <div class="stat min-w-0 flex-1 basis-40" data-gain="pounds">
@@ -50,19 +50,19 @@
         <tbody>
           <tr data-gain-part="size">
             <td><%= t("#{scope}.parts.size") %><span class="block text-xs text-ink-muted"><%= t("#{scope}.parts.size_help") %></span></td>
-            <td class="whitespace-nowrap text-right tabular-nums"><%= signed_pounds(gain.size_quintals) %></td>
+            <td class="whitespace-nowrap text-right tabular-nums"><%= signed_pounds(gain.size_quintals, unit: :quintals) %></td>
             <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(gain.size_amount) %></td>
           </tr>
           <tr data-gain-part="weight">
             <td><%= t("#{scope}.parts.weight") %><span class="block text-xs text-ink-muted"><%= t("#{scope}.parts.weight_help") %></span></td>
-            <td class="whitespace-nowrap text-right tabular-nums"><%= signed_pounds(gain.weight_quintals) %></td>
+            <td class="whitespace-nowrap text-right tabular-nums"><%= signed_pounds(gain.weight_quintals, unit: :quintals) %></td>
             <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(gain.weight_amount) %></td>
           </tr>
         </tbody>
         <tfoot>
           <tr>
             <th><%= t("#{scope}.parts.total") %></th>
-            <th class="text-right tabular-nums"><%= signed_pounds(gain.quintals) %></th>
+            <th class="text-right tabular-nums"><%= signed_pounds(gain.quintals, unit: :quintals) %></th>
             <th class="text-right tabular-nums"><%= format_money(gain.amount) %></th>
           </tr>
         </tfoot>
