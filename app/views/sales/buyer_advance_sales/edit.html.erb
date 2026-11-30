@@ -1,0 +1,39 @@
+<%# The main user changes an applied advance's day and amount, by a % or
+    in lempiras (Fernando, 2026-11-30); its collection «con anticipo» follows. %>
+<% advance, sale = @application.buyer_advance, @application.sale %>
+<% content_for :title, t(".title") %>
+<%= render "sales/nav" %>
+
+<h1 class="text-2xl font-bold"><%= t(".title") %></h1>
+<p class="mt-1 text-sm text-ink-muted">
+  <%= t(".help", advance: advance.display_number, buyer: advance.buyer.name, sale: sale.display_number,
+                 advance_room: format_money(@application.advance_room), sale_room: format_money(@application.sale_room)) %>
+</p>
+
+<%= form_with model: @application, url: sales_advance_application_path(@application), method: :patch, scope: :buyer_advance_sale,
+      class: form_surface_class("mt-6"), data: { controller: "form-validation" } do |form| %>
+  <%= render "shared/form_errors", record: @application %>
+  <%= hidden_field_tag :back, params[:back] %>
+  <div class="grid gap-5 sm:grid-cols-3" data-controller="percent-amount" data-percent-amount-base-value="<%= advance.amount %>">
+    <%= hidden_field_tag "buyer_advance_sale[by]", params.dig(:buyer_advance_sale, :by) || "amount", id: nil, data: { percent_amount_target: "by" } %>
+    <div>
+      <%= form.label :applied_on, class: "field-label" %>
+      <%= form.date_field :applied_on, required: true, max: latest_date, class: "field-input" %>
+    </div>
+    <div>
+      <%= form.label :percent, class: "field-label" %>
+      <%= form.number_field :percent, min: 0.0001, max: 100, step: 0.0001, inputmode: "decimal", class: "field-input",
+            value: @application.percent.to_d.to_s("F").sub(/\.?0+\z/, ""),
+            data: { percent_amount_target: "percent", action: "percent-amount#percentTyped" } %>
+    </div>
+    <div>
+      <%= form.label :amount, class: "field-label" %>
+      <%= form.number_field :amount, min: 0.01, step: 0.01, required: true, inputmode: "decimal", class: "field-input text-lg", autofocus: true,
+            data: { percent_amount_target: "amount", action: "percent-amount#amountTyped" } %>
+    </div>
+  </div>
+  <div class="mt-6 flex flex-wrap gap-3">
+    <%= form.submit t(".submit"), class: "btn btn-primary" %>
+    <%= cancel_button params[:back] == "sale" ? sales_sale_path(sale) : sales_buyer_buyer_advance_path(advance.buyer, advance) %>
+  </div>
+<% end %>

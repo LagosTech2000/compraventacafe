@@ -79,8 +79,12 @@ class SalePayment < ApplicationRecord
       errors.add(:amount, :over_balance, balance: ActiveSupport::NumberHelper.number_to_currency(balance)) if amount > balance
     end
 
-    # What was collected stays as it was collected.
+    # What was collected stays as it was collected; a collection «con
+    # anticipo» follows its application when the main user changes it
+    # (Fernando, 2026-11-30).
     def unchanged
+      return if advance? && Current.unlocked? && (changed & %w[payment_method sale_id]).none?
+
       errors.add(:base, :closed) if (changed & %w[amount paid_on payment_method sale_id]).any?
     end
 

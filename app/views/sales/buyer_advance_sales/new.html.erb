@@ -1,4 +1,5 @@
-<%# Applying an advance to sales by a % of it (Fernando, 2026-11-16), like
+<%# Applying an advance to sales by a % of it or an amount (Fernando,
+    2026-11-16 and 2026-11-30), like
     the invoices of a lot: from the advance (its rows are sales with
     something due) or from a sale (its rows are the pending advances). %>
 <% from_advance = @advance.present? %>
@@ -35,11 +36,13 @@
     <% if rows.any? %>
       <%= form_with url: sales_advance_applications_path, method: :post, class: "mt-4",
             data: { turbo_frame: "_top", controller: "advance-shares", advance_shares_mode_value: from_advance ? "advance" : "sale",
-                    advance_shares_free_value: (@advance&.free_percent || 0).to_s, advance_shares_due_value: (@sale&.balance_due || 0).to_s,
+                    advance_shares_free_value: (@advance&.free_percent || 0).to_s, advance_shares_balance_value: (@advance&.balance || 0).to_s, advance_shares_due_value: (@sale&.balance_due || 0).to_s,
                     advance_shares_texts_value: { summary_advance: t(".summary_advance", percent: "%{percent}", amount: "%{amount}"),
                                                   summary_sale: t(".summary_sale", amount: "%{amount}", due: "%{due}"),
                                                   over_free: t(".over_free", percent: "%{percent}"), over_due: t(".over_due", due: "%{due}"),
-                                                  left: t(".left", amount: "%{amount}") }.to_json } do %>
+                                                  left: t(".left", amount: "%{amount}"),
+                                                  reason_none: t(".reason_none"), reason_empty: t(".reason_empty"),
+                                                  reason_over_free: t(".reason_over_free"), reason_over_due: t(".reason_over_due") }.to_json } do %>
         <%= hidden_field_tag :advance_id, @advance.id if from_advance %>
         <%= hidden_field_tag :sale_id, @sale.id unless from_advance %>
         <div class="mb-3 max-w-xs">
@@ -76,7 +79,7 @@
                 <% end %>
                 <tr id="<%= dom_id(row, :application) %>" data-advance-shares-target="row"
                     data-advance-amount="<%= advance.amount %>" data-free="<%= advance.free_percent %>" data-balance="<%= advance.balance %>"
-                    data-due="<%= sale.balance_due %>">
+                    data-due="<%= sale.balance_due %>" data-step-amount="<%= BuyerAdvanceSale.step_amount(advance) %>">
                   <td class="cell-select">
                     <input type="checkbox" name="shares[<%= row.id %>][chosen]" value="1" class="size-4 accent-primary"
                            data-action="advance-shares#update" aria-label="<%= t(".mark", number: row.display_number) %>">
@@ -96,15 +99,26 @@
                     </td>
                   <% end %>
                   <td>
-                    <div class="flex items-center justify-end gap-3">
-                      <input type="number" name="shares[<%= row.id %>][percent]" min="0.0001" max="<%= advance.free_percent %>" step="0.0001"
-                             value="<%= advance.free_percent.to_s("F").sub(/\.0\z/, "") %>" inputmode="decimal"
-                             class="field-input min-h-0 w-24 py-1 text-right tabular-nums" data-action="advance-shares#update"
-                             aria-label="<%= t(".percent_of", number: row.display_number) %>">
-                      <output class="block w-40 text-right leading-tight tabular-nums whitespace-nowrap" aria-live="polite">
-                        <span class="block" data-share-amount>—</span>
-                        <span class="block text-xs text-ink-muted" data-share-note></span>
-                      </output>
+                    <%# By a % or by lempiras (Fernando, 2026-11-30): typing one fills the other; it starts at what the sale owes. %>
+                    <% start = [ sale.balance_due, advance.balance ].min %>
+                    <div class="flex items-center justify-end gap-3" data-controller="percent-amount" data-percent-amount-base-value="<%= advance.amount %>">
+                      <input type="hidden" name="shares[<%= row.id %>][by]" value="amount" data-percent-amount-target="by">
+                      <label class="flex items-center gap-1 text-sm">
+                        <input type="number" name="shares[<%= row.id %>][percent]" min="0.0001" max="<%= advance.free_percent %>" step="0.0001"
+                               value="<%= BuyerAdvanceSale.percent_for(advance, start).to_s("F").sub(/\.?0+\z/, "") %>" inputmode="decimal"
+                               class="field-input min-h-0 w-28 py-1 text-right tabular-nums" data-percent-amount-target="percent"
+                               data-action="percent-amount#percentTyped advance-shares#update"
+                               aria-label="<%= t(".percent_of", number: row.display_number) %>">
+                        <span aria-hidden="true">%</span>
+                      </label>
+                      <label class="flex items-center gap-1 text-sm">
+                        <span aria-hidden="true">L</span>
+                        <input type="number" name="shares[<%= row.id %>][amount]" min="0.01" step="0.01" value="<%= start.to_s("F") %>" inputmode="decimal"
+                               class="field-input min-h-0 w-32 py-1 text-right tabular-nums" data-percent-amount-target="amount"
+                               data-action="percent-amount#amountTyped advance-shares#update"
+                               aria-label="<%= t(".amount_of", number: row.display_number) %>">
+                      </label>
+                      <output class="block w-40 text-right text-xs leading-tight text-ink-muted" aria-live="polite" data-share-note></output>
                     </div>
                   </td>
                 </tr>
@@ -114,7 +128,10 @@
         </div>
         <% if from_advance %><%= render "shared/pagination", filter: @filter, next_page: @next_page, frame: %><% end %>
         <div class="sticky bottom-4 mt-4 flex flex-wrap items-center justify-between gap-3 clay p-3">
-          <p class="text-sm" data-advance-shares-target="summary" aria-live="polite"></p>
+          <div class="text-sm" aria-live="polite">
+            <p data-advance-shares-target="summary"></p>
+            <p class="font-medium text-danger" data-advance-shares-target="reason" hidden></p>
+          </div>
           <div class="flex flex-wrap gap-2">
             <button type="submit" class="btn btn-primary" data-advance-shares-target="submit" disabled><%= t(".submit") %></button>
             <%= link_to t("shared.cancel"), from_advance ? sales_buyer_buyer_advance_path(@advance.buyer, @advance) : sales_sale_path(@sale), class: "btn" %>

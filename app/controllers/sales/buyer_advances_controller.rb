@@ -36,6 +36,23 @@ module Sales
       end
     end
 
+    # Only the main user (Fernando, 2026-11-30): the same form, with who gave it.
+    def edit
+      @advance = authorize @buyer.advances.find(params[:id])
+      render :new
+    end
+
+    def update
+      @advance = authorize @buyer.advances.find(params[:id])
+      buyer = Buyer.find_by(id: params.dig(:buyer_advance, :buyer_id)) || @advance.buyer
+      changes = params.fetch(:buyer_advance, {}).permit(:received_on, :amount, :payment_method, :money_account_id, :document_number, :observations)
+      @advance.revise!(changes.merge(buyer:))
+      detail = sales_buyer_buyer_advance_path(@advance.buyer, @advance)
+      close_modal_with notice: t(".success"), fallback: detail, visit: detail
+    rescue ActiveRecord::RecordInvalid
+      render :new, status: :unprocessable_content
+    end
+
     def destroy
       advance = authorize @buyer.advances.find(params[:id])
       advance.destroy!

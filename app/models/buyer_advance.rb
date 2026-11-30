@@ -4,8 +4,10 @@
 # (Fernando, 2026-11-16) and applied later to one or several sales by a %
 # of it (BuyerAdvanceSale, each a collection «con anticipo»), or given back
 # in money (BuyerAdvanceRefund): «pendiente» while something is left,
-# «cancelado» when that covers it all. Never edited; removed only while
-# nothing was applied or given back.
+# «cancelado» when that covers it all. Removed only while nothing was
+# applied or given back. Only the main user edits it (Fernando,
+# 2026-11-30, #revise!): never below what was applied and given back,
+# and what was applied keeps its lempiras (its % follows).
 class BuyerAdvance < ApplicationRecord
   include Auditable
   include OwnedRecord
@@ -37,6 +39,8 @@ class BuyerAdvance < ApplicationRecord
   validates :document_number, length: { maximum: 60 }
   validates :observations, length: { maximum: 500 }
   validate :money_account_active, if: :will_save_change_to_money_account_id?
+  validate :covers_what_was_used, on: :update, if: :will_save_change_to_amount?
+  validate :buyer_fits_its_sales, on: :update, if: :will_save_change_to_buyer_id?
 
   before_destroy :ensure_not_used, prepend: true
 
@@ -74,12 +78,38 @@ class BuyerAdvance < ApplicationRecord
     update!(status: covered ? "cancelled" : "pending", cancelled_on: (last_day if covered))
   end
 
+  # The main user's edit (Fernando, 2026-11-30): with a new amount, what
+  # was applied keeps its lempiras and its % follows; then its status. All
+  # of it or nothing.
+  def revise!(attributes)
+    transaction do
+      update!(attributes)
+      if saved_change_to_amount?
+        applications.each { it.update_columns(percent: BuyerAdvanceSale.percent_for(self, it.amount)) }
+      end
+      refresh_status!
+    end
+  end
+
   # Nothing applied nor given back.
   def removable? = applications.none? && refunds.none?
 
   private
     def money_account_active
       errors.add(:money_account, :inactive) if money_account && !money_account.active?
+    end
+
+    def covers_what_was_used
+      used = applied_amount + refunded_amount
+      errors.add(:amount, :below_used, used: ActiveSupport::NumberHelper.number_to_currency(used)) if amount.to_d < used
+    end
+
+    # A buyer's advance pays only its own sales; a bank's, anyone's.
+    def buyer_fits_its_sales
+      return if buyer.nil? || buyer.bank?
+
+      other = applications.map(&:sale).find { it.buyer_id != buyer_id }
+      errors.add(:buyer, :other_sales, buyer: other.buyer.name) if other
     end
 
     def ensure_not_used

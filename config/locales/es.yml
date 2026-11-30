@@ -3102,18 +3102,24 @@ es:
         price_per_pound: "Precio por libra (L)"
         amount: "Monto cobrado ahora"
         submit: "Registrar venta"
+        edit_title: "Editar venta %{number}"
+        edit_help: "Solo el usuario principal edita una venta. Al guardar se recalculan sus líneas, el total y el estado de cobro; si lo cobrado pasa del nuevo total, la venta avisa que está cobrada de más. Las salidas que quites quedan libres para otra venta."
+        edit_submit: "Guardar cambios"
         choices:
           pending: "A crédito (se cobra después)"
           partial: "Cobro parcial ahora"
           paid: "De contado (cobrada completa)"
       create:
         success: "Venta %{number} registrada."
+      update:
+        success: "Venta %{number} actualizada: se recalcularon sus líneas, total y estado de cobro."
       void:
         success: "Venta anulada: sus salidas quedan libres para otra venta."
       show:
         title: "Venta %{number}"
         overpaid: "Se cobró %{amount} de más: lo cobrado pasa de lo que se cobra. Quita el último cobro y regístralo por lo que falta."
         print: "Imprimir"
+        edit: "Editar venta"
         original: "ORIGINAL"
         copy: "COPIA"
         new_payment: "Registrar cobro"
@@ -3141,6 +3147,7 @@ es:
         number: "Recibo"
         receipt: "Recibo"
         destroy: "Quitar"
+        edit_advance: "Cambiar"
         overpaid: "Cobrado de más"
         confirm_destroy: "¿Quitar este cobro? La venta vuelve a quedar por cobrar."
         none: "Todavía no hay cobros."
@@ -3171,8 +3178,13 @@ es:
         new_buyer: "Nuevo comprador"
         document_placeholder: "Cheque, transferencia o comprobante"
         submit: "Registrar anticipo"
+        edit_title: "Editar anticipo %{number}"
+        edit_help: "Solo el usuario principal lo edita. El monto no puede quedar debajo de lo aplicado y devuelto; lo aplicado a cada venta se queda en lempiras y su % se recalcula."
+        edit_submit: "Guardar cambios"
       create:
         success: "Anticipo registrado."
+      update:
+        success: "Anticipo actualizado."
       destroy:
         success: "Anticipo quitado."
       show:
@@ -3184,6 +3196,8 @@ es:
         cancelled_on: "Cancelado el %{date}"
         free_percent: "%{percent} del anticipo libre"
         remove: "Quitar"
+        edit: "Cambiar"
+        edit_advance: "Editar anticipo"
         destroy: "Quitar anticipo"
         figures:
           amount: "Anticipado"
@@ -3214,23 +3228,34 @@ es:
       new:
         title_advance: "Aplicar el anticipo %{number} de %{buyer}"
         title_sale: "Aplicar anticipos a la venta %{number}"
-        help_advance: "Marca las ventas y escribe qué % del anticipo toma cada una; al lado sale el dinero que equivale y lo que le queda a la venta. Se le cobra «con anticipo»: no mueve dinero."
-        help_sale: "Marca los anticipos y escribe qué % de cada uno se aplica a esta venta. Salen los de su comprador y los de los bancos (un banco paga ventas de cualquier comprador)."
+        help_advance: "Marca las ventas y escribe qué % del anticipo o cuántos lempiras toma cada una: al escribir uno se llena el otro, y al lado sale lo que le queda a la venta. Se le cobra «con anticipo»: no mueve dinero."
+        help_sale: "Marca los anticipos y escribe qué % de cada uno o cuántos lempiras se aplican a esta venta. Salen los de su comprador y los de los bancos (un banco paga ventas de cualquier comprador)."
         advance_room: "Anticipo de %{amount} · saldo %{balance} (%{percent} libre)."
         sale_room: "Venta de %{buyer} · falta por cobrar %{due}."
         mark_column: "Marcar"
         mark: "Marcar %{number}"
-        percent: "% del anticipo"
+        percent: "% o lempiras del anticipo"
         percent_of: "% del anticipo para %{number}"
+        amount_of: "Lempiras del anticipo para %{number}"
         free: "%{percent} libre"
         summary_advance: "Toma %{percent} del anticipo: %{amount}."
         summary_sale: "Cubre %{amount} de %{due} que falta por cobrar."
         over_free: "Pasa de lo libre (%{percent})."
         over_due: "Pasa de lo que falta (%{due})."
         left: "Le queda %{amount} por cobrar"
+        reason_none: "Marca al menos una para poder aplicar."
+        reason_empty: "Escribe el % o la cantidad de cada una que marcaste."
+        reason_over_free: "No se puede aplicar: pasa de lo libre del anticipo. Baja el % o la cantidad."
+        reason_over_due: "No se puede aplicar: el dinero pasa de lo que falta por cobrar de la venta. Baja el % o la cantidad."
         submit: "Aplicar"
         no_sales: "No hay ventas por cobrar con estos filtros."
         no_advances: "No hay anticipos con saldo."
+      edit:
+        title: "Cambiar lo aplicado"
+        help: "Anticipo %{advance} de %{buyer} en la venta %{sale}. Puede tomar hasta %{advance_room} del anticipo y %{sale_room} de la venta. Escribe el % o la cantidad: al escribir uno se llena el otro. Su cobro «con anticipo» cambia con esto."
+        submit: "Guardar"
+      update:
+        success: "Se cambió lo aplicado y su cobro con anticipo."
       create:
         none: "Marca al menos una."
         success:
@@ -11343,6 +11368,10 @@ es:
           attributes:
             base:
               used: "Este anticipo ya se aplicó a ventas o se devolvió: quita primero eso."
+            amount:
+              below_used: "no puede ser menor que lo ya aplicado y devuelto (%{used})"
+            buyer:
+              other_sales: "no puede ser otro: el anticipo ya pagó ventas de %{buyer} y solo un banco paga ventas de otro comprador"
             money_account:
               inactive: "está desactivada"
         buyer_advance_sale:
@@ -11350,12 +11379,15 @@ es:
             base:
               sale_voided: "La venta está anulada."
               other_buyer: "El anticipo es de %{buyer}: solo paga sus propias ventas (los de un banco pagan cualquiera)."
+              closed: "Lo aplicado no se edita; solo el usuario principal lo cambia."
             percent:
               over_advance: "pasa de lo libre del anticipo (%{free})"
             amount:
               over_sale: "pasa de lo que falta por cobrar de la venta (%{balance})"
+              over_advance_balance: "pasa del saldo del anticipo (%{balance})"
             applied_on:
               before_advance: "no puede ser antes del anticipo"
+              before_sale: "no puede ser antes de la venta"
             sale_id:
               taken: "ya tiene este anticipo aplicado"
         buyer_advance_refund:

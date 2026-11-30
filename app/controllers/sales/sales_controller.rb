@@ -1,9 +1,10 @@
 module Sales
   # Sales: shipments of one buyer, weighed at destination, charged on the
   # buyer's net (SaleIssuer). Collected in payments or voided without them;
-  # never edited (Fernando, 2026-11-18).
+  # only the main user edits one (Fernando, 2026-11-30), with the same form.
   class SalesController < ApplicationController
     before_action :set_sale, only: %i[ show void ]
+    before_action :set_sale_to_edit, only: %i[ edit update ]
 
     def index
       authorize Sale
@@ -46,6 +47,18 @@ module Sales
       end
     end
 
+    def edit
+      render :new
+    end
+
+    def update
+      permitted = issue_params
+      @sale.revise!(permitted[:sale], shipment_ids: permitted[:shipment_ids])
+      redirect_to sales_sale_path(@sale), notice: t(".success", number: @sale.display_number)
+    rescue ActiveRecord::RecordInvalid
+      render :new, status: :unprocessable_content
+    end
+
     # Without payments, with the delete permission.
     def void
       authorize @sale, :void?
@@ -57,6 +70,13 @@ module Sales
       def set_sale
         @sale = Sale.includes(:buyer, :created_by, :voided_by, payments: [ :created_by, { buyer_advance_sale: { buyer_advance: :buyer } } ], lines: :shipment).find(params[:id])
         authorize @sale unless action_name == "void"
+      end
+
+      # Its shipments and the buyer's others weighed and unsold.
+      def set_sale_to_edit
+        @sale = authorize Sale.find(params[:id]), :update?
+        @buyer = @sale.buyer
+        @shipments = Shipment.where(id: @sale.lines.active.select(:shipment_id)).or(@buyer.shipments.owned.unsold).newest_first
       end
 
       def issue_params

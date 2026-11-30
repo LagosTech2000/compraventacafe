@@ -1,7 +1,8 @@
 require "rails_helper"
 
 # A sale is closed for everyone, administrators too (Fernando, 2026-11-18:
-# «que no se pueda editar ... ni ventas»): no edits, a collection is not
+# «que no se pueda editar ... ni ventas»; only the main user edits it since
+# 2026-11-30, spec/requests/main_user_edits_sales_spec.rb): no edits, a collection is not
 # edited and only the latest one is removed; it is voided only without
 # collections. Before (2026-11-12) an administrator edited it and voided it
 # collected.
@@ -18,12 +19,13 @@ RSpec.describe "Sales, closed for administrators too" do
                    payment_status:, payment_method: "cash", money_account_id: account.id, **options).call.sale
   end
 
-  it "has no edit, for an administrator either" do
+  it "has no edit, for an administrator either (only the main user edits it)" do
     sale = sell
     sign_in admin
     get sales_sale_path(sale)
     expect(page.css("a").map(&:text)).not_to include("Editar venta", "Editar")
-    expect(Sale.method_defined?(:revise!)).to be(false)
+    get edit_sales_sale_path(sale)
+    expect(response).to redirect_to(root_path)
   end
 
   it "voids a collected sale only after its collections are removed, the latest first" do
