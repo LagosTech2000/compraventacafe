@@ -1,13 +1,14 @@
-# A sale is not deleted nor edited, by anyone (Fernando, 2026-11-18): it is
-# collected in payments (SalePaymentPolicy) or voided, with the delete
-# permission, only while it has no payments (remove them first, the latest
-# one first).
+# A sale is not deleted (Fernando, 2026-11-18): it is collected in
+# payments (SalePaymentPolicy) or voided, with the delete permission, only
+# while it has no payments (remove them first, the latest one first). Only
+# the main user edits one (Fernando, 2026-11-30: «que el usuario uno pueda
+# editar ventas y anticipos completamente»).
 class SalePolicy < ApplicationPolicy
   self.module_key = "sales"
   self.submodule_key = "sales"
 
   def update?
-    false
+    unlocked? && can?(:update) && open?
   end
 
   def destroy?

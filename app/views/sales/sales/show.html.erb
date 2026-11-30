@@ -15,6 +15,9 @@
     </p>
   </div>
   <div class="flex flex-wrap gap-2">
+    <% if policy(@sale).update? %>
+      <%= page_link_to t(".edit"), edit_sales_sale_path(@sale), class: "btn" %>
+    <% end %>
     <% if modal_request? %>
       <%= page_link_to t(".print"), sales_sale_path(@sale), class: "btn" %>
     <% else %>

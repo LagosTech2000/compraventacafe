@@ -11,11 +11,11 @@
 # payments) its shipments are free for another sale, and its lines stay as
 # a record.
 #
-# Never edited, by anyone (Fernando, 2026-11-18: closed records are not
-# edited; from 2026-11-12 an administrator could): to correct it, its
-# payments are removed (the latest first) and it is voided. Only a
-# data-maintenance task works its lines out again (#recalculate_weights!).
-# One edited before may show as overpaid.
+# Only the main user edits it (Fernando, 2026-11-30, #revise!): its date,
+# price, document, observations and shipments; everybody else corrects it
+# by removing its payments (the latest first) and voiding it (Fernando,
+# 2026-11-18). A data-maintenance task works its lines out again
+# (#recalculate_weights!). One edited may show as overpaid.
 class Sale < ApplicationRecord
   include Auditable
   include OwnedRecord
@@ -49,7 +49,7 @@ class Sale < ApplicationRecord
 
   validates :sold_on, presence: true
   validates :sold_on, not_in_future: true
-  validate :sold_after_arrival, if: -> { new_record? || will_save_change_to_sold_on? }
+  validate :sold_after_arrival, if: -> { new_record? || will_save_change_to_sold_on? || @revising }
   validates :coffee_state, inclusion: { in: Purchase::COFFEE_STATES }
   validates :price_unit, inclusion: { in: PRICE_UNITS }
   validates :unit_price, numericality: { greater_than: 0, less_than: 10_000_000 }
@@ -228,6 +228,39 @@ class Sale < ApplicationRecord
       lines.reset
       refresh_payment_status!
     end
+  end
+
+  # The main user's edit (Fernando, 2026-11-30): its fields and its
+  # shipments (the ones taken out are free for another sale; the ones added
+  # are the buyer's, weighed and unsold, all of one coffee state), then its
+  # lines, total and payment status again. All of it or nothing.
+  def revise!(attributes, shipment_ids:)
+    ids = Array(shipment_ids).compact_blank.map(&:to_i).uniq
+    transaction do
+      lock!
+      current = lines.active.includes(:shipment).to_a
+      kept, dropped = current.partition { ids.include?(it.shipment_id) }
+      new_ids = ids - kept.map(&:shipment_id)
+      added = buyer.shipments.owned.unsold.where(id: new_ids).lock.to_a
+      states = (kept.map { it.shipment.coffee_state } + added.map(&:coffee_state)).uniq
+
+      if ids.empty? then errors.add(:lines, :blank)
+      elsif added.size != new_ids.size then errors.add(:lines, :unavailable)
+      elsif states.many? then errors.add(:lines, :mixed_states)
+      end
+      raise ActiveRecord::RecordInvalid, self if errors.any?
+
+      dropped.each { it.update!(active: false) }
+      added.each { lines.create!(shipment: it, net_weight: it.destination_net_weight, origin_net_weight: it.origin_net_weight, amount: 0) }
+      lines.reset
+      assign_attributes(attributes.to_h.symbolize_keys.slice(:sold_on, :price_unit, :unit_price, :quintal_pounds, :buyer_document_number, :observations))
+      self.coffee_state = states.first
+      @revising = true
+      save!
+      recalculate_weights!
+    end
+  ensure
+    @revising = false
   end
 
   # Enters (or clears, with nil) the buyer's settlement and refreshes the status.

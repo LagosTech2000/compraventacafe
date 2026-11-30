@@ -70,6 +70,9 @@
                 <td class="cell-actions">
                   <div class="flex justify-end gap-2">
                     <%= detail_button sales_sale_path(sale) %>
+                    <% if policy(application).update? %>
+                      <%= modal_link_to t(".edit"), edit_sales_advance_application_path(application, back: "advance"), class: "btn btn-sm" %>
+                    <% end %>
                     <% if policy(application).destroy? %>
                       <%= button_to t(".remove"), sales_advance_application_path(application, back: "advance"), method: :delete, class: "btn btn-sm",
                             form: { data: { turbo_confirm: t(".applications.confirm_remove") } } %>
@@ -130,6 +133,9 @@
       <p class="mt-2 text-sm text-ink-muted"><%= t(".refunds.none") %></p>
     <% end %>
   </div>
+  <% if policy(@advance).update? %>
+    <%= modal_link_to t(".edit_advance"), edit_sales_buyer_buyer_advance_path(@buyer, @advance), class: "btn btn-sm" %>
+  <% end %>
   <% if policy(@advance).destroy? %>
     <%= button_to t(".destroy"), sales_buyer_buyer_advance_path(@buyer, @advance), method: :delete, class: "btn btn-sm",
           form: { data: { turbo_confirm: t("sales.buyers.show.confirm_remove_advance") } } %>

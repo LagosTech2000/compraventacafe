@@ -1,11 +1,17 @@
-<% content_for :title, t(".title") %>
+<%# New, or edited by the main user (Fernando, 2026-11-30): the same form, without the payment. %>
+<% editing = @sale&.persisted? %>
+<% title = editing ? t(".edit_title", number: @sale.display_number) : t(".title") %>
+<% content_for :title, title %>
 <%= render "sales/nav" %>
 
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-  <h1 class="text-2xl font-bold"><%= t(".title") %></h1>
+  <h1 class="text-2xl font-bold"><%= title %></h1>
   <%= help_guide_button HelpGuide.process(:sales_flow), label: true %>
 </div>
-<div class="mb-6">
+<% if editing %>
+  <p class="flash-alert mb-6" role="status"><%= t(".edit_help") %></p>
+<% end %>
+<div class="mb-6<%= " hidden" if editing %>">
   <%= render layout: "shared/lifecycle", locals: { lifecycle: SalesLifecycle.new("received"), scope: "sales.lifecycle", guide: :sales_flow } do %><% end %>
 </div>
 
@@ -27,7 +33,8 @@
   <% end %>
 <% else %>
   <% chosen = Array(params.dig(:sale, :shipment_ids)).map(&:to_i) %>
-  <%= form_with model: @sale, url: sales_sales_path, class: form_surface_class("@container max-w-none"),
+  <% chosen = @sale.lines.select(&:active).map(&:shipment_id) if editing && params.dig(:sale, :shipment_ids).nil? %>
+  <%= form_with model: @sale, url: editing ? sales_sale_path(@sale) : sales_sales_path, class: form_surface_class("@container max-w-none"),
         data: { controller: "form-validation unsaved-changes sale-builder", action: unsaved_changes_actions,
                 unsaved_changes_message_value: t("shared.unsaved_changes.leave"),
                 sale_builder_tolerance_value: WeightTolerance.percent.to_f,
@@ -52,7 +59,7 @@
             <% @shipments.each do |shipment| %>
               <label class="flex cursor-pointer gap-3 rounded-xl bg-surface p-3 text-sm ring-1 ring-line transition hover:ring-primary/40 has-checked:bg-primary-soft has-checked:ring-primary"
                      id="<%= dom_id(shipment, :choice) %>">
-                <%= check_box_tag "sale[shipment_ids][]", shipment.id, chosen.empty? || chosen.include?(shipment.id), id: dom_id(shipment, :select),
+                <%= check_box_tag "sale[shipment_ids][]", shipment.id, editing ? chosen.include?(shipment.id) : (chosen.empty? || chosen.include?(shipment.id)), id: dom_id(shipment, :select),
                       class: "mt-1 size-4 shrink-0 accent-primary",
                       data: { sale_builder_target: "shipment", action: "sale-builder#update", net: shipment.destination_net_weight.to_f,
                               gross: shipment.destination_gross_weight.to_f,
@@ -151,6 +158,7 @@
         </div>
 
         <%# Collected now in full (contado), in part, or later (crédito). %>
+        <% unless editing %>
         <fieldset class="space-y-4" data-controller="invoice-payment-choice money-account" data-money-account-defaults-value="<%= MoneyAccount.defaults_by_method.to_json %>">
           <legend class="mb-3 text-lg font-semibold"><%= t(".payment") %></legend>
           <div>
@@ -183,10 +191,11 @@
             <%= date_field_tag "sale[paid_on]", params.dig(:sale, :paid_on) || Time.zone.today, id: "sale_paid_on", class: "field-input" %>
           </div>
         </fieldset>
+        <% end %>
 
         <div class="flex flex-wrap gap-3">
-          <%= form.submit t(".submit"), class: "btn btn-primary" %>
-          <%= cancel_button new_sales_sale_path %>
+          <%= form.submit editing ? t(".edit_submit") : t(".submit"), class: "btn btn-primary" %>
+          <%= cancel_button editing ? sales_sale_path(@sale) : new_sales_sale_path %>
         </div>
       </aside>
     </div>

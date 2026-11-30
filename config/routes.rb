@@ -147,7 +147,7 @@ Rails.application.routes.draw do
       resources :costs, only: %i[ new create destroy ], controller: "shipment_costs"
       resources :expenses, only: %i[ new create destroy ], controller: "shipment_expenses"
     end
-    resources :sales, only: %i[ index show new create ] do
+    resources :sales, only: %i[ index show new create edit update ] do
       patch :void, on: :member
       # The buyer's settlement: what it pays per its own liquidation.
       resource :settlement, only: %i[edit update], controller: "sale_settlements"
@@ -156,7 +156,7 @@ Rails.application.routes.draw do
     end
     resources :buyers, except: :destroy do
       # Advances the buyer gives, paid back with coffee.
-      resources :buyer_advances, path: "advances", only: %i[ new create show destroy ] do
+      resources :buyer_advances, path: "advances", only: %i[ new create show edit update destroy ] do
         # Given back in money (Fernando, 2026-11-16).
         resources :refunds, controller: "buyer_advance_refunds", only: %i[ new create destroy ]
       end
@@ -164,7 +164,7 @@ Rails.application.routes.draw do
     # Every advance of buyers and banks, and a new one of any of them.
     resources :buyer_advances, path: "advances", only: %i[ index new create ]
     # An advance applied to sales by a % of it (from the advance or from the sale).
-    resources :advance_applications, controller: "buyer_advance_sales", only: %i[ new create destroy ]
+    resources :advance_applications, controller: "buyer_advance_sales", only: %i[ new create edit update destroy ]
     resources :carriers, except: :destroy
     resources :vehicles, except: :destroy
     # Camión, pick-up…: the kinds of vehicle.
