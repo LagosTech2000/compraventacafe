@@ -63,6 +63,7 @@
         <%= form.label :password, t(".new_password"), class: "field-label" %>
         <%= form.password_field :password, autocomplete: "new-password", class: "field-input",
               **field_format_attributes(User, :password, :password) %>
+        <%= render "shared/password_rules", for: form.field_id(:password) %>
       </div>
       <div>
         <%= form.label :password_confirmation, class: "field-label" %>

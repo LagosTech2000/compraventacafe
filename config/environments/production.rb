@@ -80,12 +80,15 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # Only the app's own hosts (plan de gobernanza 2.2): the domain behind
+  # Cloudflare and the *.onrender.com host of each Render service. APP_HOSTS
+  # (comma separated) adds more without a deploy of code. /up stays open for
+  # Render's health check.
+  config.hosts = [
+    "comreydavid.com",
+    "www.comreydavid.com",
+    /\A[a-z0-9-]+\.onrender\.com\z/,
+    *ENV.fetch("APP_HOSTS", "").split(",").map(&:strip).reject(&:empty?)
+  ]
+  config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end

@@ -1,5 +1,5 @@
 module AuthenticationHelpers
-  PASSWORD = "secret-password".freeze
+  PASSWORD = "Bodega-Norte-42!".freeze
 
   # Signs out first, like a person switching users: signed in, the sign-in
   # page sends you home (SessionsController#redirect_signed_in).

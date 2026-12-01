@@ -8,9 +8,11 @@ RSpec.describe "Planilla interna sheet", type: :system do
 
   let(:user) { create(:user, :admin) }
 
+  # Signed in first: the browser keeps the session cookie by its real clock
+  # (it ends Session::MAX_AGE after it is set), not the travelled one.
   before do
-    travel_to(Time.zone.local(2026, 10, 20, 10))
     sign_in_as(user)
+    travel_to(Time.zone.local(2026, 10, 20, 10))
   end
 
   after { travel_back }

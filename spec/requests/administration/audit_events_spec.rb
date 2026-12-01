@@ -136,7 +136,7 @@ RSpec.describe "Administration::AuditEvents" do
     it "shows a change field by field, in Spanish" do
       allow(Current).to receive(:user).and_return(admin)
       user = create(:user)
-      user.update!(active: false, password: "nueva-clave-segura")
+      user.update!(active: false, password: "Nueva-Clave-Segura-1!")
       allow(Current).to receive(:user).and_call_original
 
       get administration_audit_event_path(AuditEvent.find_by!(auditable_type: "User", action: "update"))

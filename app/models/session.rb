@@ -5,7 +5,20 @@ class Session < ApplicationRecord
   PATH_LENGTH = 300
   TITLE_LENGTH = 150
 
+  # A session ends after IDLE_TIMEOUT without a request and, used or not,
+  # MAX_AGE after it started (plan de gobernanza 2.4 y 8.5; Fernando,
+  # 2026-11-30: «2 horas sin uso y 7 días como máximo»).
+  IDLE_TIMEOUT = 2.hours
+  MAX_AGE = 7.days
+
   belongs_to :user
+
+  # A session never seen counts from when it started.
+  scope :unexpired, -> { where(created_at: MAX_AGE.ago..).where("COALESCE(sessions.last_seen_at, sessions.created_at) >= ?", IDLE_TIMEOUT.ago) }
+
+  def expired?
+    created_at < MAX_AGE.ago || (last_seen_at || created_at) < IDLE_TIMEOUT.ago
+  end
 
   # This session did something now (a page, a tab closing): Presence's
   # "recent activity". Skips callbacks and updated_at: it is not a change.

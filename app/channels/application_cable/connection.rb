@@ -15,7 +15,7 @@ module ApplicationCable
 
     private
       def set_current_user
-        if (session = Session.joins(:user).merge(User.active).find_by(id: cookies.signed[:session_id]))
+        if (session = Session.unexpired.joins(:user).merge(User.active).find_by(id: cookies.signed[:session_id]))
           self.current_session = session
           self.current_user = session.user
           self.linked_station_id = cookies.signed[FingerprintStation::COOKIE]

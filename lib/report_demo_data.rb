@@ -91,7 +91,7 @@ class ReportDemoData
       @zones = ZONES.map { |name| Zone.find_or_create_by!(name:) }
       @clerks = [ @user ] + [ [ "Cajera de Turno Demo", "demo-caja" ], [ "Encargado de Báscula Demo", "demo-bascula" ] ].map do |name, email|
         User.find_or_create_by!(email_address: "#{email}@example.test") do |user|
-          user.assign_attributes(name:, password: SecureRandom.base58(24), active: false)
+          user.assign_attributes(name:, password: "#{SecureRandom.base58(24)}-Aa1", active: false)
         end
       end
       @supplies = SUPPLIES.map do |name, (unit, price)|

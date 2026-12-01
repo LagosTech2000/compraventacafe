@@ -19,6 +19,8 @@ module Administration
 
     def create
       @user = authorize User.new(create_params)
+      # The admin's password is temporary: the user chooses theirs on entering.
+      @user.password_change_required = true
 
       if @user.save
         close_modal_with notice: t(".success"), fallback: administration_users_path
@@ -50,7 +52,7 @@ module Administration
       if password_params[:password].blank?
         @user.errors.add(:password, :blank)
         render :edit_password, status: :unprocessable_content
-      elsif @user.update(password_params)
+      elsif @user.update(password_params.merge(password_change_required: true))
         @user.sessions.destroy_all
         close_modal_with notice: t(".success"), fallback: administration_users_path
       else

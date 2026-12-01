@@ -70,4 +70,70 @@ Límites, proxies, caché, compresión, tiempos de consulta, bloqueo optimista y
   cambios auditados.
 - **CI** (`.github/workflows/ci.yml`): Brakeman, bundler-audit, importmap
   audit, Rubocop y RSpec (con PostgreSQL 18 y Chrome) en cada push a
-  `main`/`staging` y en cada PR; Dependabot semanal.
+  `main`/`staging` y en cada PR. Solo lee el código (`permissions:
+  contents: read`), un push nuevo cancela la corrida anterior de la misma
+  rama, las acciones van fijadas por SHA (con la versión en un
+  comentario), cada trabajo tiene tiempo máximo y, si falla un spec de
+  pantalla, sus capturas quedan como artefacto «screenshots» 14 días.
+  Dependabot semanal, con menores y parches **en un solo PR** por
+  ecosistema. `bin/brakeman` ya no lleva `--ensure-latest` (fallaba el CI
+  cada vez que salía una versión nueva; Dependabot la sube).
+- **El servidor de `main` despliega solo con el CI en verde**
+  (`autoDeployTrigger: checksPass` en `render.yaml`; plan de gobernanza,
+  Fernando 2026-11-30). El de producción se configura igual en el panel de
+  Render de la cuenta del cliente.
+
+## Acceso seguro (plan de gobernanza, Fernando 2026-11-30)
+
+- **Contraseñas** (`PasswordPolicy`, `User#password_follows_policy`): al
+  menos 12 caracteres con mayúscula, minúscula, número y símbolo; sin el
+  nombre ni el correo del usuario (partes de 4 letras o más, sin tildes);
+  no una común (`db/data/common_passwords.yml`, comparada sin tildes,
+  números ni símbolos); no la misma que ya tiene. Solo se revisa cuando la
+  contraseña cambia. Los formularios con contraseña nueva muestran las
+  reglas y las marcan mientras se escribe (`shared/_password_rules`,
+  `password_rules_controller.js`).
+- **Cambio obligatorio** (`users.password_change_required`): la migración
+  lo puso a **todos**, el usuario 1 incluido; luego, a quien un
+  administrador crea o le restablece la contraseña (es temporal). Con la
+  marca, `Authentication#require_own_password` manda toda página, frame o
+  formulario a «Elige tu contraseña» (`PasswordChangesController`, pide la
+  actual) y rechaza lo demás con 403; solo quedan abiertas esa pantalla,
+  cerrar sesión y las fotos (`allow_before_own_password`). Al guardar se
+  quita la marca y se cierran las otras sesiones; cambiarla en Mi
+  configuración también las cierra.
+- **Intentos fallidos** (`SignInThrottle`): 5 seguidos con el mismo correo
+  lo bloquean 15 min, y cada bloqueo nuevo dobla el tiempo (hasta 24 h); un
+  acierto lo limpia. Cuenta correos, no usuarios: uno que no existe se
+  bloquea igual y el mensaje es el mismo. Vive en la caché (un reinicio lo
+  olvida); sigue el límite de 10 intentos cada 3 min por IP. El bloqueo
+  queda en la auditoría (`sign_in_failed` con `details.locked`).
+- **Sesiones** (`Session::IDLE_TIMEOUT` 2 h sin uso, `Session::MAX_AGE` 7
+  días): la sesión vencida se borra y el inicio de sesión dice por qué; la
+  cookie vence a los 7 días (ya no es permanente) y Action Cable no acepta
+  una sesión vencida (`Session.unexpired`). Se queda `SameSite=Lax`: con
+  `Strict`, un enlace al sistema abierto desde WhatsApp o el correo pediría
+  entrar otra vez; el token CSRF de Rails ya cubre los formularios.
+- **Encabezados**: `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`,
+  `Permissions-Policy` (ubicación y cámara solo de la app) y
+  `Cache-Control: private, no-cache` en toda página vista con sesión: el
+  navegador pregunta otra vez antes de mostrarla (tras cerrar sesión,
+  «Atrás» da el inicio de sesión). No `no-store`: Turbo no precarga esas
+  páginas y el clic instantáneo dejaba de funcionar. Lo que el controlador
+  marca cacheable, como las fotos, se queda.
+- **CSP** (`config/initializers/content_security_policy.rb`): scripts solo
+  de la app y con nonce, estilos en línea permitidos (Leaflet, Jodit),
+  imágenes de la app, `data:`, `blob:` y el servidor de teselas. Empieza
+  **en modo reporte**: el navegador no bloquea nada y avisa a
+  `/csp_reports`, que lo escribe en el log como `[CSP]` (nunca en la base).
+  Cuando el log de producción quede limpio, `CSP_ENFORCE=1` la vuelve
+  obligatoria.
+- **Hosts** en producción: `comreydavid.com`, `www.comreydavid.com` y
+  `*.onrender.com`; `APP_HOSTS` agrega otros sin cambiar código. `/up` no
+  se revisa (health check de Render).
+- **Logs**: además de contraseñas y tokens, se filtran DNI, RTN, teléfonos
+  y direcciones (`filter_parameter_logging.rb`).
+- `SECURITY.md`: cómo reportar una vulnerabilidad (reporte privado de
+  GitHub, encendido). En GitHub están encendidos el escaneo de secretos, la
+  protección al subirlos, las alertas y actualizaciones de seguridad de
+  Dependabot y CodeQL.
