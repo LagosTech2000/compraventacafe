@@ -133,6 +133,9 @@ Límites, proxies, caché, compresión, tiempos de consulta, bloqueo optimista y
   se revisa (health check de Render).
 - **Logs**: además de contraseñas y tokens, se filtran DNI, RTN, teléfonos
   y direcciones (`filter_parameter_logging.rb`).
+- **Sin doble verificación (2FA)** (Fernando, 2026-12-01): se queda con
+  contraseña fuerte, bloqueo por intentos y sesiones que vencen; la
+  huella (passkey) sigue siendo opcional.
 - `SECURITY.md`: cómo reportar una vulnerabilidad (reporte privado de
   GitHub, encendido). En GitHub están encendidos el escaneo de secretos, la
   protección al subirlos, las alertas y actualizaciones de seguridad de
