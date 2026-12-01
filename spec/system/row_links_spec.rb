@@ -21,12 +21,12 @@ RSpec.describe "Rows that open with a click", type: :system do
     within("#purchases-list tr##{ActionView::RecordIdentifier.dom_id(purchase)}") { click_link "Detalle" }
     expect(page).to have_css("dialog[open] h1", text: "Compra #{purchase.id}")
 
-    page.driver.resize(390, 800)
+    page.current_window.resize_to(390, 800)
     visit trading_purchases_path
     find("##{ActionView::RecordIdentifier.dom_id(purchase, :card)} dl").click
     expect(page).to have_css("dialog[open] h1", text: "Compra #{purchase.id}")
   ensure
-    page.driver.resize(1440, 1000)
+    page.current_window.resize_to(1440, 1000)
   end
 
   it "leaves the row's own buttons alone" do

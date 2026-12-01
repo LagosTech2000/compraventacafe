@@ -65,8 +65,9 @@ RSpec.describe "Fingerprint reader", type: :system do
 
     finger(station, fingerprint)
     picker = find("[data-controller~='record-picker']", match: :first)
-    expect(picker.find("input[role='combobox']").value).to start_with("Ana Zelaya")
-    expect(picker.find("[data-record-picker-target='id']", visible: false).value).to eq(producer.id.to_s)
+    # The reader answers asynchronously: wait for the picker to be filled.
+    expect(picker).to have_css("input[role='combobox']") { it.value.start_with?("Ana Zelaya") }
+    expect(picker).to have_css("[data-record-picker-target='id']", visible: false) { it.value == producer.id.to_s }
     expect(page).to have_no_css("dialog[open]")
   end
 

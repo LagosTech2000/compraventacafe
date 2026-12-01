@@ -65,13 +65,12 @@ RSpec.describe "Advance applications", type: :system do
     visit sales_sale_path(sale)
     click_link "Cambiar"
 
-    within("dialog[open], body") do
-      fill_in "% del anticipo", with: "30"
-      expect(find_field("Monto (L)").value).to eq("3000.00")
-      fill_in "Monto (L)", with: "2500"
-      expect(find_field("% del anticipo").value).to eq("25")
-      click_button "Guardar"
-    end
+    # The form opens over the sale or as its own page: its fields are unique.
+    fill_in "% del anticipo", with: "30"
+    expect(page).to have_field("Monto (L)", with: "3000.00")
+    fill_in "Monto (L)", with: "2500"
+    expect(page).to have_field("% del anticipo", with: "25")
+    click_button "Guardar"
     expect(page).to have_text("Se cambió lo aplicado")
     expect(application.reload).to have_attributes(amount: 2_500, percent: 25)
     expect(application.payment.amount).to eq(2_500)

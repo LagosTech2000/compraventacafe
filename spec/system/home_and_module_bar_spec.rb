@@ -30,7 +30,7 @@ RSpec.describe "Home layout and module bar", type: :system do
   it "keeps every block of the home page the same width on a phone, inside the page's gutters" do
     # A long name in recent activity, on one line, must not widen its column.
     create(:purchase, producer: create(:producer, person: create(:person, first_names: "María José Esperanza", last_names: "Rodríguez Maldonado")))
-    page.driver.resize(390, 1600)
+    page.current_window.resize_to(390, 1600)
     visit root_path
     expect(page).to have_css("#dashboard-pending")
 
@@ -41,7 +41,7 @@ RSpec.describe "Home layout and module bar", type: :system do
     expect(edges.uniq).to eq([ [ 16, 374 ] ])
     expect(page.evaluate_script("document.documentElement.scrollWidth")).to eq(390)
   ensure
-    page.driver.resize(1400, 1000)
+    page.current_window.resize_to(1400, 1000)
   end
 
   it "marks the module's current page as an underlined tab, not as a pill like the main menu" do

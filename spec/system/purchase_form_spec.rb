@@ -79,7 +79,7 @@ RSpec.describe "Purchase form preview", type: :system do
     gross_left, = box.call("#purchase_gross_weight")
     expect(calculation_left).to be > gross_left + 400
 
-    page.driver.resize(390, 900)
+    page.current_window.resize_to(390, 900)
     expect(page).to have_css("aside")
     _, calculation_top = box.call("aside")
     _, observations_top = box.call("#purchase_observations")

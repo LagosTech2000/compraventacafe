@@ -33,7 +33,7 @@ RSpec.describe "Borrower card on the loan form", type: :system do
   it "keeps the form and the card inside the screen on a phone" do
     person = create(:person, :client, first_names: "Ana María", last_names: "Zelaya Hernández", dni: "0801199912345",
                                       email: "ana.maria.zelaya.hernandez@example.com")
-    page.driver.resize(390, 1600)
+    page.current_window.resize_to(390, 1600)
     visit new_loans_loan_path(person_id: person.id)
     within("turbo-frame#borrower-card") { expect(page).to have_text("Ana María Zelaya Hernández") }
 
