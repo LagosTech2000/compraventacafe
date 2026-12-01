@@ -65,7 +65,7 @@ group :test do
   gem "capybara", "~> 3.40"
   # Held at 0.18 (2026-12-01): with 0.21, typing in number fields, scroll
   # loading and a few screens behave differently in 3 system specs.
-  gem "cuprite", "~> 0.18.0"
+  gem "cuprite", "~> 0.21"
 end
 
 group :development do
