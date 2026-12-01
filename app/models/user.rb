@@ -18,6 +18,8 @@ class User < ApplicationRecord
   validates :name, presence: true, field_format: :person_name, length: { maximum: 100 }
   validates :email_address, presence: true, uniqueness: true, field_format: :email, length: { maximum: 254 }
   validates :password, field_format: :password, allow_nil: true
+  # Only when the password changes: after create the object still holds it.
+  validate :password_follows_policy, if: -> { password.present? && will_save_change_to_password_digest? }
   validate :keeps_an_active_admin, on: :update
 
   # Display settings each user picks for themselves (UserSettingsController):
@@ -82,7 +84,27 @@ class User < ApplicationRecord
     permissions
   end
 
+  # Whether the user must choose a new password before anything else
+  # (password_change_required, PasswordChangesController): set for everyone
+  # by the migration that added it, and after an admin creates the user or
+  # resets the password; cleared when the user picks their own.
+  def choose_own_password!
+    self.password_change_required = false
+  end
+
   private
+    # PasswordPolicy, plus: not the password the user already has.
+    def password_follows_policy
+      # Length already comes from field_format :password.
+      (PasswordPolicy.problems(password, name:, email: email_address) - [ :too_short ]).each { errors.add(:password, :"password_#{it}") }
+      errors.add(:password, :password_same_as_before) if same_as_saved_password?
+    end
+
+    def same_as_saved_password?
+      digest = password_digest_in_database
+      digest.present? && BCrypt::Password.new(digest).is_password?(password)
+    end
+
     def keeps_an_active_admin
       was_active_admin = active_in_database && admin_in_database
       return unless was_active_admin && !(active? && admin?)

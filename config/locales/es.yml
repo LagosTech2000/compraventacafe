@@ -348,6 +348,10 @@ es:
       passkey_failed: "No se pudo entrar con la huella. Intenta de nuevo o entra con tu contraseña."
     invalid: "Correo o contraseña incorrectos."
     rate_limited: "Demasiados intentos. Espera unos minutos y vuelve a intentarlo."
+    expired: "Tu sesión se cerró por seguridad: pasó mucho tiempo sin uso. Vuelve a entrar."
+    locked:
+      one: "Demasiados intentos fallidos con ese correo. Espera 1 minuto y vuelve a intentarlo."
+      other: "Demasiados intentos fallidos con ese correo. Espera %{count} minutos y vuelve a intentarlo."
 
   passkey_sessions:
     create:
@@ -365,6 +369,28 @@ es:
 
   profile_photos:
     audit_label: "Foto de perfil de %{owner}"
+
+  password_changes:
+    edit:
+      title: "Elige tu contraseña"
+      help: "%{name}, antes de seguir, cambia tu contraseña por una nueva y segura. Solo se pide esta vez."
+      new_password: "Contraseña nueva"
+      submit: "Guardar mi contraseña"
+      sign_out: "Cerrar sesión"
+    update:
+      success: "Listo: ya tienes tu contraseña nueva. Se cerraron tus otras sesiones."
+
+  password_rules:
+    length:
+      one: "Al menos 1 carácter"
+      other: "Al menos %{count} caracteres"
+    uppercase: "Una letra mayúscula"
+    lowercase: "Una letra minúscula"
+    digit: "Un número"
+    symbol: "Un símbolo (- ! ? # o un espacio)"
+    also: "Tampoco puede llevar tu nombre ni tu correo, ser una contraseña común ni repetir la actual."
+    done: "cumplido"
+    missing: "falta"
 
   user_settings:
     edit:
@@ -6715,7 +6741,21 @@ es:
             - "La huella se registra en Mi configuración (tu nombre, arriba), en cada dispositivo donde la quieras usar."
             - "No hay registro público: solo un administrador crea usuarios."
             - "Si olvidaste la contraseña, pídele a un administrador que la restablezca."
-            - "Después de varios intentos fallidos hay que esperar unos minutos."
+            - "Después de 5 intentos fallidos con el mismo correo hay que esperar 15 minutos, y más si se sigue fallando."
+            - "La sesión se cierra sola tras 2 horas sin uso, y a los 7 días aunque se use."
+      password_changes:
+        form:
+          title: "Elige tu contraseña"
+          summary: "Antes de seguir, cada usuario cambia su contraseña por una nueva y segura. Solo se pide esta vez, o cuando un administrador crea el usuario o le restablece la contraseña."
+          steps:
+            - "Escribe tu contraseña actual (la que usaste para entrar)."
+            - "Escribe la nueva: las reglas se marcan con ✓ mientras escribes."
+            - "Escríbela otra vez en «Confirmar contraseña»."
+            - "Toca «Guardar mi contraseña»."
+          tips:
+            - "Una frase con un número y un símbolo es fácil de recordar y segura, como «Bodega norte 42!»."
+            - "No puede llevar tu nombre ni tu correo, ser una contraseña común ni repetir la actual."
+            - "Al guardarla se cierran tus sesiones en otros dispositivos."
       profile_photos:
         show:
           title: "Foto de perfil"
@@ -9567,7 +9607,7 @@ es:
       update:
         success: "Usuario actualizado."
       reset_password:
-        success: "Contraseña restablecida. El usuario debe iniciar sesión de nuevo."
+        success: "Contraseña restablecida. Es temporal: al entrar, el usuario elige la suya."
     user_role:
       admin: "Administrador"
       regular: "Usuario"
@@ -10588,6 +10628,7 @@ es:
         photo_upload: "Foto de perfil"
         current_password: "Contraseña actual"
         password_challenge: "Contraseña actual"
+        password_change_required: "Debe elegir su contraseña al entrar"
       person:
         business_owner: "Dueño del negocio"
         civil_status: "Estado civil"
@@ -11701,7 +11742,15 @@ es:
       ihcafe_code_format: "debe tener el formato XX-XX-XXXXX (letras o números)"
       phone_format: "debe tener 8 dígitos (puede empezar con +504)"
       email_format: "no es un correo válido"
-      password_format: "debe tener al menos 8 caracteres"
+      password_format: "debe tener al menos 12 caracteres"
+      password_too_short: "debe tener al menos 12 caracteres"
+      password_no_uppercase: "debe tener al menos una letra mayúscula"
+      password_no_lowercase: "debe tener al menos una letra minúscula"
+      password_no_digit: "debe tener al menos un número"
+      password_no_symbol: "debe tener al menos un símbolo, como - ! ? # o un espacio"
+      password_has_personal_data: "no puede llevar tu nombre ni tu correo"
+      password_common: "es demasiado común: elige otra"
+      password_same_as_before: "debe ser distinta de la actual"
       not_in_department: "no pertenece al departamento seleccionado"
       over_stock: "Solo hay %{available} lb netas de %{state} en %{warehouse} y esto saca %{net}: no puede salir más de lo que hay. Si hay más café, registra la compra que falta o haz un conteo."
       over_gross_stock: "Solo hay %{available} lb brutas de %{state} en %{warehouse} y esto procesa %{net}: no puede salir más de lo que hay. Si hay más café, registra la compra que falta o haz un conteo."

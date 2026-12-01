@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_070000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -1452,6 +1452,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
     t.string "webauthn_id"
     t.boolean "sales_cushion", default: false, null: false
     t.date "survey_postponed_on"
+    t.boolean "password_change_required", default: false, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["webauthn_id"], name: "index_users_on_webauthn_id", unique: true
   end

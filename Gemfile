@@ -63,7 +63,9 @@ group :test do
   gem "pundit-matchers", "~> 4.0"
   # System specs: the screens run in a headless Chrome, JavaScript included.
   gem "capybara", "~> 3.40"
-  gem "cuprite", "~> 0.18"
+  # Held at 0.18 (2026-12-01): with 0.21, typing in number fields, scroll
+  # loading and a few screens behave differently in 3 system specs.
+  gem "cuprite", "~> 0.18.0"
 end
 
 group :development do

@@ -54,7 +54,9 @@ RSpec.describe "Pages of who is connected", type: :system do
     list.execute_script("this.scrollTop = 120")
 
     Capybara.using_session(:beto) { visit trading_purchases_path }
-    expect(card).to have_text("/trading/purchases", wait: 5)
+    # The visits list already says /trading/purchases?page=…: wait for the
+    # current page itself, or the click below can still hit the old link.
+    expect(card).to have_css("[data-presence-page] a[href='#{trading_purchases_path}']", wait: 5)
     expect(card).to be_visible
     expect(list.evaluate_script("this.scrollTop")).to eq(120) # morphed, not swapped
 

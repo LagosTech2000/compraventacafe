@@ -60,6 +60,13 @@ module Compraventacafe
     config.middleware.use Rack::Deflater,
                           if: ->(_env, _status, headers, _body) { headers["content-type"].to_s.match?(%r{\Atext/|json|javascript|csv}) }
 
+    # Browser protections (plan de gobernanza 8.7): no page of the app inside
+    # another site's frame, and the address of a page never leaves the app.
+    config.action_dispatch.default_headers.merge!(
+      "X-Frame-Options" => "DENY",
+      "Referrer-Policy" => "same-origin"
+    )
+
     # Map tiles for the location of people and farms (OpenStreetMap: free, no
     # key; its usage policy asks for the attribution the map shows). Specs
     # set it to nil: they never reach the internet.

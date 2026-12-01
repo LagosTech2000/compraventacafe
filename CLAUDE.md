@@ -44,7 +44,7 @@ El doc técnico etiqueta cada afirmación: `[CONFIRMADO]` (decidido por el dueñ
 | Pieza | Decisión |
 | --- | --- |
 | Framework | Rails 8.1.x |
-| Ruby | 3.4.x — ver `.ruby-version` (Render lo lee) |
+| Ruby | 3.4.x — ver `.ruby-version` (Render lo lee; 3.4.13 desde el 2026-12-01, aviso de seguridad) |
 | Base de datos | PostgreSQL 18, igual en local y en Render |
 | Frontend | Hotwire + vistas ERB |
 | CSS | Tailwind (`tailwindcss-rails`, binario standalone, sin Node) |
@@ -149,7 +149,6 @@ El primer administrador se crea con `db:seed` leyendo `ADMIN_NAME`,
 | Logo y colores (dijeron que tienen) | Pulido visual | Cliente |
 | Servicio de correo | Recuperación de contraseña por correo | Fernando |
 | Transferencia del workspace de Render al cliente | Pasar a Render de pago (etapa 3) | Fernando + Render |
-| Si el despliegue espera a que pasen los tests | Configurar el despliegue (etapa 2) | Fernando |
 | Paleta de colores y tipografía | Pulido visual antes de la demo | Fernando |
 | Qué pasa si el cliente rechaza el estilo en la demo | — | Fernando |
 

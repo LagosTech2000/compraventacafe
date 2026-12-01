@@ -15,7 +15,7 @@ module FieldFormats
     end
   end
 
-  PASSWORD_MIN = 8
+  PASSWORD_MIN = PasswordPolicy::MIN_LENGTH
 
   REGISTRY = {
     person_name: Format.new(

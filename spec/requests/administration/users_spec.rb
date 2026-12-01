@@ -46,7 +46,7 @@ RSpec.describe "Administration::Users" do
     it "creates a user with per-submodule permissions" do
       post administration_users_path, params: {
         user: {
-          name: "María José Reyes", email_address: "nueva@example.com", password: "clave-larga", password_confirmation: "clave-larga", admin: "0",
+          name: "María José Reyes", email_address: "nueva@example.com", password: "Ventas-Sur-2026!", password_confirmation: "Ventas-Sur-2026!", admin: "0",
           permissions_attributes: {
             "0" => { module_key: "trading", submodule_key: "invoices", can_read: "1", can_create: "1", can_update: "0", can_destroy: "0" },
             "1" => { module_key: "trading", submodule_key: "purchases", can_read: "1", can_create: "0", can_update: "0", can_destroy: "0" },
@@ -110,7 +110,7 @@ RSpec.describe "Administration::Users" do
     end
 
     it "requires a full name with letters only, in Spanish" do
-      post administration_users_path, params: { user: { name: "", email_address: "sin@example.com", password: "clave-larga", password_confirmation: "clave-larga" } }
+      post administration_users_path, params: { user: { name: "", email_address: "sin@example.com", password: "Ventas-Sur-2026!", password_confirmation: "Ventas-Sur-2026!" } }
       expect(response.body).to include("Nombre completo no puede estar en blanco")
       patch administration_user_path(create(:user)), params: { user: { name: "Ana 2" } }
       expect(response.body).to include("Nombre completo solo puede tener letras")
@@ -126,10 +126,24 @@ RSpec.describe "Administration::Users" do
     it "resets a password and ends the user's sessions" do
       user = create(:user)
       user.sessions.create!
-      patch reset_password_administration_user_path(user), params: { user: { password: "otra-clave", password_confirmation: "otra-clave" } }
+      patch reset_password_administration_user_path(user), params: { user: { password: "Otra-Bodega-77!", password_confirmation: "Otra-Bodega-77!" } }
       expect(response).to redirect_to(administration_users_path)
-      expect(user.reload.authenticate("otra-clave")).to be_truthy
+      expect(user.reload.authenticate("Otra-Bodega-77!")).to be_truthy
       expect(user.sessions).to be_empty
+      expect(user.password_change_required).to be(true) # temporary: they choose theirs
+    end
+
+    it "makes a new user choose their own password on entering" do
+      post administration_users_path, params: { user: { name: "Nueva Persona", email_address: "nueva2@example.com",
+                                                        password: "Ventas-Sur-2026!", password_confirmation: "Ventas-Sur-2026!", admin: "0" } }
+      expect(User.find_by!(email_address: "nueva2@example.com").password_change_required).to be(true)
+    end
+
+    it "refuses a weak password and says each thing it lacks" do
+      user = create(:user)
+      patch reset_password_administration_user_path(user), params: { user: { password: "clave-larga-sin-mas", password_confirmation: "clave-larga-sin-mas" } }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(I18n.t("errors.messages.password_no_uppercase"), I18n.t("errors.messages.password_no_digit"))
     end
 
     it "rejects a blank password reset" do
@@ -141,7 +155,7 @@ RSpec.describe "Administration::Users" do
 
     it "rejects a mismatched confirmation" do
       user = create(:user)
-      patch reset_password_administration_user_path(user), params: { user: { password: "una-clave", password_confirmation: "otra" } }
+      patch reset_password_administration_user_path(user), params: { user: { password: "Una-Bodega-77!", password_confirmation: "otra" } }
       expect(response).to have_http_status(:unprocessable_content)
     end
 

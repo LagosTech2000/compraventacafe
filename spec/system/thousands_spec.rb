@@ -45,7 +45,7 @@ RSpec.describe "Amounts and pounds on screen", type: :system do
 
   it "puts the net pounds below the gross where both do not fit" do
     create(:shipment, origin_gross_weight: 123_456.78)
-    page.driver.resize(380, 900)
+    page.current_window.resize_to(380, 900)
     visit sales_shipments_path
 
     stat = find(".stat", text: "BÁSCULA LOCAL", match: :first)
@@ -54,6 +54,6 @@ RSpec.describe "Amounts and pounds on screen", type: :system do
     expect(tops.last).to be > tops.first
     expect(stat.evaluate_script("this.scrollWidth <= this.clientWidth")).to be(true)
   ensure
-    page.driver.resize(1400, 1000)
+    page.current_window.resize_to(1400, 1000)
   end
 end

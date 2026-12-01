@@ -21,7 +21,7 @@ RSpec.describe "Summary figures", type: :system do
 
   [ [ 1280, 900 ], [ 390, 844 ] ].each do |width, height|
     it "keeps «−L 2,558,979.59» on one line inside its card at #{width} px" do
-      page.driver.resize(width, height)
+      page.current_window.resize_to(width, height)
       visit root_path
       expect(page).to have_css(".stat dd", text: "−L 2,558,979.59")
       expect(figure_fit).to eq("lines" => 1, "fits" => true)

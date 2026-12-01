@@ -14,7 +14,12 @@ class UserSettingsController < ApplicationController
     # has_secure_password checks it against the saved password.
     @user.password_challenge = user_setting_params[:current_password].to_s if credentials_change?
 
+    new_password = @user.password.present?
+    @user.choose_own_password! if new_password
+
     if @user.save
+      # A new password ends the other sessions (plan de gobernanza 8.5).
+      @user.sessions.where.not(id: Current.session.id).destroy_all if new_password
       close_modal_with notice: t(".success"), fallback: root_path
     else
       render :edit, status: :unprocessable_content

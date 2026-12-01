@@ -97,20 +97,29 @@ RSpec.describe "User settings" do
       expect(response.body).to include("Contraseña actual no es la que tienes ahora")
       expect(user.reload.email_address).not_to eq("nuevo@example.com")
 
-      patch user_setting_path, params: { user: { password: "otra-clave-123", password_confirmation: "otra-clave-123", current_password: "equivocada" } }
+      patch user_setting_path, params: { user: { password: "Otra-Bodega-123!", password_confirmation: "Otra-Bodega-123!", current_password: "equivocada" } }
       expect(response).to have_http_status(:unprocessable_content)
       expect(user.reload.authenticate(password)).to be_truthy
 
-      patch user_setting_path, params: { user: { email_address: "nuevo@example.com", password: "otra-clave-123",
-                                                 password_confirmation: "otra-clave-123", current_password: password } }
+      patch user_setting_path, params: { user: { email_address: "nuevo@example.com", password: "Otra-Bodega-123!",
+                                                 password_confirmation: "Otra-Bodega-123!", current_password: password } }
       expect(response).to redirect_to(root_path)
       expect(user.reload.email_address).to eq("nuevo@example.com")
-      expect(user.authenticate("otra-clave-123")).to be_truthy
+      expect(user.authenticate("Otra-Bodega-123!")).to be_truthy
       expect(AuditEvent.where(auditable: user, action: "update").last.changeset["password_digest"]).to eq([ AuditEvent::FILTERED, AuditEvent::FILTERED ])
     end
 
+    it "ends the other sessions on a new password, keeps this one" do
+      other = user.sessions.create!(last_seen_at: Time.current)
+      patch user_setting_path, params: { user: { password: "Otra-Bodega-123!", password_confirmation: "Otra-Bodega-123!", current_password: password } }
+      expect(response).to redirect_to(root_path)
+      expect(Session.exists?(other.id)).to be(false)
+      get root_path
+      expect(response).to have_http_status(:ok)
+    end
+
     it "refuses a new password that does not match its confirmation" do
-      patch user_setting_path, params: { user: { password: "otra-clave-123", password_confirmation: "otra-cosa-123", current_password: password } }
+      patch user_setting_path, params: { user: { password: "Otra-Bodega-123!", password_confirmation: "Otra-Cosa-123!", current_password: password } }
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(user.reload.authenticate(password)).to be_truthy

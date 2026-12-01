@@ -24,6 +24,7 @@ RSpec.describe "Christmas decorations" do
     end
 
     travel_to Time.zone.local(2027, 2, 3, 10) do
+      sign_in create(:user, :admin) # the December session has expired
       get root_path
       expect(page.at_css("body")["class"]).not_to include("christmas")
       expect(page.at_css("[data-holiday]")).to be_nil

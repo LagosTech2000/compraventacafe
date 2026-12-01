@@ -4,7 +4,7 @@ require "rails_helper"
 # page never shows through it.
 RSpec.describe "Mobile menu", type: :system do
   it "opens as a solid panel with the modules" do
-    page.driver.resize(390, 844)
+    page.current_window.resize_to(390, 844)
     sign_in_as(create(:user, :admin))
     find("header summary", text: "Menú").click
 

@@ -15,6 +15,8 @@ Rails.application.routes.draw do
   resources :profile_photos, only: :show
   # The signed-in user's own display settings (modal or drawer, navigation).
   resource :user_setting, only: %i[ edit update ]
+  resource :password_change, only: %i[ edit update ]
+  post "csp_reports" => "csp_reports#create"
   resources :webauthn_credentials, only: %i[ create destroy ] do
     post :options, on: :collection
   end

@@ -91,7 +91,7 @@ RSpec.describe "Finance screens", type: :system do
     # The cash box first (the most used), and every card as wide as the detail's.
     expect(all(".bank-card").first[:class]).to include("bank-card-cash")
     width = ->(selector) { page.evaluate_script("document.querySelector('#{selector}').getBoundingClientRect().width") }
-    page.driver.resize(1440, 1000)
+    page.current_window.resize_to(1440, 1000)
     list_width = width.(".bank-card-ficohsa")
     find(".bank-card-ficohsa").click
     expect(page).to have_css("h1", text: "Cheques")

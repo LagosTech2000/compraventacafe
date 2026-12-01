@@ -12,6 +12,9 @@
 #
 # One Puma process (no WEB_CONCURRENCY): Action Cable uses the in-process
 # `async` adapter.
+#
+# It deploys only after every check of the commit passes (the CI workflow):
+# a red build never reaches the server.
 version: "1"
 projects:
 - name: compraventa-cafe
@@ -34,6 +37,7 @@ projects:
       plan: free
       region: oregon
       branch: main
+      autoDeployTrigger: checksPass
       buildCommand: ./bin/render-build.sh
       startCommand: bundle exec puma -C config/puma.rb
       healthCheckPath: /up
