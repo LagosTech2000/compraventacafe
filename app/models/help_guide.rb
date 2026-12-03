@@ -4,8 +4,10 @@
 #   help_guides.screens.<controller path>.<action>   one per screen
 #   help_guides.processes.<name>                     a flow across screens
 #
-# Each guide has a title, a summary, steps, and optional tips and effects
-# (what else changes in the system when the screen saves something). A screen
+# Each guide has a title, a summary, steps, and optional tips, effects
+# (what else changes in the system when the screen saves something) and
+# formulas (how each figure the screen shows is calculated, exactly as the
+# code does it: Fernando, 2026-12-03). A screen
 # without its own guide gets help_guides.general, so the button always
 # shows something; a spec checks that every page has its own.
 class HelpGuide
@@ -44,6 +46,7 @@ class HelpGuide
   def steps = Array(@content.fetch(:steps))
   def tips = Array(@content[:tips])
   def effects = Array(@content[:effects])
+  def formulas = Array(@content[:formulas])
 
   # Unique per guide, for the ids the dialog needs.
   def dom_id = "help-guide-#{key.parameterize}"

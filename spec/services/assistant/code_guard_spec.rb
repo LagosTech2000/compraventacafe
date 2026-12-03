@@ -20,4 +20,10 @@ RSpec.describe Assistant::CodeGuard do
       "{ a => b }"
     ].each { expect(described_class.code?(it)).to be(true), it }
   end
+
+  it "lets every formula of «Cómo se calcula» through: the assistant repeats them" do
+    formulas = Assistant::Knowledge.new(create(:user, :admin)).guides.values.flat_map { Array(it[:formulas]) }
+    expect(formulas).not_to be_empty
+    expect(formulas.select { described_class.code?(it) }).to be_empty
+  end
 end

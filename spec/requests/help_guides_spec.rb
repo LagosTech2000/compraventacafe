@@ -65,4 +65,12 @@ RSpec.describe "Help guides" do
     guide = Nokogiri::HTML(response.body).at_css("header nav [data-controller='help-guide'] template").inner_html
     expect(guide).to include("Qué más cambia en el sistema")
   end
+
+  it "shows how each figure is calculated, where the guide tells" do
+    sign_in admin
+    get new_trading_purchase_path
+
+    guide = Nokogiri::HTML(response.body).at_css("header nav [data-controller='help-guide'] template").inner_html
+    expect(guide).to include("Cómo se calcula", "(1 − humedad ÷ 100) × (1 − daño ÷ 100)")
+  end
 end

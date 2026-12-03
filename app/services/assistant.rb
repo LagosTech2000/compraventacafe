@@ -6,9 +6,10 @@ module Assistant
   # A development quoted apart (PaidFeature): off until user 1 turns it on.
   FEATURE_KEY = "ai_assistant".freeze
 
-  # The monthly cap of what the assistant spends, in US dollars (Fernando,
-  # 2026-12-02). Both models spend from it.
-  MONTHLY_CAP = BigDecimal("10")
+  # The monthly cap of what the assistant spends, in US dollars, both models
+  # together: US$10 at first (Fernando, 2026-12-02); user 1 changes it in
+  # the Centro de control (Fernando, 2026-12-03; ControlSetting).
+  def self.monthly_cap = ControlSetting.current.assistant_monthly_cap
 
   # The models offered: Haiku by default, Sonnet on request with a cost
   # warning (Fernando, 2026-12-02). Prices per million tokens, US dollars,
@@ -38,14 +39,28 @@ module Assistant
 
   def self.enabled? = PaidFeature.enabled?(FEATURE_KEY)
 
+  # User 1's master switch in the Centro de control (Fernando, 2026-12-03):
+  # off, nobody has the assistant, user 1 included.
+  def self.switched_on? = ControlSetting.current.assistant_on?
+
   def self.client = Anthropic::Client.new(api_key:, max_retries: 2, timeout: 120)
 
   # This month in Tegucigalpa.
   def self.month_range = Time.current.all_month
 
-  def self.spent_this_month = AssistantUsage.where(created_at: month_range).sum(:cost)
-  def self.remaining_this_month = [ MONTHLY_CAP - spent_this_month, 0 ].max
-  def self.cap_reached? = spent_this_month >= MONTHLY_CAP
+  # What the cap counts: this month, or since user 1 last reset the counter
+  # in the Centro de control, whichever is later (Fernando, 2026-12-03:
+  # e.g. after connecting a new key).
+  def self.reset_at
+    reset = ControlSetting.current.assistant_spend_reset_at
+    reset if reset && reset > month_range.begin
+  end
+
+  def self.spend_range = (reset_at || month_range.begin)..month_range.end
+
+  def self.spent_this_month = AssistantUsage.where(created_at: spend_range).sum(:cost)
+  def self.remaining_this_month = [ monthly_cap - spent_this_month, 0 ].max
+  def self.cap_reached? = spent_this_month >= monthly_cap
 
   # What the deploy says it is (Render sets RENDER_GIT_COMMIT).
   def self.app_version = ENV["RENDER_GIT_COMMIT"].to_s.first(7).presence || "local"

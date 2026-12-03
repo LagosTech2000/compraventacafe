@@ -144,6 +144,12 @@ a "el español solo vive en `es.yml`".
   planilla, fusionar personas y filtros guardados
   (`spec/requests/process_guides_spec.rb`). Las guías solo
   describen lo que el sistema ya hace; nunca reglas de negocio abiertas.
+  Llevan también `effects` («Qué más cambia en el sistema») y
+  **`formulas` («Cómo se calcula»)**: toda pantalla o proceso que calcula
+  da sus fórmulas exactas, copiadas del código, con su redondeo (Fernando,
+  2026-12-03: el usuario y el Asistente de IA no adivinan). **Cambiar un
+  cálculo = cambiar su fórmula en la guía**; los ejemplos con cifras se
+  comprueban contra el código en `spec/models/help_guide_spec.rb`.
 - **Ancho de página**: el contenido llega a `max-w-[96rem]` para
   aprovechar monitores anchos; `form_surface_class` limita los formularios
   cortos a `max-w-5xl` salvo que pidan otro ancho. Los formularios de

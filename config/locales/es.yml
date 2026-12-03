@@ -533,7 +533,7 @@ es:
         description: "Control financiero → Préstamos de los dueños: lo que deben a un banco o a otra persona, con interés opcional, abonos y lo que deben hoy; con cuenta, mueve los saldos."
       ai_assistant:
         title: "Asistente de IA"
-        description: "Un botón flotante en todas las pantallas, solo para administradores: responde cómo usar el sistema con las guías de ayuda (Haiku, o Sonnet con aviso de costo), tope de US$10 al mes, sin ver datos del negocio, y envía reportes al desarrollador."
+        description: "Un botón flotante en todas las pantallas, solo para administradores: responde cómo usar el sistema con las guías de ayuda (Haiku, o Sonnet con aviso de costo), tope mensual (US$10 al inicio, lo cambia el usuario principal), sin ver datos del negocio, y envía reportes al desarrollador."
   # The Asistente de IA (Fernando, 2026-12-02; Assistant).
   assistant:
     roles:
@@ -557,7 +557,7 @@ es:
       send: "Enviar"
       writing: "Escribiendo…"
       notice: "La IA puede cometer errores. Haz preguntas claras y puntuales."
-      credits: "Gastado este mes: %{spent} · Queda del tope de %{cap}: %{remaining}"
+      credits: "Gastado: %{spent} · Queda del tope de %{cap}: %{remaining}"
       report: "Enviar reporte al desarrollador"
       report_note: "¿Qué pasó? (opcional si ya lo contaste en la conversación)"
       report_help: "Se envía la conversación completa, la pantalla donde estás y tu nota."
@@ -6531,6 +6531,7 @@ es:
       steps: "Paso a paso"
       tips: "Ten en cuenta"
       effects: "Qué más cambia en el sistema"
+      formulas: "Cómo se calcula"
       close: "Cerrar la guía"
       how_it_works: "¿Cómo funciona?"
     general:
@@ -6549,6 +6550,10 @@ es:
       coffee_conversion:
         title: "Procesar café"
         summary: "Pasar café de uva a pergamino húmedo, o de húmedo a pergamino seco, en dos pasos: pesar lo que entra y registrar lo que salió."
+        formulas:
+          - "Entra: libras netas de sus lotes, o libras brutas × (libras netas ÷ libras brutas del estado ese día)."
+          - "Sale: peso neto = (peso bruto − sacos × 1 libra) × (1 − humedad ÷ 100) × (1 − daño ÷ 100)."
+          - "Rendimiento real = brutas que salieron ÷ brutas que entraron × 100. Costo del café que salió = costo del que entró + costos del proceso."
         steps:
           - "En Comercialización → Procesos (o en Inventario), toca «Procesar café»."
           - "Elige qué se procesa, la bodega, el lugar (cada proceso tiene su propia lista de lugares) y marca en «¿Qué café lleva?» las facturas que entran (con el % de cada una; al guardar forman un lote solo) o lotes ya armados: las lb brutas a procesar son las de las facturas y los lotes. Ese café sale de su estado y queda «En proceso»."
@@ -6569,6 +6574,9 @@ es:
       coffee_lots:
         title: "Lotes, bodegas y valor del café"
         summary: "Cada compra entra a una bodega como café de su estado; las salidas y los procesos llevan lotes armados con facturas de compra."
+        formulas:
+          - "Libras que toma una factura = libras de la factura × parte ÷ 100. Valor = total de sus compras × libras netas tomadas ÷ libras netas de la factura."
+          - "Merma de la salida = libras netas de sus lotes − neto de la báscula local."
         steps:
           - "Al registrar una compra se elige su bodega (viene puesta la de por defecto)."
           - "En «Nueva salida» o «Procesar café», «¿Qué café lleva?» marca las facturas (con el % de cada una): al guardar forman un lote, y ese es el café que sale."
@@ -6600,6 +6608,10 @@ es:
       sales_flow:
         title: "Salida, peso en destino, venta y cobro"
         summary: "El café sale del inventario en vehículos, se pesa otra vez donde el comprador, se vende con el peso del comprador y se cobra por abonos."
+        formulas:
+          - "Neto local: tara de 1 libra por saco; neto del comprador: tara de 0.5 libras por saco; los dos con humedad y daño como en la compra."
+          - "Venta por libra: neto del comprador × precio. Por quintal: neto ÷ libras del quintal (120 por defecto) × precio."
+          - "Saldo de la venta = a cobrar (liquidación del comprador o total) − cobrado."
         steps:
           - "Nueva salida: elige el comprador, la bodega y el estado del café, quién lo lleva, marca en «¿Qué café lleva?» las facturas que van en el vehículo y escribe el peso bruto y los sacos de la báscula local (con la humedad y el daño, o el rendimiento en uva)."
           - "Cuando el vehículo llega, en la salida toca «Registrar peso en destino» y copia la nota de peso del comprador. El sistema muestra la diferencia entre las dos básculas. Desde ahí la salida ya no cambia."
@@ -6634,6 +6646,9 @@ es:
       invoice_payments:
         title: "Pagar una factura por abonos"
         summary: "Una factura se paga completa o en varios abonos, cada uno con su recibo."
+        formulas:
+          - "A pagar = total de la factura − abonos a préstamos hechos con sus compras. Saldo = a pagar − pagado."
+          - "Estado: «Cancelada» si lo pagado llega a lo que hay que pagar, «Pago parcial» si se pagó algo, «Pendiente» si nada."
         steps:
           - "Al facturar, elige si queda pendiente de pago, cancelada o con un pago parcial y su monto."
           - "Después, en el detalle de la factura, toca «Registrar abono»: monto, forma de pago, cuenta y fecha."
@@ -6650,6 +6665,9 @@ es:
       staff_payroll:
         title: "Planilla interna del negocio"
         summary: "Los empleados del negocio cobran el salario de su rol en cada período, con horas extra, metas con bono y anticipos."
+        formulas:
+          - "Ganado = salario mensual ÷ 30 × días (quincena hasta 15, semana 7, mes 30)."
+          - "Bruto = ganado + horas extra × valor de la hora del rol + bonos de metas cumplidas + bono libre. Neto = bruto − anticipos del período."
         steps:
           - "En «Roles» crea cada rol con su salario mensual, su frecuencia (semanal, quincenal o mensual) y el valor de su hora extra."
           - "Con «Nuevo empleado» agrega a un colaborador en un rol, desde su fecha de inicio."
@@ -6663,6 +6681,8 @@ es:
       buyer_advances:
         title: "Anticipos"
         summary: "Un comprador o un banco adelanta dinero, sin intereses. Se registra sin venta y después se aplica a una o varias ventas, o se devuelve en dinero."
+        formulas:
+          - "Saldo del anticipo = monto − aplicado − devuelto. Aplicado por %: monto × % ÷ 100. Sin interés."
         steps:
           - "Clientes comerciales → «Anticipos» → «Nuevo anticipo» (o desde la ficha del comprador): el dinero entra a la cuenta elegida."
           - "En el anticipo, «Aplicar a ventas»: marca las ventas y cuánto toma cada una (% del anticipo o lempiras). O en la venta, «Aplicar anticipo»."
@@ -6681,6 +6701,9 @@ es:
       hauler_commission:
         title: "Comisión y pagos de un carrero"
         summary: "El carrero trae el café de los productores y gana una comisión por cada compra que trae."
+        formulas:
+          - "Comisión = peso neto de la compra × precio por libra del carrero al registrarla, redondeada a 2 decimales."
+          - "Saldo del carrero = comisiones de sus compras no anuladas − pagos."
         steps:
           - "Al registrarlo se anota su precio por libra neta; se puede cambiar después y cuenta para las compras nuevas."
           - "En «Nueva compra» elige al carrero (o «Sin carrero»): la compra guarda su precio por libra de ese día."
@@ -6697,6 +6720,10 @@ es:
       coffee_payment:
         title: "Pagar préstamos con café"
         summary: "Con el dinero de una compra se abonan o saldan los préstamos de la persona del productor, en vez de entregarle ese dinero."
+        formulas:
+          - "Disponible de la compra = total − abonos ya hechos; si su factura tiene pagos, no más de lo que la factura aún debe."
+          - "«Abonar todo lo posible» llena del préstamo que vence primero al último, a cada uno lo menor entre lo que debe a la fecha y lo que queda."
+          - "Cada abono va primero al interés acumulado y luego al capital."
         steps:
           - "En el detalle de la compra, toca «Abonar con esta compra». También sale en «Facturar compras», junto a cada compra, y en Préstamos → «Cobrar con café», que lista a todos los que deben y tienen café para abonar."
           - "Escribe cuánto va a cada préstamo y la fecha del abono (hoy por defecto)."
@@ -6714,6 +6741,9 @@ es:
       payroll_payment:
         title: "Pagar un período de planilla"
         summary: "Desde su día de pago, cada período se paga con lo que el sistema calcula de lo anotado."
+        formulas:
+          - "Ganado: por día, días × salario por día + extras; por lata, latas × precio; por obra, partes iguales."
+          - "Neto = ganado − descuento a préstamos (nunca más que lo ganado)."
         steps:
           - "Revisa la asistencia, las latas o las tareas del período («Revisar asistencia/latas»)."
           - "En «Pagar período» sale cada empleado con lo que ganó, sus horas y días extra, y sus préstamos."
@@ -6730,6 +6760,8 @@ es:
       harvest:
         title: "Planilla de corte por lata"
         summary: "Los cortadores ganan por las latas que cortan; los caporales, por día."
+        formulas:
+          - "Ganado del cortador = latas del período × precio de la lata. Las latas van por cuartos (0.25, 0.50, 0.75, 1.00…)."
         steps:
           - "Agrega a los cortadores sin rol ni salario propio: ganan latas × precio de la lata de la planilla."
           - "Agrega a los caporales con un rol o un salario propio: ganan por día con su asistencia."
@@ -6774,6 +6806,8 @@ es:
       payroll_loans:
         title: "Préstamos de los empleados"
         summary: "Dos formas de abonar a los préstamos de un empleado sin salir de la planilla: descontarlo del salario al pagar el período, o registrar un abono aparte."
+        formulas:
+          - "Neto = ganado − descuento a préstamos. El descuento va primero al interés acumulado del préstamo a la fecha del pago y luego al capital."
         steps:
           - "Abre la planilla y toca la pestaña «Préstamos»: sale cada empleado con lo que debe hoy, sus préstamos por cobrar, los vencidos y su score de pago."
           - "Toca «Estado de cuenta» (o la fila) para ver todos sus préstamos, el historial de préstamos y abonos, y para imprimirlo."
@@ -6787,6 +6821,10 @@ es:
       purchase_lifecycle:
         title: "Etapas de una compra"
         summary: "Cada compra pasa por tres etapas, en este orden. La barra de etapas muestra en cuál está y el botón del siguiente paso."
+        formulas:
+          - "Peso neto: pergamino = (peso bruto − tara) × (1 − humedad ÷ 100) × (1 − daño ÷ 100); uva = (peso bruto − tara) × rendimiento. Tara = 1 libra por saco (peso bruto ÷ 165, redondeado hacia arriba)."
+          - "QQ = peso neto ÷ 125. Total = peso neto × precio por libra."
+          - "Saldo de la factura = total de sus compras − abonos a préstamos con ellas − pagos."
         steps:
           - "Compra registrada: se pesa el café y se registra la compra (Nueva compra). El sistema calcula sacos, tara, peso neto, QQ y total, y el café entra al inventario de su bodega."
           - "Facturada: se agrupan en una factura las compras sin facturar de un mismo productor (Facturar compras) y se le entrega el recibo. Desde aquí las compras quedan fijas."
@@ -6804,6 +6842,13 @@ es:
       loan_interest:
         title: "Cómo se calcula el interés"
         summary: "Interés simple, con la tasa mensual de cada préstamo, sobre lo que todavía se debe."
+        formulas:
+          - "Interés simple por día sobre el capital que se debe: interés = capital adeudado × tasa mensual ÷ 100 × días ÷ 30. Un mes cuenta como 30 días."
+          - "Los días se cuentan desde la entrega (o desde el último abono) hasta la fecha que se mira. Cada tramo entre abonos se calcula aparte y se redondea a 2 decimales."
+          - "Préstamo de intermediario: los primeros 10 días no generan interés; cuenta desde la entrega + 10 días."
+          - "Cada abono paga primero todo el interés acumulado a su fecha y lo que sobra baja el capital. El reparto queda guardado en el abono."
+          - "Lo que se debe = capital adeudado + interés acumulado. Después del vencimiento el interés sigue igual: no hay recargo por mora."
+          - "Ejemplo: L 10,000.00 al 5 % mensual. A los 45 días el interés es 10,000 × 0.05 × 45 ÷ 30 = L 750.00. Un abono de L 2,000.00 ese día paga L 750.00 de interés y L 1,250.00 de capital; quedan L 8,750.00. 30 días después el interés es 8,750 × 0.05 × 30 ÷ 30 = L 437.50."
         steps:
           - "Cada día corre interés sobre el capital pendiente: capital × tasa mensual × días ÷ 30."
           - "Cuando la persona abona, el abono paga primero el interés acumulado."
@@ -6819,6 +6864,11 @@ es:
       payer_score:
         title: "Score de pago"
         summary: "Qué tan buen pagador es la persona: el porcentaje de sus préstamos que pagó completos a tiempo."
+        formulas:
+          - "Score = préstamos pagados completos a más tardar en su fecha de vencimiento ÷ préstamos ya pagados o ya vencidos × 100, redondeado a entero."
+          - "Un préstamo vencido con saldo cuenta como no puntual. Los que aún no vencen y no están pagados no cuentan. Sin ninguno que contar: «Sin historial»."
+          - "Categorías: 85 a 100 Excelente, 70 a 84 Bueno, 50 a 69 Regular, 0 a 49 Riesgo."
+          - "Ejemplo: 4 préstamos evaluados, 3 pagados a tiempo: 3 ÷ 4 × 100 = 75, Bueno."
         steps:
           - "Cuentan los préstamos ya pagados y los que pasaron su fecha límite sin pagarse."
           - "Un préstamo pagado completo hasta su fecha límite cuenta como pagado a tiempo."
@@ -6930,6 +6980,9 @@ es:
         show:
           title: "Inicio"
           summary: "El centro de operaciones: cómo va el negocio, lo que necesita atención, lo último que pasó y las acciones de todos los días. Solo ves lo de los módulos a los que tienes acceso."
+          formulas:
+            - "Cada cifra es la suma de lo que guarda su módulo: inventario (neto ÷ 125 en QQ), saldos de cuentas (saldo inicial + entradas − salidas), lo que se debe (capital + interés a hoy) y lo que deben los compradores (a cobrar − cobrado)."
+            - "«Vencen pronto»: préstamos con saldo que vencen de hoy a 7 días."
           steps:
             - "Usa las acciones frecuentes (Registrar compra, Facturar compras, Productores, Préstamos…) para ir directo a lo que necesitas."
             - "«Resumen de operaciones» muestra las compras de hoy, los QQ de la temporada, los préstamos por cobrar y las fincas activas. Toca una cifra para ver su detalle."
@@ -7094,6 +7147,12 @@ es:
               - "Cada reporte trae el resumen de la IA, la nota del usuario, qué intentó, qué esperaba, qué pasó y los pasos para repetirlo, la pantalla, el navegador y la versión del sistema."
               - "Abre «Conversación completa» para leer lo que se habló con el asistente."
               - "Toca «Marcar resuelto» cuando lo atiendas; «Volver a nuevo» lo regresa."
+              - "Arriba están los controles del Asistente: «Interruptor general» lo apaga o enciende para todos; «Tope del mes» cambia lo máximo que gasta al mes («Guardar tope»); «Contador del tope del Asistente» dice lo gastado y «Reiniciar contador» lo pone en US$0.00 (por ejemplo, al conectar una clave nueva)."
+            effects:
+              - "Apagar el Asistente quita su botón a todos los administradores, tú incluido, hasta encenderlo de nuevo."
+              - "Cambiar el tope cuenta de inmediato: si lo gastado ya llega al tope nuevo, el Asistente deja de responder."
+              - "Reiniciar el contador deja el tope completo para todos los administradores desde ese momento; el día 1 vuelve a cero solo."
+              - "Lo ya gastado sigue guardado y queda en la auditoría quién reinició y cuándo."
             tips:
               - "El resumen dice «posible problema»: la IA no ve el código ni los datos."
               - "Si la IA no pudo escribir el resumen, el reporte llega igual con la nota y la conversación."
@@ -7378,6 +7437,8 @@ es:
           index:
             title: "Productores que no venden"
             summary: "Los productores que ya le vendieron café al negocio y llevan ese tiempo sin venderle, primero los que dejaron de vender más recientemente."
+            formulas:
+              - "Días sin vender = hoy − fecha de su última compra no anulada. Sale si esa compra es de hace 7, 15 o 30 días o más, según lo que elijas. Los que nunca vendieron no salen."
             steps:
               - "Elige el tiempo: 7 días, 15 días o un mes."
               - "Busca por nombre o filtra por zona: la lista se actualiza sola, sin recargar la página."
@@ -7410,6 +7471,8 @@ es:
           index:
             title: "Compras"
             summary: "Lista de compras de café. Al entrar muestra solo las de hoy, las más recientes primero."
+            formulas:
+              - "Totales de la lista: suma de los pesos brutos, sacos, pesos netos y totales de las compras que se ven (las anuladas no suman). QQ = suma del peso neto ÷ 125."
             steps:
               - "Los filtros se aplican solos al cambiarlos, sin botón: escribe el productor, elige fechas, temporada, zona, estado del café o «Estado» (sin facturar, facturada pendiente, con pago parcial, cancelada, anuladas o todos), y la lista se actualiza sin recargar la página."
               - "Toca un período rápido (Hoy, Ayer, Esta semana, Este mes, Esta temporada o Todo) para cambiar las fechas de un toque."
@@ -7426,6 +7489,10 @@ es:
           show:
             title: "Detalle de la compra"
             summary: "El cálculo completo de la compra, en qué etapa está y todo lo que se hizo con ella: factura, pagos, abonos a préstamos, carrero y vehículo."
+            formulas:
+              - "Peso neto, QQ, restado por daño y total: igual que en «Nueva compra» (QQ = peso neto ÷ 125; total = peso neto × precio por libra)."
+              - "A pagar al productor = total de la compra − abonos a préstamos hechos con ella."
+              - "Disponible para préstamos = total − abonos ya hechos; si su factura tiene pagos, no más de lo que la factura aún debe."
             steps:
               - "Revisa la barra de etapas: registrada, facturada o cancelada (pagada)."
               - "Usa el botón del siguiente paso: «Facturar ahora» o «Registrar pago/abono a la factura»."
@@ -7442,6 +7509,19 @@ es:
           form:
             title: "Registrar o editar una compra"
             summary: "Registra el café que se le compra a un productor, con el peso bruto directo o por pesadas. El sistema calcula sacos, tara, peso neto, quintales y total mientras escribes; a la derecha ves el cálculo y la ficha del productor."
+            formulas:
+              - "Sacos: peso bruto ÷ 165 (un saco lleno pesa 165 libras). Por pesadas, los sacos son la suma de los contados en cada pesada y el peso bruto, la suma de sus pesos."
+              - "Tara: 1 libra por saco. Con peso bruto directo, los sacos se redondean hacia arriba (24.24 sacos dan 25 libras de tara); por pesadas, sacos contados × 1."
+              - "Pergamino húmedo y seco: peso neto = (peso bruto − tara) × (1 − humedad ÷ 100) × (1 − daño ÷ 100)."
+              - "«Restado por daño» = (peso bruto − tara) × (1 − humedad ÷ 100) × daño ÷ 100: el daño se aplica sobre el peso que queda después de la humedad. Su valor en lempiras = libras restadas × precio por libra."
+              - "Uva (cereza): peso neto = (peso bruto − tara) × rendimiento. El rendimiento empieza en 0.186; la humedad y el daño no se usan."
+              - "Quintales (QQ) = peso neto ÷ 125."
+              - "Total = peso neto × precio por libra."
+              - "Cada resultado se redondea a 2 decimales; el peso neto nunca baja de 0."
+              - "Valores iniciales: humedad 51 % en pergamino húmedo y 12 % en pergamino seco, daño 0 %, rendimiento 0.186 en uva. Todos se pueden cambiar."
+              - "Ejemplo, pergamino húmedo de 4,000 libras brutas, humedad 51 %, daño 3.5 % y L 30.00 la libra: tara 25 (25 sacos), 3,975 × 0.49 = 1,947.75 libras después de la humedad; restado por daño 1,947.75 × 0.035 = 68.17 libras (L 2,045.10); peso neto 1,879.58 libras; 15.04 QQ; total L 56,387.40."
+              - "Comisión del carrero = peso neto × su precio por libra (el que tiene al registrar la compra), redondeada a 2 decimales."
+              - "Avisos (no detienen la compra): la humedad o el rendimiento se alejan más de 30 % de su valor inicial, o el precio se aleja más de 30 % del promedio del día para ese estado del café. Diferencia = |valor − normal| ÷ normal × 100. Promedio del día = suma de los totales ÷ suma de los pesos netos de las compras no anuladas de hoy."
             steps:
               - "Escribe 3 letras del nombre, el DNI o la clave IHCAFE del productor y elígelo de la lista. Si no existe, toca «¿No está? Registrar productor»."
               - "Si al productor le faltan datos (DNI, RTN, teléfono, correo, zona, dirección o clave IHCAFE), aparece un aviso con cuáles. Toca «Completar datos» para llenarlos en una ventana sin perder la compra."
@@ -7477,6 +7557,9 @@ es:
           form:
             title: "Registrar abono a una factura"
             summary: "Un pago al productor por su factura: el saldo completo o una parte."
+            formulas:
+              - "El abono no puede pasar del saldo de la factura: a pagar − lo ya pagado."
+              - "Tras guardar, el estado se recalcula: «Cancelada» si lo pagado llega a lo que hay que pagar, «Pago parcial» si no."
             steps:
               - "Revisa lo que hay que pagar (el total menos lo abonado a préstamos con café), lo ya abonado y el saldo."
               - "Escribe el monto: empieza con el saldo completo y puedes bajarlo."
@@ -7497,6 +7580,8 @@ es:
           show:
             title: "Recibo de pago"
             summary: "El comprobante de un abono a la factura, con original y copia, cada uno en su hoja."
+            formulas:
+              - "Saldo después de este pago = a pagar de la factura − suma de sus pagos hasta este (por fecha y orden de registro)."
             steps:
               - "Toca «Imprimir»: el original y la copia salen cada uno en su hoja."
               - "El productor firma «Recibí conforme» y quien paga firma «Entregó»."
@@ -7506,6 +7591,8 @@ es:
           index:
             title: "Carreros"
             summary: "Quienes traen el café de los productores, y lo que el negocio les debe por comisiones."
+            formulas:
+              - "Saldo de cada carrero = suma de las comisiones de sus compras no anuladas − suma de sus pagos."
             steps:
               - "Busca por nombre, DNI o RTN, o mira los desactivados."
               - "Toca un carrero (o «Detalle») para ver sus compras, sus pagos y lo que se le debe."
@@ -7516,6 +7603,9 @@ es:
           show:
             title: "Ficha del carrero"
             summary: "Sus compras carreadas con la comisión de cada una, lo que se le ha pagado y lo que se le debe."
+            formulas:
+              - "Comisión de cada compra = peso neto × precio por libra del carrero al registrarla."
+              - "Comisiones = suma de las comisiones de sus compras no anuladas. Saldo (lo que el negocio le debe) = comisiones − pagos."
             steps:
               - "Revisa las cifras: comisiones, pagado y lo que se le debe."
               - "Toca «Registrar pago» para pagarle todo o una parte; se abre su recibo para imprimir."
@@ -7541,6 +7631,8 @@ es:
           form:
             title: "Registrar pago a un carrero"
             summary: "Un pago de lo que se le debe por comisiones: todo o una parte."
+            formulas:
+              - "El pago no puede pasar del saldo del carrero: comisiones de compras no anuladas − pagos anteriores."
             steps:
               - "Revisa sus comisiones, lo pagado y lo que se le debe."
               - "Escribe el monto: empieza con lo que se le debe y puedes bajarlo."
@@ -7565,6 +7657,12 @@ es:
           form:
             title: "Abonar préstamos con una compra"
             summary: "Pago con café: en vez de entregarle al productor todo el dinero de la compra, una parte o todo va a pagar sus préstamos."
+            formulas:
+              - "Disponible de la compra = total − abonos ya hechos con ella; si su factura tiene pagos, no más de lo que la factura aún debe."
+              - "Lo que se debe de cada préstamo se calcula a la fecha del abono (interés simple por día, ver «Préstamos»)."
+              - "«Saldar» pone lo menor entre lo que se debe del préstamo y lo que queda disponible."
+              - "«Abonar todo lo posible» recorre los préstamos del que vence primero al último y a cada uno le pone lo menor entre lo que debe y lo que aún queda."
+              - "Le queda al productor = disponible − suma de los abonos."
             steps:
               - "Revisa lo que tiene la compra disponible y lo que debe en préstamos."
               - "Revisa la fecha del abono: el interés se calcula hasta esa fecha."
@@ -7585,6 +7683,8 @@ es:
           index:
             title: "Facturas"
             summary: "Lista de facturas de compra de café, las más recientes primero."
+            formulas:
+              - "Saldo de cada factura = a pagar − pagado (a pagar = total de sus compras − abonos a préstamos hechos con ellas). Una anulada tiene saldo 0."
             steps:
               - "Los filtros se aplican solos al cambiarlos: busca por productor o número, o elige estado (pendiente, pago parcial, cancelada, anulada o todos), fechas, temporada (la de sus compras), zona o forma de pago. La lista se actualiza sin recargar la página."
               - "Usa los períodos rápidos (Hoy, Ayer, Esta semana…) y quita un filtro activo con la × de su etiqueta, o todos con «Limpiar todo»."
@@ -7596,6 +7696,10 @@ es:
           form:
             title: "Facturar compras"
             summary: "Una factura agrupa compras sin facturar de un mismo productor. Se puede pagar en ese momento y meter en un lote."
+            formulas:
+              - "Peso bruto, peso neto, restado por daño y total de la factura: la suma de los de sus compras. QQ = peso neto total ÷ 125."
+              - "A pagar = total − abonos a préstamos hechos con sus compras."
+              - "Parte en un lote: libras que toma = libras de la factura × parte ÷ 100, brutas y netas. La suma de las partes de una factura no pasa de 100 %."
             steps:
               - "Elige el productor de la lista de productores con compras sin facturar."
               - "Deja marcadas las compras que van en la factura."
@@ -7619,6 +7723,10 @@ es:
           show:
             title: "Factura"
             summary: "El recibo para el productor, con original y copia, sus compras, sus abonos y lo que falta pagar."
+            formulas:
+              - "Total = suma de los totales de sus compras. A pagar = total − abonos a préstamos hechos con sus compras."
+              - "Saldo = a pagar − pagado (nunca menos de 0). Si se pagó de más, lo pagado de más = pagado − a pagar."
+              - "Estado: «Cancelada» si lo pagado es igual o mayor que lo que hay que pagar; «Pago parcial» si se pagó algo; «Pendiente» si nada. Fecha de pago: la del último pago."
             steps:
               - "Toca «Imprimir»: el original y la copia salen en hojas separadas."
               - "Al pie firma el comprador de café en las dos; la firma del cliente (el productor, con su nombre debajo) va solo en la copia."
@@ -7651,6 +7759,9 @@ es:
           show:
             title: "Ficha del productor en la compra"
             summary: "La tarjeta que acompaña a «Nueva compra» con los datos del productor elegido."
+            formulas:
+              - "QQ de la temporada = peso neto de sus compras de la temporada sin café corriente ÷ 125; el café corriente va aparte."
+              - "Falta pagar = suma de los saldos de sus facturas sin cancelar (a pagar − pagado)."
             steps:
               - "Revisa los QQ y el dinero que ha vendido esta temporada (el café corriente sale aparte) y su última compra."
               - "Revisa lo que falta facturarle o pagarle."
@@ -7669,6 +7780,11 @@ es:
           show:
             title: "Detalle del productor"
             summary: "Todo lo del productor en una pantalla: lo que ha vendido, su ficha, lo pendiente, sus préstamos, sus compras y sus facturas."
+            formulas:
+              - "QQ de la temporada = suma del peso neto de sus compras no anuladas de la temporada, sin café corriente, ÷ 125. El café corriente se suma aparte con la misma fórmula."
+              - "Temporada: del 1 de septiembre al 31 de agosto del año siguiente."
+              - "Precio promedio = total ÷ (peso neto de temporada + peso neto de café corriente), redondeado a 2 decimales."
+              - "Por cobrar en facturas = suma de los saldos de sus facturas sin cancelar."
             steps:
               - "Arriba están fijos los QQ, las compras, el total y el precio promedio por libra de la temporada actual, los QQ de todas las temporadas y, si ves préstamos, lo que debe hoy."
               - "La ficha tiene su clave IHCAFE, DNI, RTN, teléfono, correo, dirección y las fechas de su primera y última compra."
@@ -7722,6 +7838,10 @@ es:
           show:
             title: "Cierre diario"
             summary: "Resumen y detalle de las compras de un día."
+            formulas:
+              - "Totales del día: suma de los pesos brutos, sacos, pesos netos y totales de sus compras no anuladas; QQ = peso neto ÷ 125."
+              - "Estado de pago: el total comprado repartido según la factura de cada compra: cancelada, con pago parcial, pendiente o sin facturar."
+              - "En «Facturas con pago parcial», lo que falta = a pagar − abonado."
             steps:
               - "Elige la fecha, o usa las flechas para ir al día anterior o al siguiente: el cierre se actualiza solo."
               - "Revisa los totales y «Estado de pago»: cuánto del total comprado está en facturas canceladas, con pago parcial, pendientes de pago y sin facturar, con su barra."
@@ -7757,6 +7877,8 @@ es:
           index:
             title: "Salidas de vehículos"
             summary: "Cada vehículo que salió con café, con su peso local, su peso en destino, la diferencia y la merma."
+            formulas:
+              - "QQ = peso neto ÷ 125. Diferencia = neto del comprador − neto local. Merma = libras netas de los lotes − neto local."
             steps:
               - "Los filtros se aplican solos: busca por comprador, remisión, nota de peso o transportista, o elige fechas, temporada, comprador, estado del café, estado de la salida o merma (con merma, pesó más, sin lotes)."
               - "Toca una fila para ver la salida y registrar su peso en destino."
@@ -7769,6 +7891,13 @@ es:
           show:
             title: "Detalle de la salida"
             summary: "Las dos básculas lado a lado, la diferencia, la merma, el costo y en qué etapa está."
+            formulas:
+              - "Neto local y del comprador: (peso bruto − tara) × (1 − humedad ÷ 100) × (1 − daño ÷ 100), o × rendimiento en uva. Tara local: 1 libra por saco; del comprador: 0.5 libras por saco."
+              - "Diferencia = neto del comprador − neto local; % = diferencia ÷ neto local × 100."
+              - "Merma = libras netas de sus lotes − neto local; % = merma ÷ libras netas de los lotes × 100."
+              - "Costo = café de sus lotes + comisión de carreros de esas compras + costos registrados + gastos asignados + precio del viaje del transportista."
+              - "Valor del café de un lote = total pagado por sus compras × libras netas que tomó ÷ libras netas de la factura (lo mismo con la comisión del carrero). De un proceso: su parte neta de lo que costó el café del proceso y sus costos."
+              - "Costo por libra = costo total ÷ libras netas que salieron, redondeado a 2 decimales."
             steps:
               - "Revisa la barra de etapas: salió, pesada en destino, vendida, cobrada."
               - "Usa el botón del siguiente paso: registrar el peso en destino, «Liquidar salida» (vender y cobrar de una vez) o ver la venta."
@@ -7787,6 +7916,12 @@ es:
           form:
             title: "Registrar o editar una salida"
             summary: "El vehículo que sale con café para un comprador: quién lo lleva, qué café lleva y el peso en la báscula local. El sistema calcula la tara, el peso neto, los QQ y la merma mientras escribes."
+            formulas:
+              - "Báscula local: peso neto = (peso bruto − tara) × (1 − humedad ÷ 100) × (1 − daño ÷ 100); uva: (peso bruto − tara) × rendimiento. Tara = sacos contados × 1 libra. Redondeado a 2 decimales."
+              - "Por pesadas: el peso bruto y los sacos son la suma de sus pesadas."
+              - "Sin báscula local (administradores): el peso bruto y neto son los de sus lotes."
+              - "QQ = peso neto ÷ 125."
+              - "Merma = libras netas de sus lotes − peso neto de la báscula local (positivo: se perdió peso). Merma % = merma ÷ libras netas de los lotes × 100. Si pasa la tolerancia de merma de Configuración del sitio, en más o en menos, pide el motivo."
             steps:
               - "Arriba sale el número de remisión que tendrá (el real se da al guardar)."
               - "Elige el comprador (o «Nuevo comprador»), la fecha y hora, la bodega y el estado del café."
@@ -7811,6 +7946,10 @@ es:
           form:
             title: "Peso en destino"
             summary: "El peso que dio la báscula del comprador, con su nota de peso. Con este peso se cobra la venta."
+            formulas:
+              - "Báscula del comprador: peso neto = (peso bruto − tara) × (1 − humedad ÷ 100) × (1 − daño ÷ 100); uva: × rendimiento. Tara del comprador = sacos × 0.5 libras (media libra por saco)."
+              - "Diferencia = neto del comprador − neto de la báscula local (negativo: el comprador pesó menos). Diferencia % = diferencia ÷ neto local × 100, con 2 decimales."
+              - "Si la diferencia % pasa la tolerancia de Configuración del sitio, en más o en menos, pide el motivo. Sin tolerancia configurada, nunca."
             steps:
               - "Escribe la fecha y el número de la nota de peso."
               - "Copia el peso bruto, los sacos, la humedad y el daño (o el rendimiento) de la nota."
@@ -7856,6 +7995,10 @@ es:
           show:
             title: "Insumos"
             summary: "Cuánto hay de cada insumo en bodega, cuánto se debe entregar y cuánto queda para prestar, y cada entrada con su costo."
+            formulas:
+              - "En bodega = entradas − entregados − salidas sin préstamo."
+              - "Por entregar = prestado − entregado."
+              - "Disponible = entradas − prestado − salidas sin préstamo. Puede quedar bajo 0. Solo cuentan los préstamos desde que empezó el inventario de insumos."
             steps:
               - "Revisa «Existencias»: entró, prestado, entregado, por entregar, en bodega, disponible y lo invertido de cada insumo."
               - "Si «Disponible» está en rojo, se prestó más de lo que entró: tócalo para ver a quién se le debe."
@@ -7905,6 +8048,8 @@ es:
           form:
             title: "Cuadrar inventario"
             summary: "Todas las bodegas y estados del café en una página, para contar y dejar el inventario como está de verdad."
+            formulas:
+              - "Ajuste de cada fila = libras brutas contadas − lo que decía el sistema; en netas, contadas × (netas ÷ brutas del sistema) − neto del sistema."
             steps:
               - "Pesa cada estado del café en cada bodega."
               - "Escribe las libras brutas contadas (y los sacos, si quieres) en su fila; deja vacío lo que no contaste."
@@ -8012,6 +8157,10 @@ es:
           show:
             title: "Lote"
             summary: "Sus libras brutas y netas contra su límite, su valor de compra, sus facturas y procesos con la parte de cada uno y la salida o proceso en que va."
+            formulas:
+              - "Libras brutas y netas = suma de las que tomó cada factura y proceso."
+              - "Valor = por cada factura, total pagado por sus compras × libras netas que tomó ÷ libras netas de la factura; por cada proceso, su parte neta del costo del café y de sus costos. La comisión de carreros, en la misma parte."
+              - "Queda bajo el límite = límite de libras brutas − libras brutas tomadas."
             steps:
               - "«Agregar facturas» suma más facturas o procesos terminados mientras quepan en su límite."
               - "«Quitar» saca una factura: su parte queda libre para otro lote."
@@ -8021,6 +8170,9 @@ es:
           form:
             title: "Crear o editar un lote"
             summary: "Su fecha, su bodega, su estado del café y lo máximo de libras brutas que puede llevar."
+            formulas:
+              - "Libras que toma cada factura = libras brutas y netas de la factura × parte (%) ÷ 100. Las partes de una factura no pasan de 100 %."
+              - "Lo que le queda al lote = límite de libras brutas − libras brutas que ya tomaron sus facturas y procesos."
             steps:
               - "Escribe la fecha y el límite en libras brutas."
               - "Elige la bodega y el estado del café: solo entran facturas de ese estado con todas sus compras en esa bodega."
@@ -8031,6 +8183,8 @@ es:
           form:
             title: "Facturas para un lote"
             summary: "Elige las facturas de compra (y los procesos terminados) del lote y la parte (%) de cada una."
+            formulas:
+              - "Libras = libras de la factura × parte (%) ÷ 100, brutas y netas. Valor = total de sus compras × libras netas tomadas ÷ libras netas de la factura."
             steps:
               - "Filtra por productor o número, fechas, temporada o zona."
               - "Marca cada factura y escribe su parte; al lado ves cuántas libras brutas y netas equivale, y abajo cuánto suman contra lo que cabe."
@@ -8074,6 +8228,10 @@ es:
           form:
             title: "Registrar un gasto de la salida"
             summary: "Flete, mano de obra, carga y descarga, combustible u otro: se suma al costo de la salida y sale de una cuenta."
+            formulas:
+              - "Total acordado: el monto que escribas."
+              - "Por libra: cantidad = libras de la base elegida (báscula local o del comprador, bruto o neto); monto = cantidad × precio."
+              - "Por quintal: cantidad = libras de la base ÷ libras del quintal elegido (100, 120 o 125), con 4 decimales; monto = cantidad × precio, redondeado a 2 decimales."
             steps:
               - "Elige el concepto y, si es «Otro», escribe el detalle."
               - "Elige cómo se cobra: monto total, por libra o por quintal."
@@ -8097,6 +8255,10 @@ es:
           index:
             title: "Ventas"
             summary: "Las ventas de café con su total, lo cobrado y lo que falta."
+            formulas:
+              - "QQ = suma de (peso neto ÷ libras del quintal de cada venta). A cobrar = suma de la liquidación del comprador, o del total si no la tiene. Saldo = a cobrar − cobrado. Las anuladas no suman."
+              - "Diferencia de peso en dinero = cada venta con su precio por libra (por quintal: precio ÷ libras del quintal)."
+              - "QQ sobrantes = QQ vendidos (neto del comprador ÷ libras del quintal de cada venta) − QQ comprados (neto local ÷ 125). Vienen del tamaño del quintal y de la diferencia de peso; solo cuentan las ventas con báscula local en todas sus salidas."
             steps:
               - "Filtra por fechas, temporada, comprador, estado del café o estado de cobro; la lista se actualiza sola."
               - "Toca una fila para ver la venta, registrar un cobro o imprimirla."
@@ -8107,6 +8269,11 @@ es:
           show:
             title: "Detalle de la venta"
             summary: "La nota de venta con sus salidas, el peso de cada báscula, la diferencia en libras y lempiras, el total y los cobros."
+            formulas:
+              - "Total: por libra, peso neto × precio; por quintal, peso neto ÷ libras del quintal × precio."
+              - "A cobrar = la liquidación del comprador, si se registró; si no, el total. Diferencia de la liquidación = liquidación − total."
+              - "Saldo = a cobrar − cobrado (nunca menos de 0). Estado: «Cobrada» si lo cobrado llega a lo que hay que cobrar, «Cobro parcial» si se cobró algo, «Pendiente» si nada."
+              - "Diferencia de peso = neto del comprador − neto local de sus salidas (solo si todas tienen báscula local)."
             steps:
               - "Toca «Registrar cobro» por cada pago del comprador, o «Aplicar anticipo» para pagarla con un anticipo."
               - "Si el comprador paga según su propia liquidación, toca «Liquidación del comprador» y anota su total."
@@ -8120,6 +8287,11 @@ es:
           form:
             title: "Nueva venta"
             summary: "Agrupa salidas de un comprador, ya pesadas en destino, en una venta que se cobra con el peso del comprador."
+            formulas:
+              - "Se cobra el peso neto del comprador de sus salidas."
+              - "Por libra: total = peso neto × precio. Por quintal: total = peso neto ÷ libras del quintal (120 por defecto) × precio. Se calcula sobre el peso de toda la venta y se redondea a 2 decimales."
+              - "QQ de la venta = peso neto ÷ libras del quintal de la venta."
+              - "Ejemplo: 12,000 libras netas a L 3,600.00 el quintal de 120 libras: 12,000 ÷ 120 × 3,600 = L 360,000.00."
             steps:
               - "Elige el comprador."
               - "Marca sus salidas pesadas y sin vender (todas del mismo estado del café)."
@@ -8139,6 +8311,8 @@ es:
           form:
             title: "Liquidación del comprador"
             summary: "Lo que el comprador paga según su propia liquidación, cuando no coincide con la venta."
+            formulas:
+              - "Diferencia = liquidación del comprador − total de la venta (negativo: paga menos). Desde que se registra, es lo que se cobra. No puede ser menos de lo ya cobrado."
             steps:
               - "Escribe el total de su liquidación (boleta o comprobante) y el motivo de la diferencia (obligatorio si no coincide)."
               - "Guarda: desde ahí la venta cobra lo de su liquidación, y el detalle dice cuánto menos o más paga."
@@ -8150,11 +8324,15 @@ es:
           show:
             title: "Recibo de cobro"
             summary: "El recibo de un cobro: lo que pagó el comprador y lo que falta."
+            formulas:
+              - "Saldo después de este cobro = a cobrar − suma de los cobros hasta este."
             steps:
               - "Toca «Imprimir»: sale el original y la copia, cada uno en su hoja."
           form:
             title: "Registrar cobro"
             summary: "Un pago del comprador sobre una venta."
+            formulas:
+              - "El cobro no puede pasar del saldo: a cobrar (liquidación del comprador o total) − lo ya cobrado."
             steps:
               - "Escribe el monto (empieza con lo que falta), la forma de pago, la cuenta donde entra y la fecha."
               - "Guarda: se abre el recibo listo para imprimir."
@@ -8294,6 +8472,11 @@ es:
           form:
             title: "Registrar un gasto del proceso"
             summary: "Lo que costó procesar el café: flete, secado, mano de obra, carga y descarga, alquiler de patio o secadora, combustible u otro."
+            formulas:
+              - "Total acordado: el monto que escribas."
+              - "Por libra: cantidad = libras de la base elegida (lo que entró o lo que salió, bruto o neto); monto = cantidad × precio."
+              - "Por quintal: cantidad = libras de la base ÷ libras del quintal elegido (100, 120 o 125), con 4 decimales; monto = cantidad × precio, redondeado a 2 decimales."
+              - "El monto se suma al valor del café que salió del proceso."
             steps:
               - "Elige el concepto (con «Otro», escribe el detalle) y cómo se cobró: monto total, por libra o por quintal."
               - "Por libra o por quintal, elige sobre qué café se cobra (lo que entró o lo que salió), si son libras brutas o netas y de cuántas libras es el quintal (100, 120 o 125); el monto se calcula solo."
@@ -8338,6 +8521,9 @@ es:
           show:
             title: "Detalle del conteo"
             summary: "Lo que se contó, lo que decía el sistema y el ajuste que dejó el inventario como se contó."
+            formulas:
+              - "Ajuste bruto = contado − lo que decía el sistema. Ajuste neto = contado × (netas ÷ brutas del estado) − neto del sistema."
+              - "Un faltante sale de los lotes más viejos y su valor es pérdida en lempiras; un sobrante entra como lote sin costo."
             steps:
               - "Si faltaba café, la diferencia salió de los lotes más viejos y su valor es la merma en lempiras."
               - "Si sobraba, entró como un lote sin costo."
@@ -8348,6 +8534,10 @@ es:
           form:
             title: "Contar bodega"
             summary: "Registrar lo que hay de verdad de un estado del café en una bodega."
+            formulas:
+              - "Ajuste bruto = libras brutas contadas − lo que decía el sistema (positivo: se encontró más)."
+              - "Ajuste neto = libras brutas contadas × (libras netas ÷ libras brutas del estado en esa bodega en ese momento) − libras netas que decía el sistema."
+              - "Si el ajuste pasa el % del inventario de Configuración del sitio (2 % al inicio), solo un administrador lo registra."
             steps:
               - "Pesa todo el café de un estado en una bodega."
               - "Elige la bodega, el estado del café y la fecha y hora del conteo (después del último conteo), y escribe las libras brutas que hay (y los sacos, si los contaste)."
@@ -8365,6 +8555,9 @@ es:
           show:
             title: "Cuadre del día"
             summary: "Las cuentas del café de un día, como se hacen a mano: lo que había, lo que entró y salió, lo que quedó y el conteo; y cada salida contra sus compras y el comprador."
+            formulas:
+              - "Por estado: inventario al empezar el día + compras + lo que dieron los procesos − lo que fue a procesar − salidas ± traslados ± ajustes de conteos = inventario al cerrar, en libras brutas y netas."
+              - "Por salida: merma = libras de sus lotes − báscula local; % = merma neta ÷ netas de los lotes × 100; en lempiras, a lo que costó la libra neta de sus lotes. Diferencia del comprador = su neto − neto local, en lempiras al precio de la venta."
             steps:
               - "Elige el día (o usa «Día anterior» y «Día siguiente») y, si quieres, una bodega."
               - "«Por estado del café»: al empezar, compras, procesos, salidas, traslados y ajustes, al cerrar y el conteo físico de ese día, en brutas y netas."
@@ -8403,6 +8596,10 @@ es:
           show:
             title: "Netas revisadas"
             summary: "Por qué las netas calculadas de un estado del café no son sus brutas × el porcentaje de siempre, y sus sacos no son brutas ÷ 165. Solo administradores."
+            formulas:
+              - "Netas esperadas = libras brutas en inventario × factor del estado: 1 − humedad inicial ÷ 100 en pergamino (0.49 en húmedo, 0.88 en seco), 0.186 en uva."
+              - "Netas calculadas = lo que dice el inventario, compra por compra."
+              - "Sacos esperados = libras brutas ÷ 165, enteros hacia abajo. Sacos calculados = lo que queda de los sacos de cada compra."
             steps:
               - "Arriba, lo que dice el inventario: brutas, netas esperadas, netas calculadas y la diferencia."
               - "«De dónde sale la diferencia»: compras, salidas, procesos, traslados y conteos, cada uno con su efecto; juntos dan la diferencia."
@@ -8415,6 +8612,10 @@ es:
           show:
             title: "Detalle del inventario"
             summary: "Las cifras, el valor y los lotes de un estado del café (o de todo), en todas las bodegas o en una."
+            formulas:
+              - "Libras netas = neto de las compras − salidas − lo que fue a procesar + lo que salió de procesos ± ajustes de conteos. QQ = netas ÷ 125."
+              - "Valor del inventario = lo pagado a los productores + comisión de carreros + (en café procesado) costo de lo que entró y costos del proceso. El café sale de los lotes más viejos primero, y con él la misma parte de su valor que de sus libras netas."
+              - "Costo por libra = valor ÷ libras netas que quedan."
             steps:
               - "Arriba, las libras netas y, al lado, las brutas, los quintales, los sacos y el daño aplicado."
               - "«Valor del inventario»: lo que se pagó por el café que queda, los costos que se le sumaron (comisión de carreros y gastos de procesamiento) y el costo por libra."
@@ -8429,6 +8630,8 @@ es:
           index:
             title: "Anticipos"
             summary: "Todo el dinero que adelantan los compradores y los bancos, con lo aplicado a ventas, lo devuelto y su saldo."
+            formulas:
+              - "Saldo de cada anticipo = monto − aplicado − devuelto."
             steps:
               - "Filtra por estado (pendiente o cancelado), comprador o banco, fechas o texto."
               - "Arriba, los totales de todo lo filtrado: anticipado, aplicado, devuelto y saldo."
@@ -8447,6 +8650,9 @@ es:
           show:
             title: "Anticipo"
             summary: "Dónde está el anticipo: lo aplicado a ventas, lo devuelto en dinero y su saldo, con su recibo."
+            formulas:
+              - "Saldo del anticipo = monto − aplicado a ventas − devuelto, redondeado a 2 decimales. «Cancelado» cuando el saldo llega a 0."
+              - "Libre (%) = saldo ÷ monto × 100. El anticipo no cobra interés."
             steps:
               - "Arriba, su estado: «Pendiente» mientras le quede saldo, «Cancelado» cuando las ventas y las devoluciones lo cubren."
               - "«Aplicar a ventas» elige ventas y cuánto toma cada una, en % del anticipo o en lempiras."
@@ -8458,6 +8664,9 @@ es:
           form:
             title: "Aplicar un anticipo a ventas"
             summary: "Cada venta toma una parte del anticipo y se le cobra «con anticipo», sin mover dinero."
+            formulas:
+              - "Por porcentaje: monto = monto del anticipo × % ÷ 100, redondeado a 2 decimales; si toma todo lo libre, es el saldo completo. Por monto: el % = monto ÷ monto del anticipo × 100."
+              - "Nunca más de lo que la venta debe ni del saldo del anticipo."
             steps:
               - "Desde el anticipo: marca las ventas por cobrar y escribe cuánto toma cada una, en % del anticipo o en lempiras (al escribir uno se llena el otro)."
               - "Desde la venta: marca los anticipos con saldo y escribe cuánto toma de cada uno."
@@ -8474,6 +8683,8 @@ es:
           form:
             title: "Devolver un anticipo en dinero"
             summary: "Lo que se le devuelve al comprador o al banco: sale de la cuenta elegida."
+            formulas:
+              - "La devolución no puede pasar del saldo del anticipo: monto − aplicado − devuelto antes."
             steps:
               - "Escribe el monto (empieza con el saldo del anticipo), la fecha, la forma de pago y la cuenta."
               - "Toca «Registrar devolución»."
@@ -8484,6 +8695,8 @@ es:
           index:
             title: "Procesos"
             summary: "El café que pasa de uva a pergamino húmedo y de húmedo a seco, con lo que entró, lo que salió y el rendimiento real de cada proceso."
+            formulas:
+              - "Rendimiento promedio de un estado = suma de libras brutas que salieron ÷ suma de las que entraron × 100, de los procesos terminados."
             steps:
               - "Filtra por fecha, estado, etapa o lugar; «En proceso» son los que esperan su resultado."
               - "Toca una fila para ver el proceso y registrar su resultado."
@@ -8491,6 +8704,11 @@ es:
           show:
             title: "Proceso"
             summary: "Lo que entró y lo que salió de un proceso, lo estimado contra lo real, la merma y sus gastos."
+            formulas:
+              - "Rendimiento real = libras brutas que salieron ÷ libras brutas que entraron × 100. Diferencia con el estimado = salida real − estimado (libras brutas)."
+              - "Merma = libras brutas que entraron − libras brutas que salieron; % = merma ÷ entraron × 100."
+              - "Diferencia neta = libras netas que salieron − libras netas que entraron; % = ÷ netas que entraron × 100, con 1 decimal."
+              - "Costo por libra del proceso = suma de sus costos ÷ libras netas que salieron. El valor del café que salió = costo del café que entró + costos del proceso."
             steps:
               - "Si todavía está en proceso, toca «Registrar resultado» y pesa lo que salió."
               - "«Lo que entró contra lo que salió» dice cuántas libras netas más o menos dio el café; también ves el rendimiento real contra el estimado y el promedio de los procesos de ese estado."
@@ -8501,6 +8719,9 @@ es:
           form:
             title: "Procesar café"
             summary: "Manda café a procesar: de uva a pergamino húmedo o de húmedo a seco."
+            formulas:
+              - "Libras netas que entran = las de sus lotes; sin lotes, libras brutas × (libras netas ÷ libras brutas del estado ese día): las del inventario; si no hay, las de las compras; si tampoco, 0.186 en uva o 1 − humedad inicial ÷ 100 en pergamino."
+              - "Estimado de salida = libras brutas que entran × rendimiento estimado ÷ 100. Empieza en 37.95 % de uva a pergamino húmedo y 50 % de húmedo a seco (Configuración del sitio)."
             steps:
               - "Elige qué se procesa: uva a pergamino húmedo o húmedo a seco."
               - "Elige la bodega y el lugar: solo salen los lugares que hacen ese proceso. «Nuevo lugar» registra uno para ese proceso."
@@ -8519,6 +8740,9 @@ es:
           form:
             title: "Resultado del proceso"
             summary: "El café que salió en el estado nuevo, pesado como una compra."
+            formulas:
+              - "Lo que salió se calcula como una compra: peso neto = (peso bruto − sacos × 1 libra) × (1 − humedad ÷ 100) × (1 − daño ÷ 100)."
+              - "Lo que salió no puede pesar más (bruto) que lo que entró."
             steps:
               - "Escribe la fecha y hora, las libras brutas que salieron, los sacos, la humedad y el daño (vacío es 0 %)."
               - "Elige la bodega a la que entra."
@@ -8531,6 +8755,10 @@ es:
           show:
             title: "Inventario"
             summary: "El café en inventario por estado y bodega, y cada movimiento (kárdex)."
+            formulas:
+              - "Libras netas en inventario de cada estado = neto de las compras no anuladas − lo que salió en salidas (sus lotes, o el neto local sin lotes) − lo que fue a procesar + lo que salió de procesos ± ajustes de conteos. Las libras brutas, igual con los pesos brutos. En una bodega, también suman y restan los traslados."
+              - "QQ = libras netas ÷ 125. Sacos = libras brutas ÷ 165, enteros hacia abajo."
+              - "Kárdex: saldo después de cada movimiento = saldo anterior + lo que entra − lo que sale, en libras brutas y netas. El saldo inicial es el inventario al cerrar el día anterior a «Desde»."
             steps:
               - "Arriba, las libras netas de hoy por estado del café, y lo que está en proceso. Toca una tarjeta para ver sus lotes, su valor y sus cifras."
               - "Elige una bodega para ver solo su café."
@@ -8544,6 +8772,8 @@ es:
           show:
             title: "Cierre diario de comercialización"
             summary: "Lo que salió, lo que se pesó en destino, lo que se vendió y se cobró en un día, y el inventario al cerrar."
+            formulas:
+              - "Totales del día: suma del neto del comprador, QQ (neto ÷ libras del quintal de cada venta), total, cobrado y saldo (a cobrar − cobrado) de las ventas no anuladas; QQ de salidas = neto ÷ 125."
             steps:
               - "Elige la fecha, o usa las flechas para ir al día anterior o al siguiente."
               - "Revisa las cifras, el inventario, los QQ sobrantes y las listas del día."
@@ -8573,6 +8803,8 @@ es:
           index:
             title: "Resumen de Control financiero"
             summary: "Dónde está el dinero, lo que salió este mes contra el pasado, el presupuesto del mes y los últimos movimientos."
+            formulas:
+              - "Saldo de cada cuenta = saldo inicial + entradas − salidas. Neto del período = entradas − salidas."
             steps:
               - "Arriba, los avisos: movimientos sin cuenta y categorías que pasaron su presupuesto."
               - "Las tarjetas de cuentas abren su estado de cuenta."
@@ -8598,6 +8830,8 @@ es:
           index:
             title: "Planilla interna"
             summary: "Los empleados del negocio, su rol, su salario y el período que sigue por pagar."
+            formulas:
+              - "Por pagar = lo que pagarían hoy los períodos ya vencidos sin pagar (neto). Anticipos pendientes = anticipos aún no descontados."
             steps:
               - "Arriba, cuántos períodos ya llegaron a su día de pago y cuánto se pagaría (sin bonos)."
               - "En «Períodos por pagar», toca «Pagar» en el que sigue de cada empleado."
@@ -8610,6 +8844,8 @@ es:
           show:
             title: "Ficha del empleado"
             summary: "Sus períodos con lo pagado o lo que falta, sus recibos, anticipos y metas."
+            formulas:
+              - "Salario del período = salario mensual ÷ 30 × días. Neto = salario + horas extra × valor de la hora + bonos − anticipos."
             steps:
               - "«Pagar» abre el pago del período que sigue."
               - "«Dar anticipo» entrega dinero que se resta completo del pago de ese período."
@@ -8636,6 +8872,10 @@ es:
           show:
             title: "Hoja de planilla"
             summary: "El Excel de la planilla, pero vivo: por quincena se marca la asistencia y se paga; por mes y acumulado se ve lo pagado y lo que falta."
+            formulas:
+              - "Ganado = salario mensual ÷ 30 × días, redondeado a 2 decimales. Medio día cuenta 0.5."
+              - "Días del período: quincena hasta 15 (15 si trabajó todos sus días), semana 7, mes 30."
+              - "Total = ganado − anticipos del período. Falta pagar = total − pagado (nunca menos de 0)."
             steps:
               - "En «Quincena», elige la quincena y el mes; toca cada día para pasar de — a 1 y a ½. «Todos» llena un día y «Toda la quincena» a una persona."
               - "Los días, lo devengado y el total se calculan al marcar. Toca «Guardar asistencia»."
@@ -8695,6 +8935,10 @@ es:
           form:
             title: "Pagar un período"
             summary: "Lo que se le paga al empleado por el período que sigue: salario, horas extra y bonos, menos sus anticipos."
+            formulas:
+              - "Salario del período = salario mensual ÷ 30 × días trabajados (redondeado a 2 decimales)."
+              - "Bruto = salario del período + horas extra × valor de la hora extra del rol + bonos de las metas cumplidas + bono libre."
+              - "Neto = bruto − anticipos del período (se descuentan completos). De la cuenta sale el neto."
             steps:
               - "Revisa el salario: salario mensual (el propio o el del rol) ÷ 30 × los días trabajados que se marcaron en la hoja de planilla."
               - "Anota las horas extra, si el rol tiene valor de la hora."
@@ -8713,6 +8957,8 @@ es:
           show:
             title: "Recibo de planilla interna"
             summary: "El comprobante del pago de un período, con original y copia, cada uno en su hoja."
+            formulas:
+              - "Bruto = salario del período (salario mensual ÷ 30 × días) + horas extra × valor de la hora + bonos. Neto = bruto − anticipos."
             steps:
               - "Toca «Imprimir»: el original y la copia salen cada uno en su hoja."
               - "El empleado firma «Recibí conforme»."
@@ -8786,6 +9032,8 @@ es:
           index:
             title: "Cuentas"
             summary: "La caja y los bancos, con su saldo de hoy."
+            formulas:
+              - "Saldo de cada cuenta = saldo inicial + entradas − salidas hasta hoy. Total = suma de los saldos de las cuentas activas."
             steps:
               - "Toca una cuenta para ver su estado de cuenta."
               - "«Nueva cuenta» registra una con su saldo inicial."
@@ -8797,6 +9045,8 @@ es:
           show:
             title: "Estado de cuenta"
             summary: "Los movimientos de una cuenta con el saldo después de cada uno."
+            formulas:
+              - "Saldo = saldo inicial + lo que entró − lo que salió, de todos los módulos que nombran la cuenta, más los ajustes por arqueo. Saldo después de cada movimiento = saldo anterior ± el movimiento."
             steps:
               - "Elige las fechas; arriba el saldo al empezar y al terminar."
               - "«Otro ingreso» y «Transferir» registran dinero que entra o pasa a otra cuenta."
@@ -8828,6 +9078,8 @@ es:
           form:
             title: "Arqueo de caja"
             summary: "Comparar el dinero que se contó con el saldo que dice el sistema."
+            formulas:
+              - "Diferencia = monto contado − saldo que dice el sistema al cierre de ese día (negativo: falta dinero). La diferencia entra al saldo como «Ajuste por arqueo»: después del arqueo la cuenta dice lo contado."
             steps:
               - "Elige la cuenta (la caja, por lo general) y la fecha."
               - "Cuenta el dinero y escribe cuánto hay. Para un banco, escribe lo que dice el banco."
@@ -8861,6 +9113,8 @@ es:
           show:
             title: "Préstamo de los dueños"
             summary: "Lo prestado, lo pagado y lo que deben hoy, con sus abonos."
+            formulas:
+              - "Interés = capital adeudado × tasa mensual ÷ 100 × días ÷ 30, desde el día en que se sacó. Cada pago va primero al interés y luego al capital. Debe hoy = capital adeudado + interés."
             steps:
               - "«Registrar abono»: paga primero el interés y lo que sobra baja el capital."
               - "Solo se quita el último abono. El préstamo se edita mientras no tenga abonos."
@@ -8879,6 +9133,8 @@ es:
           form:
             title: "Abono a un préstamo de los dueños"
             summary: "Lo que se pagó del préstamo."
+            formulas:
+              - "A interés = lo menor entre el pago y el interés acumulado a su fecha; a capital = el resto. No puede pasar de lo que se debe ese día."
             steps:
               - "Escribe el monto y la fecha, la forma de pago y, si salió de una cuenta del negocio, la cuenta."
             tips:
@@ -8924,6 +9180,10 @@ es:
           show:
             title: "Presupuesto"
             summary: "Lo que se piensa gastar por categoría y mes, contra lo gastado."
+            formulas:
+              - "Gastado = gastos e inversiones del mes en la categoría y sus subcategorías."
+              - "Queda = presupuesto − gastado. Usado (%) = gastado ÷ presupuesto × 100, con 1 decimal. Se pasa cuando gastado > presupuesto."
+              - "La temporada va de septiembre a agosto; los gastos de planilla no cuentan."
             steps:
               - "Elige la temporada."
               - "Escribe el presupuesto de cada categoría en cada mes y guarda."
@@ -8958,6 +9218,10 @@ es:
           show:
             title: "Detalle de la finca"
             summary: "La finca, lo que han costado sus planillas, el café que se le compró, lo cortado, su rendimiento por manzana y hectárea, y la lista de sus planillas."
+            formulas:
+              - "QQ = peso neto de las compras no anuladas de la finca ÷ 125. Precio promedio = total ÷ peso neto."
+              - "Costo = lo pagado en sus planillas + gastos de sus planillas. Balance = total de sus compras − costo. Costo por QQ = costo × 125 ÷ peso neto."
+              - "Por manzana: QQ ÷ manzanas; por hectárea: QQ ÷ hectáreas. Una manzana = 6,988.96 m²; una hectárea = 10,000 m²."
             steps:
               - "Revisa las cifras: pagado en planillas, gastos y costo total de la finca."
               - "En «Café vendido de la finca» ves los QQ, el valor, las compras y el precio promedio por libra de las compras que nombran esta finca."
@@ -9000,6 +9264,11 @@ es:
           show:
             title: "Planilla"
             summary: "Todo de una planilla: sus cuentas arriba y, en pestañas, los períodos de pago, los empleados, las tareas (por obra) y los gastos."
+            formulas:
+              - "Por día: ganado = días trabajados × salario por día (medio día cuenta 0.5) + horas extra × valor de la hora extra de la planilla + días extra × salario por día. Redondeado a 2 decimales."
+              - "Corte por lata: ganado = latas del período × precio de la lata; los capataces, por día."
+              - "Por obra: el monto de cada obra se reparte en partes iguales entre quienes la hicieron, en centavos; los centavos que sobran van uno a uno a los primeros de la lista."
+              - "Períodos: semanal termina cada sábado; quincenal 1–15 y 16–fin de mes; mensual, fin de mes. El primero empieza el día de inicio de la planilla y el último termina en su día de fin."
             steps:
               - "Arriba están las cuentas: pagado, lo que fue a préstamos, gastos, costo total y lo que falta por pagar."
               - "En «Empleados» crea los roles con su salario por día y agrega a los colaboradores que trabajan."
@@ -9059,6 +9328,8 @@ es:
           show:
             title: "Asistencia o latas"
             summary: "Lo que trabajó cada empleado cada día del período: días (planillas por día) o latas (corte de café). En corte, los caporales van aparte con su asistencia."
+            formulas:
+              - "Cada día marcado cuenta 1 (día completo) o 0.5 (medio día). Ganado = días × salario por día; en corte, latas × precio de la lata."
             steps:
               - "Elige el período con «Anterior», «Siguiente», la lista o «Hoy»; o un solo día (más cómodo en el celular)."
               - "Por día: toca cada casilla para pasar de — (no vino) a 1 (día completo) y a ½. «Todos» llena un día para todos y «Todo el período» todos los días de una persona. En corte: escribe las latas, de cuarto en cuarto (0.25, 0.50, 0.75, 1, 1.25…)."
@@ -9077,6 +9348,8 @@ es:
           form:
             title: "Registrar o editar una tarea"
             summary: "Una tarea de una planilla por obra: su valor se divide en partes iguales entre quienes la hicieron."
+            formulas:
+              - "Cada participante recibe monto de la obra ÷ participantes, redondeado hacia abajo al centavo; los centavos que sobran van uno a uno a los primeros de la lista."
             steps:
               - "Escribe el nombre de la tarea y elige cómo se paga: monto fijo, por manzana, por barril (fumigación, foliar) o por abono aplicado."
               - "Con monto fijo, escribe su valor. Si no, escribe la cantidad (manzanas trabajadas, barriles con sus litros, o quintales o libras de abono) y su precio: el valor se calcula solo."
@@ -9096,6 +9369,9 @@ es:
           form:
             title: "Pagar un período"
             summary: "Lo que gana cada empleado en el período y, si debe préstamos, cuánto descontarle."
+            formulas:
+              - "Ganado de cada persona: por día, días × salario por día + horas extra × valor de la hora extra + días extra × salario por día; por lata, latas × precio; por obra, su parte de cada obra."
+              - "Neto a pagar = ganado − descuento a préstamos. El descuento no puede pasar de lo ganado y va primero al interés del préstamo y luego al capital."
             steps:
               - "Revisa lo que gana cada empleado: días, latas o tareas, más sus horas y días extra si los tiene."
               - "Si alguien debe, escribe cuánto descontarle de cada préstamo o toca «Saldar». «Estado de cuenta» muestra todos sus préstamos y abonos antes de decidir."
@@ -9116,6 +9392,8 @@ es:
           show:
             title: "Planilla de pago"
             summary: "Lo que se pagó en un período, con una línea por empleado para su firma."
+            formulas:
+              - "Neto = ganado − descuento a préstamos. Total de la planilla = suma de lo ganado de cada línea."
             steps:
               - "Toca «Imprimir» y que cada empleado firme al recibir."
               - "«Volver a la planilla» (o la ruta de arriba) te regresa a sus períodos."
@@ -9192,6 +9470,9 @@ es:
           show:
             title: "Cobrar con café"
             summary: "Quién debe préstamos y tiene compras de café cuyo dinero todavía puede ir a ellos."
+            formulas:
+              - "Disponible de cada compra = total − abonos ya hechos con ella; si su factura tiene pagos, no más de lo que la factura aún debe."
+              - "Lo que debe cada persona = capital adeudado + interés acumulado a la fecha de sus préstamos."
             steps:
               - "Revisa a cada persona: lo que debe hoy, cuándo vence y sus compras con dinero disponible."
               - "Filtra por nombre o por las compras de hoy, de los últimos 7 o 30 días."
@@ -9206,6 +9487,9 @@ es:
           show:
             title: "Calendario de cobro"
             summary: "Lo que hay que cobrar semana por semana, según la fecha límite de cada préstamo."
+            formulas:
+              - "Cada préstamo con saldo va a la semana (lunes a domingo) de su fecha de vencimiento, 12 semanas desde la actual; los vencidos van aparte y los de más adelante en «Después»."
+              - "Monto = capital adeudado + interés acumulado a hoy."
             steps:
               - "Mira las semanas: cuántos préstamos vencen y cuánto deben hoy. «Vencidos» son los que ya pasaron su fecha."
               - "Toca una semana para ver sus préstamos, con el teléfono de cada persona."
@@ -9216,6 +9500,9 @@ es:
           show:
             title: "Cartera"
             summary: "Todo lo que deben hoy los préstamos por cobrar, por tramo de vencimiento y por zona."
+            formulas:
+              - "Cada préstamo con saldo va a un tramo según días de atraso = hoy − fecha de vencimiento: vence en más de 30 días, vence en 30 días o menos, 1 a 30 días de atraso, 31 a 60, 61 a 90 y más de 90."
+              - "Monto de cada tramo = capital adeudado + interés acumulado a hoy de sus préstamos. En mora = suma de los tramos con atraso."
             steps:
               - "Revisa las cifras: lo que hay por cobrar hoy y cuánto ya está vencido."
               - "En «Por tramo», toca «Ver préstamos» para abrir la lista de ese tramo."
@@ -9228,6 +9515,10 @@ es:
           show:
             title: "Simulador de préstamo"
             summary: "Cuánto debería un préstamo en una fecha, antes de prestar. No guarda nada."
+            formulas:
+              - "Interés = monto × tasa mensual ÷ 100 × días ÷ 30, redondeado a 2 decimales. Préstamo de intermediario: los primeros 10 días no cuentan."
+              - "Interés por día = monto × tasa mensual ÷ 100 ÷ 30. Total a pagar = monto + interés."
+              - "La tabla por mes usa 30, 60, 90, 120, 150 y 180 días desde la entrega."
             steps:
               - "Escribe el monto, la tasa mensual y la fecha del préstamo."
               - "Escribe los días o la fecha en que pagaría: el resultado se calcula solo."
@@ -9240,6 +9531,9 @@ es:
           show:
             title: "Cierre diario de préstamos"
             summary: "Lo que se prestó y lo que se cobró en un día, por forma de pago y por cuenta."
+            formulas:
+              - "Prestado = suma del capital de los préstamos del día (efectivo + insumos). Cobrado = suma de los abonos del día, repartidos en interés y capital."
+              - "Capital cobrado en efectivo e insumos: en la misma parte que se prestó de cada uno. Entró en dinero = abonos en efectivo, transferencia o cheque (sin los de café ni planilla). Neto = cobrado − prestado."
             steps:
               - "Elige la fecha (empieza en hoy), o usa las flechas para ir al día anterior o al siguiente."
               - "Toca «Confirmar cierre» cuando lo revisaste: queda quién y cuándo."
@@ -9254,6 +9548,10 @@ es:
           index:
             title: "Préstamos por cosecha"
             summary: "Lo prestado, lo cobrado y lo que deben hoy los préstamos de cada cosecha."
+            formulas:
+              - "Un préstamo es de la temporada de su fecha de entrega (del 1 de septiembre al 31 de agosto)."
+              - "Cobrado = abonos de esos préstamos, de cualquier fecha; capital cobrado = cobrado − interés cobrado."
+              - "Recuperado = capital cobrado ÷ prestado × 100, con 1 decimal. Debe hoy = capital adeudado + interés acumulado a hoy."
             steps:
               - "Compara las cosechas: cuánto se prestó, cuánto capital ya volvió y cuánto deben hoy."
               - "Toca «Ver préstamos» para abrir la lista de los préstamos de esa cosecha."
@@ -9278,6 +9576,8 @@ es:
           index:
             title: "Préstamos"
             summary: "Todos los préstamos, los más recientes primero, con lo que debe hoy cada uno."
+            formulas:
+              - "Totales: suma de lo prestado (efectivo e insumos), lo cobrado (capital e interés) y lo que se debe hoy de los préstamos de la lista. Debe hoy = capital adeudado + interés acumulado a hoy."
             steps:
               - "Filtra por fechas del préstamo, por persona, por estado (al día, vencido, pagado o por cobrar), por la zona de la persona, por cosecha o por vencimiento."
               - "Con algún filtro, arriba de la lista salen los totales de todo lo filtrado: capital prestado, capital cobrado, interés cobrado, capital pendiente, interés a hoy y lo que deben hoy; el capital, también en efectivo e insumos."
@@ -9298,6 +9598,11 @@ es:
           show:
             title: "Detalle del préstamo"
             summary: "Cuánto se prestó (efectivo e insumos), cuánto debe hoy y cada abono con lo que fue a interés y a capital."
+            formulas:
+              - "Interés acumulado = capital adeudado × tasa mensual ÷ 100 × días ÷ 30 por cada tramo entre abonos, redondeado a 2 decimales."
+              - "Debe hoy = capital adeudado + interés acumulado a hoy."
+              - "Capital pagado y adeudado en efectivo e insumos: en la misma parte que se prestó. Parte en efectivo = capital × efectivo ÷ capital del préstamo (redondeada a 2 decimales); insumos = el resto. El interés no se reparte."
+              - "Vencido: tiene saldo y su fecha de vencimiento ya pasó."
             steps:
               - "Revisa «Debe hoy»: el capital pendiente más el interés acumulado hasta hoy."
               - "Toca «Registrar abono» cuando la persona pague."
@@ -9316,6 +9621,9 @@ es:
           form:
             title: "Registrar o editar un préstamo"
             summary: "Se le puede prestar a cualquier persona: clientes, colaboradores o productores. Se presta efectivo, insumos o los dos."
+            formulas:
+              - "Capital = efectivo + valor de los insumos. Valor de cada insumo = cantidad × precio unitario, redondeado a 2 decimales."
+              - "Interés = capital adeudado × tasa mensual ÷ 100 × días ÷ 30, desde la entrega (préstamo de intermediario: desde el día 11)."
             steps:
               - "Escribe el nombre de la persona y elígela de la lista. Si no existe, toca «¿No está? Registrar persona»."
               - "En «Qué se presta», escribe el efectivo (déjalo vacío si solo son insumos) y elige la cuenta de donde sale (opcional)."
@@ -9343,6 +9651,8 @@ es:
           show:
             title: "Ficha de la persona"
             summary: "La tarjeta que acompaña al formulario del préstamo con los datos de la persona elegida."
+            formulas:
+              - "Debe hoy = capital adeudado + interés acumulado a hoy de sus préstamos. Score = pagados a tiempo ÷ pagados o vencidos × 100."
             steps:
               - "Revisa sus datos de contacto y sus roles."
               - "Revisa lo que debe hoy, su score de pago y sus préstamos por cobrar antes de prestarle otra vez."
@@ -9352,6 +9662,9 @@ es:
           form:
             title: "Registrar un abono"
             summary: "Registra un pago de la persona. El sistema lo reparte entre interés y capital."
+            formulas:
+              - "Interés a la fecha del abono = capital adeudado × tasa mensual ÷ 100 × días desde el último abono (o la entrega) ÷ 30."
+              - "El abono va primero al interés: a interés = lo menor entre el abono y el interés acumulado; a capital = abono − lo que fue a interés."
             steps:
               - "Revisa lo que debe hoy: capital, interés y total."
               - "Revisa la fecha del abono y escribe el monto."
@@ -9371,6 +9684,8 @@ es:
           show:
             title: "Recibo de abono"
             summary: "Comprobante de un abono: cuánto se pagó, a qué se aplicó y cuánto quedó debiendo la persona."
+            formulas:
+              - "A interés = lo menor entre el abono y el interés acumulado a su fecha; a capital = el resto."
             steps:
               - "Revisa los datos del abono y el saldo que quedó después de él."
               - "Toca «Imprimir recibo»: el original y la copia salen cada uno en su hoja."
@@ -9382,12 +9697,17 @@ es:
           index:
             title: "Estados de cuenta"
             summary: "Cada persona a la que se le ha prestado, con lo que debe hoy y su score de pago."
+            formulas:
+              - "Debe hoy de cada persona = suma de capital adeudado + interés acumulado a hoy de sus préstamos. Score = pagados a tiempo ÷ pagados o vencidos × 100."
             steps:
               - "Busca por nombre, DNI o RTN, o filtra por quienes tienen saldo o préstamos vencidos."
               - "Toca «Detalle» para ver el estado de cuenta completo de la persona."
           show:
             title: "Estado de cuenta"
             summary: "Todo lo de una persona: totales, score de pago, sus préstamos y su historial crediticio."
+            formulas:
+              - "Prestado = suma del capital de sus préstamos (efectivo + insumos). Debe hoy = capital adeudado + interés acumulado a hoy de cada préstamo."
+              - "Score de pago = préstamos pagados a tiempo ÷ préstamos pagados o vencidos × 100 (ver «Score de pago»)."
             steps:
               - "Revisa el score de pago y cuántos préstamos pagó a tiempo."
               - "Revisa los totales: prestado, pagado y lo que debe hoy."
@@ -9402,6 +9722,10 @@ es:
           show:
             title: "Reportes"
             summary: "Todos los reportes del sistema en una pantalla: eliges el reporte, lo filtras y ves sus cifras, gráficos y registros."
+            formulas:
+              - "Cada cifra se compara con el período anterior del mismo tamaño: este mes hasta hoy contra el mes pasado hasta el mismo día; una temporada contra la anterior; un rango propio contra los mismos días justo antes."
+              - "Cambio (%) = (valor − valor anterior) ÷ |valor anterior| × 100. Sin valor anterior, o si es 0, no hay comparación."
+              - "QQ = libras netas ÷ 125 en compras; en ventas, libras ÷ libras del quintal de cada venta."
             steps:
               - "Arriba elige el reporte, uno de los «Reportes sugeridos» o uno de «Mis filtros»."
               - "Ajusta los filtros: el período (hoy, este mes, una temporada o fechas a tu gusto) y los propios del reporte. Toca «Aplicar»."
@@ -9621,9 +9945,35 @@ es:
         version: "Versión del sistema"
         resolve: "Marcar resuelto"
         reopen: "Volver a nuevo"
+        controls:
+          title: "Controles del Asistente de IA"
+          switch: "Interruptor general"
+          "on": "Encendido"
+          "off": "Apagado"
+          switch_help: "Apagado, nadie tiene el Asistente (tú tampoco): desaparece su botón. Los reportes ya enviados siguen aquí."
+          turn_off: "Apagar el Asistente"
+          turn_on: "Encender el Asistente"
+          turn_off_confirm: "¿Apagar el Asistente de IA para todos? Su botón desaparece hasta que lo enciendas de nuevo."
+          cap: "Tope del mes"
+          cap_label: "Tope mensual (US$)"
+          cap_help: "Lo máximo que el Asistente gasta al mes, los dos modelos juntos. Al llegar, deja de responder hasta el mes siguiente o hasta que lo subas o reinicies el contador."
+          save: "Guardar tope"
+        spend:
+          title: "Contador del tope del Asistente"
+          spent: "Gastado: %{spent} de %{cap}."
+          since_month: "Cuenta desde el inicio del mes; vuelve a cero solo el día 1."
+          since_reset: "Cuenta desde que lo reiniciaste el %{date}; el día 1 vuelve a cero solo."
+          reset: "Reiniciar contador"
+          confirm: "¿Reiniciar el contador del tope? Lo gastado vuelve a US$0.00 y el tope completo queda disponible. Úsalo, por ejemplo, al conectar una clave nueva. Lo ya gastado sigue guardado."
       update:
         new: "El reporte volvió a nuevo."
         resolved: "Reporte marcado como resuelto."
+    assistant_settings:
+      update:
+        success: "Controles del Asistente guardados."
+    assistant_spend_resets:
+      create:
+        success: "Contador reiniciado: el tope del Asistente queda completo."
     assistant_connections:
       create:
         success: "Conexión correcta: la clave funciona."
@@ -9798,11 +10148,11 @@ es:
         assistant_key_set: "Configurada (%{hint})"
         assistant_key_missing: "Sin configurar (variable de entorno ANTHROPIC_API_KEY en Render)"
         assistant_test: "Probar conexión"
-        assistant_spent: "Gastado este mes"
+        assistant_spent: "Gastado (cuenta para el tope)"
         assistant_remaining: "Queda del tope"
         assistant_by_model: "Por modelo"
         assistant_by_user: "Por usuario"
-        assistant_none: "Nada todavía este mes."
+        assistant_none: "Nada todavía este mes (o desde que se reinició el contador)."
         title: "Configuración del sitio"
         help: "Cómo se presenta el negocio: el nombre va en la barra de navegación, la pestaña del navegador, el inicio de sesión y los impresos (facturas, recibos, planillas y cierre diario); la ubicación, en el inicio de sesión y los impresos; el RTN, en las facturas; el propietario y los teléfonos, en la remisión de las salidas; el logo, en el botón de inicio de la barra y en el inicio de sesión."
         edit: "Editar"
@@ -11506,6 +11856,9 @@ es:
         enabled_by_id: "Activado por"
       control_setting:
         hourly_rate: "Valor por hora (L)"
+        assistant_spend_reset_at: "Contador del Asistente reiniciado el"
+        assistant_on: "Asistente de IA encendido"
+        assistant_monthly_cap: "Tope mensual del Asistente (US$)"
       loan_payment:
         payroll_payment_line_id: "Línea de planilla"
         money_account: "Cuenta"

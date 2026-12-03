@@ -10,7 +10,7 @@ RSpec.describe Assistant::Knowledge do
 
   it "gives a guide whole, with its steps, tips and effects" do
     guide = knowledge.guide("screens.trading.purchases.form")
-    expect(guide).to include("Pasos:", "Qué más cambia en el sistema:")
+    expect(guide).to include("Pasos:", "Cómo se calcula:", "Qué más cambia en el sistema:")
     expect(knowledge.guide("screens.nope")).to be_nil
   end
 

@@ -39,7 +39,7 @@ module Assistant
       content = guides[key.to_s] or return nil
 
       lines = [ "# #{content[:title]} (#{key})", content[:summary].to_s ]
-      { steps: "Pasos", tips: "Consejos", effects: "Qué más cambia en el sistema" }.each do |part, heading|
+      { steps: "Pasos", formulas: "Cómo se calcula", tips: "Consejos", effects: "Qué más cambia en el sistema" }.each do |part, heading|
         items = Array(content[part])
         next if items.empty?
 

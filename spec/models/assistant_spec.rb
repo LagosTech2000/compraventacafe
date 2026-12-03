@@ -21,7 +21,24 @@ RSpec.describe "Assistant records" do
 
     AssistantUsage.create!(user:, model_id: "claude-sonnet-5-5", purpose: "answer", cost: 4)
     expect(Assistant.cap_reached?).to be(true)
-    expect(Assistant::Usage.tooltip).to eq("Gastado este mes: US$10.00 · Queda del tope de US$10.00: US$0.00")
+    expect(Assistant::Usage.tooltip).to eq("Gastado: US$10.00 · Queda del tope de US$10.00: US$0.00")
+  end
+
+  it "counts the cap from user 1's last reset of the counter, within the month" do
+    AssistantUsage.create!(user:, model_id: "claude-haiku-5-5", purpose: "answer", cost: 10, created_at: 1.hour.ago)
+    expect(Assistant.cap_reached?).to be(true)
+
+    ControlSetting.current.update!(assistant_spend_reset_at: Time.current)
+    expect(Assistant.cap_reached?).to be(false)
+    expect(Assistant.remaining_this_month).to eq(10)
+    expect(AssistantUsage.month_by_user).to be_empty
+
+    AssistantUsage.create!(user:, model_id: "claude-haiku-5-5", purpose: "answer", cost: 3, created_at: 1.minute.from_now)
+    expect(Assistant.spent_this_month).to eq(3)
+
+    ControlSetting.current.update!(assistant_spend_reset_at: 1.month.ago)
+    expect(Assistant.reset_at).to be_nil
+    expect(Assistant.spent_this_month).to eq(13)
   end
 
   it "keeps one conversation per user and forgets it after 24 hours without messages" do

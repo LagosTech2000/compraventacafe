@@ -191,9 +191,18 @@ actual (`<meta name="assistant-screen">`) + la herramienta `read_guide`
 - **Modelo**: Haiku 5.5 por defecto; Sonnet 5.5 con alerta de costo (unas
   20 veces), solo para esa conversación. Esfuerzo `low`; Haiku sin
   razonamiento. Precios en `Assistant::MODELS`.
-- **Tope de US$10 al mes** (`Assistant::MONTHLY_CAP`, por mes de
+- **Tope mensual** (`Assistant.monthly_cap`, US$10 al inicio, por mes de
   Tegucigalpa, los dos modelos juntos); al llegar no envía. Hasta 10
   preguntas por minuto por usuario. Sin tope de mensajes por conversación.
+- **Controles del usuario 1** en Centro de control → Reportes del
+  Asistente de IA (Fernando, 2026-12-03), en `ControlSetting`, auditados:
+  - **Interruptor general** (`assistant_on`): apagado, nadie tiene el
+    asistente, el usuario 1 tampoco (`AssistantPolicy`).
+  - **Tope del mes** (`assistant_monthly_cap`, mayor que 0 y menor que
+    US$10,000): cuenta de inmediato.
+  - **«Reiniciar contador»** (`assistant_spend_reset_at`; p. ej. al
+    conectar una clave nueva): el tope cuenta desde ese momento; el día 1
+    vuelve a contar el mes entero. Lo gastado no se borra.
 - **Texto solo mientras dure la conversación**: una por usuario;
   «Terminar conversación» (con confirmación), cerrar sesión o 24 h sin
   mensajes la borran. `AssistantUsage` guarda tokens y costo, sin texto.

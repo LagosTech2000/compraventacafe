@@ -18,6 +18,8 @@ RSpec.describe Assistant::Responder do
     expect(first[:model]).to eq("claude-haiku-5-5")
     expect(first[:thinking]).to eq(type: "disabled")
     expect(first[:system_].first[:text]).to include("No estoy diseñado para eso.", "screens.trading.purchases.index")
+    # Exact figures from «Cómo se calcula», and no talk about the guides (Fernando, 2026-12-03).
+    expect(first[:system_].first[:text]).to include("never mention the guides", "give the exact figures", "Never call them approximate")
     expect(first[:messages].last[:content].first[:text]).to include("<pantalla>", "# Compras", "<pregunta>\n¿Cómo anulo una compra?")
     expect(second[:messages].last[:content].first).to include(type: "tool_result", tool_use_id: "toolu_1")
     expect(second[:messages].last[:content].first[:content]).to include("Anular")

@@ -9,7 +9,7 @@ module Assistant
     def remaining = Assistant.remaining_this_month
 
     def tooltip
-      I18n.t("assistant.panel.credits", spent: money(spent), remaining: money(remaining), cap: money(MONTHLY_CAP))
+      I18n.t("assistant.panel.credits", spent: money(spent), remaining: money(remaining), cap: money(Assistant.monthly_cap))
     end
 
     def money(amount) = ActiveSupport::NumberHelper.number_to_currency(amount, unit: "US$", precision: 2)

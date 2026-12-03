@@ -12,7 +12,14 @@ RSpec.describe AssistantPolicy do
     expect(described_class.new(create(:user, :admin, active: false), :assistant).create?).to be(false)
   end
 
-  it "stays open to user 1 while it is off" do
+  it "stays open to user 1 while its development is off" do
     expect(described_class.new(make_data_exporter(admin), :assistant).show?).to be(true)
+  end
+
+  it "is closed to everybody, user 1 included, while the master switch is off" do
+    turn_on_assistant
+    ControlSetting.current.update!(assistant_on: false)
+    expect(described_class.new(admin, :assistant).show?).to be(false)
+    expect(described_class.new(make_data_exporter(create(:user, :admin)), :assistant).create?).to be(false)
   end
 end

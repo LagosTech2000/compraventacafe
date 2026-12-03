@@ -76,6 +76,8 @@ Rails.application.routes.draw do
     resources :satisfaction_responses, path: "control-center/survey", only: :index
     # The reports of the Asistente de IA to the developer (Fernando, 2026-12-02).
     resources :assistant_reports, path: "control-center/assistant-reports", only: %i[ index update ]
+    resource :assistant_spend_reset, path: "control-center/assistant-spend-reset", only: :create
+    resource :assistant_setting, path: "control-center/assistant-settings", only: :update
     # «Probar conexión» of the assistant's key, in Configuración del sitio.
     resource :assistant_connection, only: :create
     # The day closed for the whole business (Fernando, 2026-11-18).

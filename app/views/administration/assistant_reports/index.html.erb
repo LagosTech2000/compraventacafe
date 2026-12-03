@@ -6,6 +6,45 @@
 
 <p class="mt-4 max-w-3xl text-sm text-ink-muted"><%= t(".help") %></p>
 
+<%# User 1's controls of the Asistente de IA (Fernando, 2026-12-03):
+    master switch, monthly cap and its counter. %>
+<% setting = ControlSetting.current %>
+<section class="mt-4 grid gap-4 lg:grid-cols-3" aria-labelledby="assistant-controls" data-assistant-controls>
+  <h2 id="assistant-controls" class="sr-only"><%= t(".controls.title") %></h2>
+
+  <div class="panel grid content-start gap-2 p-4" data-assistant-switch>
+    <div class="flex items-center justify-between gap-2">
+      <h3 class="font-semibold"><%= t(".controls.switch") %></h3>
+      <span class="badge <%= setting.assistant_on? ? "badge-success" : "badge-warning" %>"><%= t(".controls.#{setting.assistant_on? ? "on" : "off"}") %></span>
+    </div>
+    <p class="text-sm text-ink-muted"><%= t(".controls.switch_help") %></p>
+    <%= button_to t(".controls.#{setting.assistant_on? ? "turn_off" : "turn_on"}"), administration_assistant_setting_path, method: :patch,
+          params: { control_setting: { assistant_on: !setting.assistant_on? } },
+          class: "btn btn-sm #{"btn-primary" unless setting.assistant_on?} justify-self-start",
+          form: { data: { turbo_confirm: (t(".controls.turn_off_confirm") if setting.assistant_on?) } } %>
+  </div>
+
+  <%= form_with model: setting, url: administration_assistant_setting_path, method: :patch, class: "panel grid content-start gap-2 p-4", data: { assistant_cap: true } do |form| %>
+    <h3 class="font-semibold"><%= t(".controls.cap") %></h3>
+    <div>
+      <%= form.label :assistant_monthly_cap, t(".controls.cap_label"), class: "field-label" %>
+      <%= form.number_field :assistant_monthly_cap, required: true, min: 0.01, max: 9999.99, step: 0.01, inputmode: "decimal", class: "field-input" %>
+    </div>
+    <p class="text-xs text-ink-muted"><%= t(".controls.cap_help") %></p>
+    <%= form.button t(".controls.save"), class: "btn btn-primary btn-sm justify-self-start" %>
+  <% end %>
+
+  <div class="panel grid content-start gap-2 p-4" aria-labelledby="assistant-spend" data-assistant-spend>
+    <h3 id="assistant-spend" class="font-semibold"><%= t(".spend.title") %></h3>
+    <p class="text-sm"><%= t(".spend.spent", spent: Assistant::Usage.money(Assistant.spent_this_month), cap: Assistant::Usage.money(Assistant.monthly_cap)) %></p>
+    <p class="text-xs text-ink-muted">
+      <%= Assistant.reset_at ? t(".spend.since_reset", date: l(Assistant.reset_at, format: :default)) : t(".spend.since_month") %>
+    </p>
+    <%= button_to t(".spend.reset"), administration_assistant_spend_reset_path, class: "btn btn-sm justify-self-start",
+          form: { data: { turbo_confirm: t(".spend.confirm") } } %>
+  </div>
+</section>
+
 <nav class="mt-4 flex gap-2" aria-label="<%= t(".title") %>">
   <% %w[new resolved].each do |status| %>
     <%= link_to t(".#{status}"), administration_assistant_reports_path(status:), class: "btn btn-sm #{"btn-primary" if status == @status}",

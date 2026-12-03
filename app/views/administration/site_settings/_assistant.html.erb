@@ -2,7 +2,7 @@
     conexión»; what it spent this month, by model and by user. %>
 <section class="mt-8 panel p-5" aria-labelledby="site-assistant" data-site-assistant>
   <h2 id="site-assistant" class="text-lg font-semibold"><%= t("administration.site_settings.show.assistant") %></h2>
-  <p class="mt-1 max-w-3xl text-sm text-ink-muted"><%= t("administration.site_settings.show.assistant_help", cap: Assistant::Usage.money(Assistant::MONTHLY_CAP)) %></p>
+  <p class="mt-1 max-w-3xl text-sm text-ink-muted"><%= t("administration.site_settings.show.assistant_help", cap: Assistant::Usage.money(Assistant.monthly_cap)) %></p>
 
   <dl class="mt-4 grid gap-3 sm:grid-cols-3">
     <div>

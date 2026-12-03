@@ -1,7 +1,8 @@
 # The Asistente de IA (Fernando, 2026-12-02): only administrators, and only
 # while its development quoted apart is on (PaidFeature «ai_assistant»);
-# like every development that is off, user 1 still sees it. No permission
-# of its own.
+# like every development that is off, user 1 still sees it. User 1's master
+# switch (Centro de control, Fernando, 2026-12-03) turns it off for
+# everybody, user 1 included. No permission of its own.
 class AssistantPolicy < ApplicationPolicy
   self.module_key = "administration"
 
@@ -17,5 +18,5 @@ class AssistantPolicy < ApplicationPolicy
   def connection? = user.present? && user.active? && user.admin?
 
   private
-    def allowed? = user.present? && user.active? && user.admin? && (user.data_exporter? || Assistant.enabled?)
+    def allowed? = user.present? && user.active? && user.admin? && Assistant.switched_on? && (user.data_exporter? || Assistant.enabled?)
 end

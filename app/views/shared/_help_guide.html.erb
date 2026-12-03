@@ -25,6 +25,17 @@
     <% end %>
   </ol>
 
+  <% if guide.formulas.any? %>
+    <section class="mt-6 rounded-xl border border-line bg-surface p-4" data-help-formulas>
+      <h3 class="text-sm font-semibold"><%= t("help_guides.ui.formulas") %></h3>
+      <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm">
+        <% guide.formulas.each do |formula| %>
+          <li><%= formula %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
   <% if guide.effects.any? %>
     <section class="mt-6 rounded-xl border border-primary/40 bg-primary-soft p-4">
       <h3 class="text-sm font-semibold"><%= t("help_guides.ui.effects") %></h3>

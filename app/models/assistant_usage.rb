@@ -17,7 +17,7 @@ class AssistantUsage < ApplicationRecord
             cache_read_tokens: read, cache_write_tokens: written, cost:)
   end
 
-  # Spent this month, by model and by user, for the site settings.
-  def self.month_by_model = where(created_at: Assistant.month_range).group(:model_id).sum(:cost)
-  def self.month_by_user = where(created_at: Assistant.month_range).joins(:user).group("users.name").sum(:cost)
+  # What the cap counts (Assistant.spend_range), by model and by user.
+  def self.month_by_model = where(created_at: Assistant.spend_range).group(:model_id).sum(:cost)
+  def self.month_by_user = where(created_at: Assistant.spend_range).joins(:user).group("users.name").sum(:cost)
 end
