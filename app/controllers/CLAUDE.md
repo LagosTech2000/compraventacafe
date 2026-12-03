@@ -178,6 +178,49 @@ pestaña «Encuesta de conformidad» (solo el usuario 1): «Ver la encuesta
 (prueba)» la abre como la ven los administradores sin guardar nada, y abajo
 las respuestas y quién la pospuso.
 
+**Asistente de IA** (`Assistant`, Fernando, 2026-12-02; plan en
+`docs/2026-12-02/PLAN_ASISTENTE_IA.md`): botón flotante abajo a la derecha
+(`layouts/_assistant`, `data-turbo-permanent`, `assistant_controller.js`)
+que responde **cómo usar el sistema** con las guías de ayuda, sin RAG:
+índice fijo de todas las guías (en caché del API) + la guía de la pantalla
+actual (`<meta name="assistant-screen">`) + la herramienta `read_guide`
+(`Assistant::Knowledge`; sin las de submódulos de un desarrollo apagado).
+- **Solo administradores** y solo con el desarrollo cotizado aparte
+  «Asistente de IA» activo (`PaidFeature` `ai_assistant`,
+  `AssistantPolicy`; el usuario 1 lo ve aunque esté apagado).
+- **Modelo**: Haiku 5.5 por defecto; Sonnet 5.5 con alerta de costo (unas
+  20 veces), solo para esa conversación. Esfuerzo `low`; Haiku sin
+  razonamiento. Precios en `Assistant::MODELS`.
+- **Tope de US$10 al mes** (`Assistant::MONTHLY_CAP`, por mes de
+  Tegucigalpa, los dos modelos juntos); al llegar no envía. Hasta 10
+  preguntas por minuto por usuario. Sin tope de mensajes por conversación.
+- **Texto solo mientras dure la conversación**: una por usuario;
+  «Terminar conversación» (con confirmación), cerrar sesión o 24 h sin
+  mensajes la borran. `AssistantUsage` guarda tokens y costo, sin texto.
+  Mensajes y conversación no se auditan (la auditoría guardaría el texto).
+- **Responde aparte** (`AssistantReplyJob`, adaptador `:async` en el mismo
+  proceso) y el texto llega por `AssistantChannel` mientras se escribe.
+- **Guardarraíles** (`Assistant::Prompt`, fijos en el código): sin código ni
+  detalles del desarrollo, sin datos de personas ni del negocio, solo el
+  sistema, sin rodeos, sin adivinar, lo del usuario es siempre pregunta.
+  Las frases exactas están en `assistant.refusals`. **El servidor revisa
+  cada respuesta** (`Assistant::CodeGuard`): con código se reemplaza por
+  «No estoy diseñado para eso».
+- **Créditos**: el ícono de monedas dice solo lo gastado este mes y lo que
+  queda del tope; el detalle por modelo y por usuario, la clave
+  («Configurada (…abcd)») y «Probar conexión» (gratis: lee el modelo) en
+  Configuración del sitio. La clave vive solo en `ANTHROPIC_API_KEY`
+  (Render).
+- **Enviar reporte al desarrollador** (`AssistantReport`,
+  `AssistantReportJob`, `Assistant::Reporter`): la IA escribe un resumen
+  «Posible problema» para el usuario y, para el desarrollador, qué intentó,
+  qué esperaba, qué pasó y los pasos; se guarda la conversación completa
+  (la única excepción), la pantalla, el navegador y la versión
+  (`RENDER_GIT_COMMIT`). Si la IA falla, el reporte llega sin resumen.
+  Centro de control → «Reportes del Asistente de IA», nuevo o resuelto.
+- Nada de esto ve datos del negocio ni cambia nada. Pantalla nueva = su
+  guía: el asistente la conoce sola.
+
 **Cierres diarios** (Compra de café, Comercialización y Préstamos;
 Fernando, 2026-11-23): flechas al día anterior y siguiente junto a la fecha
 (`shared/_day_picker`, nunca después de hoy); **«Confirmar cierre»**

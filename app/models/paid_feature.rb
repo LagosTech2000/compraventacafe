@@ -17,7 +17,8 @@ class PaidFeature < ApplicationRecord
 
   CATALOG = [
     Entry.new(key: "fingerprints", submodules: [], hours: 40, usefulness: "high"),
-    Entry.new(key: "owner_loans", submodules: %w[finance.owner_loans], hours: 14, usefulness: "medium")
+    Entry.new(key: "owner_loans", submodules: %w[finance.owner_loans], hours: 14, usefulness: "medium"),
+    Entry.new(key: "ai_assistant", submodules: [], hours: 40, usefulness: "medium")
   ].freeze
 
   belongs_to :enabled_by, class_name: "User", optional: true
@@ -41,6 +42,10 @@ class PaidFeature < ApplicationRecord
     on = where(enabled: true).pluck(:key)
     CATALOG.reject { on.include?(it.key) }.flat_map(&:submodules)
   end
+
+  # A development without submodules of its own (the Asistente de IA) asks
+  # this: whether it is on.
+  def self.enabled?(key) = where(key: key.to_s, enabled: true).exists?
 
   # Read once per request.
   def self.locked?(permission_key) = (Current.locked_submodules ||= locked_submodules).include?(permission_key.to_s)

@@ -1,0 +1,49 @@
+<%# The assistant's key (only its last four characters) and «Probar
+    conexión»; what it spent this month, by model and by user. %>
+<section class="mt-8 panel p-5" aria-labelledby="site-assistant" data-site-assistant>
+  <h2 id="site-assistant" class="text-lg font-semibold"><%= t("administration.site_settings.show.assistant") %></h2>
+  <p class="mt-1 max-w-3xl text-sm text-ink-muted"><%= t("administration.site_settings.show.assistant_help", cap: Assistant::Usage.money(Assistant::MONTHLY_CAP)) %></p>
+
+  <dl class="mt-4 grid gap-3 sm:grid-cols-3">
+    <div>
+      <dt class="text-xs text-ink-muted"><%= t("administration.site_settings.show.assistant_key") %></dt>
+      <dd class="font-medium"><%= Assistant.configured? ? t("administration.site_settings.show.assistant_key_set", hint: Assistant.key_hint) : t("administration.site_settings.show.assistant_key_missing") %></dd>
+    </div>
+    <div>
+      <dt class="text-xs text-ink-muted"><%= t("administration.site_settings.show.assistant_spent") %></dt>
+      <dd class="font-medium"><%= Assistant::Usage.money(Assistant.spent_this_month) %></dd>
+    </div>
+    <div>
+      <dt class="text-xs text-ink-muted"><%= t("administration.site_settings.show.assistant_remaining") %></dt>
+      <dd class="font-medium"><%= Assistant::Usage.money(Assistant.remaining_this_month) %></dd>
+    </div>
+  </dl>
+
+  <% by_model = AssistantUsage.month_by_model %>
+  <% if by_model.empty? %>
+    <p class="mt-4 text-sm text-ink-muted"><%= t("administration.site_settings.show.assistant_none") %></p>
+  <% else %>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div>
+        <h3 class="text-sm font-semibold"><%= t("administration.site_settings.show.assistant_by_model") %></h3>
+        <ul class="mt-1 text-sm">
+          <% by_model.each do |model_id, cost| %>
+            <li><%= t("assistant.models.#{Assistant::MODELS.values.find { it.id == model_id }&.key || "haiku"}") %>: <%= Assistant::Usage.money(cost) %></li>
+          <% end %>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-sm font-semibold"><%= t("administration.site_settings.show.assistant_by_user") %></h3>
+        <ul class="mt-1 text-sm">
+          <% AssistantUsage.month_by_user.sort_by { -it.last }.each do |name, cost| %>
+            <li><%= name %>: <%= Assistant::Usage.money(cost) %></li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  <% end %>
+
+  <% if policy(:assistant).connection? %>
+    <%= button_to t("administration.site_settings.show.assistant_test"), administration_assistant_connection_path, class: "btn btn-sm mt-4", form: { data: { turbo: false } } %>
+  <% end %>
+</section>

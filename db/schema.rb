@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_070000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -28,6 +28,57 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_070000) do
     t.index ["from_account_id"], name: "index_account_transfers_on_from_account_id"
     t.index ["to_account_id"], name: "index_account_transfers_on_to_account_id"
     t.index ["transferred_on"], name: "index_account_transfers_on_transferred_on"
+  end
+
+  create_table "assistant_conversations", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "model_key", default: "haiku", null: false
+    t.datetime "last_message_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_assistant_conversations_on_user_id", unique: true
+  end
+
+  create_table "assistant_messages", force: :cascade do |t|
+    t.bigint "assistant_conversation_id", null: false
+    t.string "role", null: false
+    t.text "content", default: "", null: false
+    t.string "screen_key"
+    t.string "status", default: "done", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["assistant_conversation_id"], name: "index_assistant_messages_on_assistant_conversation_id"
+  end
+
+  create_table "assistant_reports", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "screen_key"
+    t.string "screen_title"
+    t.text "note"
+    t.text "summary"
+    t.jsonb "details", default: {}, null: false
+    t.text "transcript", default: "", null: false
+    t.string "user_agent"
+    t.string "app_version"
+    t.string "status", default: "pending", null: false
+    t.datetime "resolved_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_assistant_reports_on_user_id"
+  end
+
+  create_table "assistant_usages", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "model_id", null: false
+    t.string "purpose", null: false
+    t.integer "input_tokens", default: 0, null: false
+    t.integer "output_tokens", default: 0, null: false
+    t.integer "cache_read_tokens", default: 0, null: false
+    t.integer "cache_write_tokens", default: 0, null: false
+    t.decimal "cost", precision: 12, scale: 6, default: "0.0", null: false
+    t.datetime "created_at", null: false
+    t.index ["created_at"], name: "index_assistant_usages_on_created_at"
+    t.index ["user_id"], name: "index_assistant_usages_on_user_id"
   end
 
   create_table "audit_events", force: :cascade do |t|
@@ -1536,6 +1587,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_070000) do
   add_foreign_key "account_transfers", "money_accounts", column: "from_account_id"
   add_foreign_key "account_transfers", "money_accounts", column: "to_account_id"
   add_foreign_key "account_transfers", "users", column: "created_by_id"
+  add_foreign_key "assistant_conversations", "users"
+  add_foreign_key "assistant_messages", "assistant_conversations", on_delete: :cascade
+  add_foreign_key "assistant_reports", "users"
+  add_foreign_key "assistant_usages", "users"
   add_foreign_key "audit_events", "users", on_delete: :nullify
   add_foreign_key "budgets", "finance_categories"
   add_foreign_key "business_day_closes", "users", column: "closed_by_id"

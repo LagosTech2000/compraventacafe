@@ -91,6 +91,7 @@ El único lugar donde vive el español es `config/locales/es.yml`.
 | Versión de los datos (caché de reportes) | `DataVersion` |
 | Mantenimiento de datos (revisiones y tareas que completan datos) / corrida | `Maintenance` (`Maintenance::Task`, `Maintenance::Runner`) / `MaintenanceRun` |
 | Centro de control / desarrollo cotizado aparte / valor por hora | `administration/control_center` / `PaidFeature` (`CATALOG`) / `ControlSetting#hourly_rate` |
+| Asistente de IA / conversación / mensaje / uso (costo) / reporte al desarrollador / tope mensual | `Assistant` (`app/services/assistant`) / `AssistantConversation` / `AssistantMessage` / `AssistantUsage` / `AssistantReport` / `Assistant::MONTHLY_CAP` |
 | Préstamo de los dueños (lo que deben a un banco o tercero) / abono | `OwnerLoan` / `OwnerLoanPayment` (`finance/owner_loans`) |
 | Límite de solicitudes (auditoría) | acción `rate_limited` (`RateLimitAudit`) |
 | Mi configuración (datos, foto, contraseña, ventana o panel lateral, menú arriba o a la izquierda, huellas) | `UserSettingsController`; `User#window_style` (`modal` / `drawer`), `User#nav_position` (`top` / `left`) |

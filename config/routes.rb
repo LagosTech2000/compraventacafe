@@ -32,6 +32,12 @@ Rails.application.routes.draw do
   # Who looks like the person being written (Fernando, 2026-11-18).
   resource :person_duplicates, only: :show, path: "people/duplicates"
   resources :fingerprint_matches, only: :show, defaults: { format: :json }
+  # The Asistente de IA (Fernando, 2026-12-02): its panel, the model of the
+  # conversation, ending it, a question and a report to the developer.
+  resource :assistant, only: %i[ show update destroy ] do
+    resources :messages, only: :create, controller: "assistant_messages"
+    resources :reports, only: :create, controller: "assistant_reports"
+  end
   # The fingerprint bridge of a PC (tools/fingerprint_bridge): pairing with
   # a one-time code and the templates it identifies with.
   namespace :fingerprint_bridge do
@@ -68,6 +74,10 @@ Rails.application.routes.draw do
     resource :control_center, only: :show
     # The satisfaction survey's answers and its test (Fernando, 2026-11-29).
     resources :satisfaction_responses, path: "control-center/survey", only: :index
+    # The reports of the Asistente de IA to the developer (Fernando, 2026-12-02).
+    resources :assistant_reports, path: "control-center/assistant-reports", only: %i[ index update ]
+    # «Probar conexión» of the assistant's key, in Configuración del sitio.
+    resource :assistant_connection, only: :create
     # The day closed for the whole business (Fernando, 2026-11-18).
     resources :day_closes, only: %i[ index create ], controller: "business_day_closes" do
       member { patch :reopen }

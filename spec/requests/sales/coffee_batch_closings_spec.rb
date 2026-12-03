@@ -69,7 +69,8 @@ RSpec.describe "Closing a lot without a shipment" do
     seller = create(:user).tap { create(:permission, user: it, module_key: "sales", can_read: true, can_create: true, can_update: true, can_destroy: true) }
     sign_in seller
     get sales_coffee_batch_path(lot)
-    expect(response.body).not_to include("Cerrar lote")
+    # The help guide may name it; the button is not there.
+    expect(Nokogiri::HTML(response.body).css("a, button, input[type=submit]").map { it.text.presence || it["value"] }).not_to include("Cerrar lote")
     post sales_coffee_batch_closing_path(lot), params: { close_reason: "x", gone: "1" }
     expect(lot.reload).not_to be_closed
   end

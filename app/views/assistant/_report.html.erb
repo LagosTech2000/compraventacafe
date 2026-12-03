@@ -1,0 +1,9 @@
+<%# What the user sees of a report sent to the developer. %>
+<div class="assistant-report" id="assistant-report-<%= report.id %>">
+  <% if report.status == "writing" %>
+    <p><%= t("assistant.panel.report_writing") %></p>
+  <% else %>
+    <p class="font-semibold"><%= t("assistant.panel.report_sent") %></p>
+    <% if report.summary.present? %><p class="mt-1"><%= report.summary %></p><% end %>
+  <% end %>
+</div>

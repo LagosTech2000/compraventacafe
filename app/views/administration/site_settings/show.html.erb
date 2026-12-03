@@ -84,6 +84,11 @@
   </section>
 </div>
 
+<%# The Asistente de IA (Fernando, 2026-12-02): its key and what it spent this month. %>
+<% if Assistant.enabled? || policy(:maintenance).index? %>
+  <%= render "administration/site_settings/assistant" %>
+<% end %>
+
 <%# Access of the owners to the developments quoted apart (Fernando,
     2026-11-15: «en configuración del sitio, solo para el usuario con id 1»). %>
 <% if policy(:maintenance).index? %>

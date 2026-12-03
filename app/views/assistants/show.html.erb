@@ -1,0 +1,45 @@
+<%# The body of the assistant's panel (layouts/_assistant): the model, the
+    conversation, the question box, the report to the developer and the
+    fixed notice. %>
+<%= turbo_frame_tag "assistant-body", class: "assistant-body" do %>
+  <div class="assistant-toolbar">
+    <%= render "assistants/model", conversation: @conversation %>
+    <%= button_to t("assistant.panel.end"), assistant_path, method: :delete, class: "btn btn-sm",
+          form: { data: { turbo_confirm: t("assistant.panel.end_confirm"), turbo_frame: "_top" } } %>
+  </div>
+
+  <div id="assistant-messages" class="assistant-messages" data-assistant-target="messages" aria-live="polite">
+    <p class="assistant-intro" data-assistant-target="intro">
+      <%= t("assistant.panel.intro") %>
+      <span class="block mt-1 text-xs" data-assistant-target="where"></span>
+    </p>
+    <%= render partial: "assistant/message", collection: @conversation.messages, as: :message %>
+  </div>
+
+  <div id="assistant-alert" class="assistant-alert" role="alert"></div>
+  <div id="assistant-report"></div>
+
+  <%= form_with url: assistant_messages_path, scope: :message, class: "assistant-form",
+        data: { assistant_target: "form", action: "submit->assistant#ask turbo:submit-end->assistant#asked", turbo_frame: "_top" } do |form| %>
+    <%= hidden_field_tag :screen, "", data: { assistant_target: "screen" }, id: "assistant-screen-field" %>
+    <%= form.label :content, t("assistant.panel.question"), class: "sr-only", for: "assistant-question" %>
+    <%= form.text_area :content, id: "assistant-question", rows: 2, maxlength: AssistantMessage::MAX_QUESTION, required: true,
+          placeholder: t("assistant.panel.placeholder"), class: "field-input assistant-input",
+          data: { assistant_target: "input", action: "keydown->assistant#submitOnEnter" } %>
+    <button type="submit" class="btn btn-primary" aria-label="<%= t("assistant.panel.send") %>" title="<%= t("assistant.panel.send") %>">➤</button>
+  <% end %>
+
+  <details class="assistant-report-form">
+    <summary><%= t("assistant.panel.report") %></summary>
+    <%= form_with url: assistant_reports_path, scope: :report, class: "mt-2 space-y-2",
+          data: { action: "submit->assistant#report turbo:submit-end->assistant#reported", turbo_frame: "_top" } do |form| %>
+      <%= hidden_field_tag :screen, "", data: { assistant_target: "screen" }, id: "assistant-report-screen-field" %>
+      <%= form.label :note, t("assistant.panel.report_note"), class: "field-label", for: "assistant-report-note" %>
+      <%= form.text_area :note, id: "assistant-report-note", rows: 3, maxlength: AssistantMessage::MAX_QUESTION, class: "field-input" %>
+      <p class="text-xs text-ink-muted"><%= t("assistant.panel.report_help") %></p>
+      <%= form.submit t("assistant.panel.report_send"), class: "btn btn-sm" %>
+    <% end %>
+  </details>
+
+  <p class="assistant-notice"><%= t("assistant.panel.notice") %></p>
+<% end %>

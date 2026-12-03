@@ -1,0 +1,11 @@
+<%# A question or an answer. An answer still being written fills as its text arrives (AssistantChannel). %>
+<div id="<%= dom_id(message) %>" class="assistant-message assistant-message-<%= message.role %> <%= "is-failed" if message.status == "failed" %>"
+     data-assistant-message="<%= message.id %>" data-status="<%= message.status %>">
+  <% if message.open? %>
+    <p class="assistant-typing" data-assistant-text><span class="sr-only"><%= t("assistant.panel.writing") %></span></p>
+  <% elsif message.user? %>
+    <p class="whitespace-pre-line"><%= message.content %></p>
+  <% else %>
+    <%= assistant_format(message.content) %>
+  <% end %>
+</div>

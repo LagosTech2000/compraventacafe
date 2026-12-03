@@ -1,0 +1,8 @@
+<%# Haiku (económico) by default; Sonnet only after the cost warning (assistant_controller.js). %>
+<%= form_with url: assistant_path, method: :patch, id: "assistant-model", class: "flex items-center gap-2",
+      data: { assistant_target: "modelForm", turbo_frame: "_top" } do |form| %>
+  <%= label_tag "assistant-model-select", t("assistant.panel.model"), class: "text-xs text-ink-muted" %>
+  <%= select_tag :model_key, options_for_select(Assistant::MODELS.keys.map { [ t("assistant.models.#{it}"), it ] }, conversation.model_key),
+        id: "assistant-model-select", class: "field-input w-auto py-1 text-sm",
+        data: { action: "change->assistant#changeModel", previous: conversation.model_key } %>
+<% end %>

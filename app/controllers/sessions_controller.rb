@@ -32,6 +32,8 @@ class SessionsController < ApplicationController
 
   def destroy
     AuditEvent.record!(action: "sign_out", auditable: Current.user)
+    # The assistant's conversation lives only while the session does (Fernando, 2026-12-02).
+    AssistantConversation.where(user: Current.user).destroy_all
     terminate_session
     redirect_to new_session_path, status: :see_other
   end

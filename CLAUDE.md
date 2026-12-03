@@ -52,6 +52,7 @@ El doc técnico etiqueta cada afirmación: `[CONFIRMADO]` (decidido por el dueñ
 | Autenticación | Generador nativo de Rails 8. **No Devise.** |
 | Tests | RSpec (`rspec-rails`), `factory_bot_rails`, `pundit-matchers`; system specs con Capybara + Cuprite (Chrome sin ventana); `bullet` (consultas por fila) |
 | Tareas en segundo plano | Sin Solid Queue/Cache/Cable. Las actualizaciones en vivo usan Action Cable con el adaptador `async` (en el mismo proceso: una instancia, un proceso de Puma) |
+| Asistente de IA | API de Claude con la gema oficial `anthropic` (Haiku 5.5; Sonnet 5.5 opcional); clave en `ANTHROPIC_API_KEY` |
 | Gráficos | Chart.js 4.4.7, build UMD oficial en `vendor/javascript/chart.umd.min.js` (importmap, sin Node) |
 | Hosting | Render, plan de pago |
 | Repositorio | `github.com/LagosTech2000/compraventacafe` |

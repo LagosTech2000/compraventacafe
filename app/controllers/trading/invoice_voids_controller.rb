@@ -1,7 +1,8 @@
 module Trading
   # Voiding a purchase invoice (Fernando, 2026-11-12): administrators only,
-  # even paid, with a reason. Its purchases are voided and its payments
-  # removed (Invoice#void!).
+  # with a reason, once nothing after it depends on it (no payments, no
+  # loan payments with coffee, no lot gone; Invoice#void_blockers). Its
+  # purchases are voided with it (Invoice#void!).
   class InvoiceVoidsController < ApplicationController
     before_action :set_invoice
 

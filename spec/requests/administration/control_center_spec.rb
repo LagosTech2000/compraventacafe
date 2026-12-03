@@ -22,8 +22,8 @@ RSpec.describe "Control center" do
     sign_in exporter
     get administration_control_center_path
     cards = page.css("[data-paid-features] article")
-    expect(cards.map { it.at_css("h2").text }).to eq([ "Huella de las personas", "Préstamos de los dueños" ])
-    expect(cards.last.text).to include("14 horas", "Media", "L 1,400.00", "Apagado", "Préstamos de los dueños")
+    expect(cards.map { it.at_css("h2").text }).to eq([ "Huella de las personas", "Préstamos de los dueños", "Asistente de IA" ])
+    expect(cards[1].text).to include("14 horas", "Media", "L 1,400.00", "Apagado", "Préstamos de los dueños")
     expect(response.body).to include("Mantenimiento de datos")
 
     patch administration_control_setting_path, params: { control_setting: { hourly_rate: "150" } }

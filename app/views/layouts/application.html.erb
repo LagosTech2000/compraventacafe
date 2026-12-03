@@ -20,6 +20,9 @@
     <% if authenticated? %><meta name="presence" content="on" data-title="<%= content_for(:title) %>"><% end %>
     <%# A browser linked to a PC's fingerprint reader hears it (fingerprint.js). %>
     <% if (fingerprint_station = linked_fingerprint_station) %><meta name="fingerprint-station" content="<%= fingerprint_station.id %>" data-texts="<%= fingerprint_texts %>"><% end %>
+    <%# The Asistente de IA (Assistant) learns which screen it is asked from. %>
+    <% assistant = authenticated? && policy(:assistant).show? %>
+    <% if assistant %><meta name="assistant-screen" content="<%= Assistant::Knowledge.screen_key(controller_path, action_name) %>"><% end %>
     <%# Amounts show their commas while typed (thousands.js); its messages. %>
     <meta name="thousands-messages" content="<%= { min: t("shared.thousands.min"), max: t("shared.thousands.max"), number: t("shared.thousands.number") }.to_json %>">
 
@@ -68,6 +71,9 @@
         </span>
       </div>
     <% end %>
+
+    <%# The Asistente de IA: its button and panel, kept across visits (assistant_controller.js). %>
+    <%= render "layouts/assistant" if assistant %>
 
     <%# Reusable modals: links with data-turbo-frame="modal" open here (ModalSupport).
         The later ones stack on top, for links opened from inside a modal. %>

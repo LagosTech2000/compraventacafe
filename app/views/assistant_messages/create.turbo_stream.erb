@@ -1,0 +1,3 @@
+<%= turbo_stream.update "assistant-alert", "" %>
+<%= turbo_stream.append "assistant-messages", partial: "assistant/message", locals: { message: @question } %>
+<%= turbo_stream.append "assistant-messages", partial: "assistant/message", locals: { message: @answer } %>
