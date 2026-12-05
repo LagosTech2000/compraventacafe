@@ -26,7 +26,7 @@ gem "bcrypt", "~> 3.1.7"
 gem "pundit", "~> 2.5"
 
 # Sign in with a fingerprint or the device's lock (passkeys, WebAuthn).
-gem "webauthn", "~> 3.4"
+gem "webauthn", "~> 3.5"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
@@ -65,7 +65,7 @@ group :test do
   gem "capybara", "~> 3.40"
   # Held at 0.18 (2026-12-01): with 0.21, typing in number fields, scroll
   # loading and a few screens behave differently in 3 system specs.
-  gem "cuprite", "~> 0.18.0"
+  gem "cuprite", "~> 0.22"
 end
 
 group :development do
