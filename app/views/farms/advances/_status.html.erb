@@ -1,0 +1,5 @@
+<% if advance.taken_off? %>
+  <span class="badge badge-success" title="<%= format_period(advance.payment.period) %>"><%= t("farms.advances.status.taken_off") %></span>
+<% else %>
+  <span class="badge badge-neutral"><%= t("farms.advances.status.pending") %></span>
+<% end %>

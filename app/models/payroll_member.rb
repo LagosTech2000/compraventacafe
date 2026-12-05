@@ -18,6 +18,7 @@ class PayrollMember < ApplicationRecord
   has_many :overtimes, class_name: "PayrollOvertime", dependent: :restrict_with_error, inverse_of: :member
   has_many :task_participations, class_name: "PayrollTaskParticipant", dependent: :restrict_with_error
   has_many :payment_lines, class_name: "PayrollPaymentLine", dependent: :restrict_with_error
+  has_many :advances, class_name: "PayrollAdvance", dependent: :restrict_with_error, inverse_of: :member
 
   validates :person_id, uniqueness: { scope: :payroll_id }, unless: -> { payroll&.daily? }
   validates :person_id, uniqueness: { scope: %i[payroll_id payroll_role_id], message: :taken_with_role }, if: -> { payroll&.daily? }

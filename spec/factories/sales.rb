@@ -69,6 +69,7 @@ FactoryBot.define do
     estimated_yield_percent { from_state == "cherry" ? 37.95 : 50 }
     weighed_at { Time.current }
     input_gross_weight { 1_000 }
+    input_sacks { 10 }
     created_by { SpecOwner.user || association(:user) }
 
     # A process needs coffee of its state in its warehouse (client,

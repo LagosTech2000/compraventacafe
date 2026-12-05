@@ -284,6 +284,17 @@ contado/crédito, forma de pago) [CONFIRMADO]:
   como en compras (`ShipmentWeighing`, Fernando, 2026-10-25): por pesadas,
   el bruto y los sacos son la suma y no se escriben. Etapas (`SalesLifecycle`): salió → pesada en destino →
   vendida → cobrada. Número correlativo con bloqueo consultivo.
+- **Remisión de un proceso** (Fernando, 2026-12-04): «Imprimir remisión» en
+  el detalle del proceso (no en uno anulado) abre
+  `sales/conversion_remissions#show` (original y copia), con el diseño de la
+  de la salida. **Numeración aparte** del talonario de las salidas: es el
+  número del proceso. Destino = el lugar de procesamiento; «Entró» lleva los
+  **sacos que entran** (`input_sacks`, obligatorio al mandar a procesar; los
+  procesos de antes no tienen) y las libras brutas; «Salió», los sacos y
+  libras del resultado (en blanco mientras está en proceso). **Motorista y
+  vehículo opcionales** (hay procesos aquí y en empresas de terceros):
+  `driver` (empleado que maneja, como en la salida) o `driver_name`
+  escrito, y `vehicle` del catálogo. Lo que falta sale como línea en blanco.
 - **Lotes de café comprado** (`CoffeeBatch`, Fernando, 2026-11-13)
   [CONFIRMADO]: Comercialización → Salidas → «Lotes»
   (`sales/coffee_batches`, permiso de Salidas), los más recientes primero.

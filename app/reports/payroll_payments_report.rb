@@ -1,5 +1,5 @@
 # Payroll payments made in the period (by date of payment), by farm and
-# payroll: what the members earned, what went to their loans and what was
+# payroll: what the members earned, the advances taken off, what went to their loans and what was
 # handed out, next to the payrolls' expenses.
 class PayrollPaymentsReport < Report
   LINES = <<~SQL.squish.freeze
@@ -29,12 +29,14 @@ class PayrollPaymentsReport < Report
   end
   column(:members, :integer, sort: "line_counts.members", priority: 3) { |payment| payment.members.to_i }
   column(:gross_total, :money, sort: "payroll_payments.gross_total")
+  column(:advances_total, :money, sort: "payroll_payments.advances_total", priority: 2)
   column(:loans_total, :money, sort: "payroll_payments.loans_total", priority: 2)
   column(:net_total, :money, sort: "payroll_payments.net_total", priority: 2)
 
   measure :count, :integer, "COUNT(*)"
   measure :members, :integer, "COALESCE(SUM(line_counts.members), 0)"
   measure :gross_total, :money, "SUM(payroll_payments.gross_total)"
+  measure :advances_total, :money, "SUM(payroll_payments.advances_total)"
   measure :loans_total, :money, "SUM(payroll_payments.loans_total)"
   measure :net_total, :money, "SUM(payroll_payments.net_total)"
 
@@ -46,6 +48,7 @@ class PayrollPaymentsReport < Report
 
   kpi :count, :integer, "COUNT(*)"
   kpi :gross_total, :money, "SUM(payroll_payments.gross_total)", good: :down
+  kpi :advances_total, :money, "SUM(payroll_payments.advances_total)"
   kpi :loans_total, :money, "SUM(payroll_payments.loans_total)"
   kpi :net_total, :money, "SUM(payroll_payments.net_total)", good: :down
   kpi(:expenses, :money, good: :down) { |_, in_period| expenses_for(in_period).sum(:amount) }

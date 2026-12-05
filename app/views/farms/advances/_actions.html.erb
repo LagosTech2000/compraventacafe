@@ -1,0 +1,7 @@
+<div class="flex justify-end gap-2">
+  <%= modal_link_to t("farms.advances.receipt_link"), farms_payroll_advance_path(payroll, advance), class: "btn btn-sm" %>
+  <% if policy(advance).destroy? %>
+    <%= button_to t("farms.payrolls.members.remove"), farms_payroll_advance_path(payroll, advance), method: :delete, class: "btn btn-sm",
+          form: { data: { turbo_confirm: t("farms.advances.confirm_remove") } } %>
+  <% end %>
+</div>

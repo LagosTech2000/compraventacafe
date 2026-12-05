@@ -1,0 +1,42 @@
+<% content_for :title, t(".title") %>
+<%= render "farms/nav" %>
+<h1 class="text-2xl font-bold"><%= t(".title") %></h1>
+<p class="mt-1 text-sm text-ink-muted"><%= @payroll.name %> · <%= t(".help") %></p>
+<%= form_with model: @advance, url: farms_payroll_advances_path(@payroll), scope: :payroll_advance,
+      class: form_surface_class("mt-6 space-y-6"), data: { controller: "form-validation" } do |form| %>
+  <%= render "shared/form_errors", record: @advance %>
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div class="sm:col-span-2">
+      <%= form.label :payroll_member_id, class: "field-label" %>
+      <%= form.select :payroll_member_id,
+            @payroll.members.active.includes(:person, :role).sort_by(&:sort_key).map { [ it.label, it.id ] },
+            { include_blank: t(".choose_member") }, required: true, class: "field-input" %>
+    </div>
+    <div>
+      <%= form.label :amount, class: "field-label" %>
+      <%= form.number_field :amount, required: true, min: 0.01, step: 0.01, inputmode: "decimal", autofocus: @advance.member.present?, class: "field-input text-lg" %>
+    </div>
+    <div>
+      <%= form.label :given_on, class: "field-label" %>
+      <%= form.date_field :given_on, required: true, min: @payroll.starts_on, max: @payroll.ends_on, class: "field-input" %>
+      <p class="mt-1 text-xs text-ink-muted"><%= t(".given_on_help") %></p>
+    </div>
+    <div class="grid gap-5 sm:col-span-2 sm:grid-cols-2" data-controller="money-account"
+         data-money-account-defaults-value="<%= MoneyAccount.defaults_by_method.to_json %>">
+      <div>
+        <%= form.label :payment_method, class: "field-label" %>
+        <%= form.select :payment_method, enum_options(Invoice, :payment_method, Invoice::PAYMENT_METHODS), {}, required: true, class: "field-input",
+              data: { money_account_target: "method", action: "money-account#suggest" } %>
+      </div>
+      <%= render "shared/money_account_field", form:, required: true %>
+    </div>
+    <div class="sm:col-span-2">
+      <%= form.label :observations, class: "field-label" %>
+      <%= form.text_area :observations, rows: 2, maxlength: 500, class: "field-input" %>
+    </div>
+  </div>
+  <div class="flex flex-wrap gap-3">
+    <%= form.submit t(".submit"), class: "btn btn-primary" %>
+    <%= cancel_button farms_payroll_path(@payroll, tab: "advances") %>
+  </div>
+<% end %>

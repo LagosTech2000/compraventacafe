@@ -6,6 +6,9 @@
   <% if payroll.daily? && member.active? && policy(PayrollMember.new(payroll:)).create? %>
     <%= modal_link_to t("farms.payrolls.members.other_role"), new_farms_payroll_member_path(payroll, person_id: member.person_id), class: "btn btn-sm" %>
   <% end %>
+  <% if member.active? && member_advance_allowed?(payroll) %>
+    <%= modal_link_to t("farms.advances.give"), new_farms_payroll_advance_path(payroll, member_id: member.id), class: "btn btn-sm" %>
+  <% end %>
   <% if policy(member).update? %>
     <%= modal_link_to t("farms.payrolls.members.edit"), edit_farms_payroll_member_path(payroll, member), class: "btn btn-sm" %>
   <% end %>

@@ -20,13 +20,16 @@ RSpec.describe "Coffee conversions" do
     expect(page.at_css("input[type=radio][value=wet_parchment][checked]")).to be_present
 
     site = create(:processing_site, name: "Secadora El Pino")
+    vehicle = create(:vehicle, plate: "PBA 1234")
     post sales_coffee_conversions_path, params: { coffee_conversion: { from_state: "wet_parchment", weighed_at: Time.current.change(sec: 0),
                                                                          processing_site_id: site.id, estimated_yield_percent: "50", input_humidity_percent: "51",
-                                                                         input_gross_weight: "1000", observations: "Patio 1" } }
+                                                                         input_gross_weight: "1000", observations: "Patio 1", input_sacks: "12",
+                                                                         driver_name: "Pedro Mejía", vehicle_id: vehicle.id } }
     conversion = CoffeeConversion.sole
     expect(response).to redirect_to(sales_coffee_conversion_path(conversion))
     expect(conversion).to have_attributes(input_net_weight: BigDecimal("486.82"), created_by: admin, status: "in_process", processing_site: site,
-                                          estimated_yield_percent: 50, input_humidity_percent: 51, estimated_output_gross: 500)
+                                          estimated_yield_percent: 50, input_humidity_percent: 51, estimated_output_gross: 500,
+                                          input_sacks: 12, driver_label: "Pedro Mejía", vehicle:)
     expect(AuditEvent.where(auditable: conversion, action: "create")).to exist
 
     get sales_stock_path
@@ -74,7 +77,7 @@ RSpec.describe "Coffee conversions" do
     expect(page.at_css("#carry_invoice_#{invoice.id}[name='coffee_conversion[invoice_ids][]']")).to be_present
 
     params = { from_state: "wet_parchment", weighed_at: Time.current.change(sec: 0), processing_site_id: site.id, estimated_yield_percent: "50",
-               batch_ids: [ "" ], invoice_ids: [ "", invoice.id.to_s ], invoice_percents: { invoice.id.to_s => "50" } }
+               input_sacks: "3", batch_ids: [ "" ], invoice_ids: [ "", invoice.id.to_s ], invoice_percents: { invoice.id.to_s => "50" } }
     expect { post sales_coffee_conversions_path, params: { coffee_conversion: params.merge(processing_site_id: "") } }
       .not_to change(CoffeeBatch, :count)
     expect(response).to have_http_status(:unprocessable_content)
@@ -141,7 +144,7 @@ RSpec.describe "Coffee conversions" do
     expect(page.at_css("#processing_site_from_states_cherry")["checked"]).to be_present
     expect(page.at_css("#processing_site_from_states_wet_parchment")["checked"]).to be_nil
 
-    params = { from_state: "wet_parchment", weighed_at: Time.current.change(sec: 0), estimated_yield_percent: "50", input_gross_weight: "100" }
+    params = { from_state: "wet_parchment", weighed_at: Time.current.change(sec: 0), estimated_yield_percent: "50", input_gross_weight: "100", input_sacks: "1" }
     post sales_coffee_conversions_path, params: { coffee_conversion: params.merge(processing_site_id: pulper.id) }
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("Lugar no hace este proceso")
@@ -189,5 +192,36 @@ RSpec.describe "Coffee conversions" do
     expect(response).to have_http_status(:ok)
     post sales_coffee_conversions_path, params: { coffee_conversion: { from_state: "wet_parchment", weighed_at: Time.current, input_gross_weight: "1" } }
     expect(CoffeeConversion.count).to eq(0)
+  end
+
+  # The remission of a process (Fernando, 2026-12-04): numbered apart, with
+  # the sacks that went in and, once finished, the ones that came out.
+  it "prints the remission of a process, with its sacks in and out, and who took it" do
+    site = create(:processing_site, name: "Beneficio Los Pinos")
+    conversion = create(:coffee_conversion, processing_site: site, input_sacks: 14, driver_name: "Pedro Mejía",
+                                            vehicle: create(:vehicle, plate: "PBA 1234"))
+    get sales_coffee_conversion_path(conversion)
+    expect(response.body).to include("Imprimir remisión", sales_coffee_conversion_remission_path(conversion), "Sacos que entran")
+
+    get sales_coffee_conversion_remission_path(conversion)
+    expect(response).to have_http_status(:ok)
+    remission = page.at_css("[data-conversion-remission]")
+    expect(remission.text).to include("Remisión de proceso", conversion.display_number, "Beneficio Los Pinos", "Pedro Mejía", "PBA 1234")
+    expect(remission.at_css("[data-remission-in]").text.squish).to include("Sacos: 14")
+    expect(remission.at_css("[data-remission-out]").text.squish).to eq("Sacos: Libras brutas:")
+    expect(page.css("[data-conversion-remission]").size).to eq(2)
+
+    conversion.update!(finishing: true, finished_at: Time.current, output_gross_weight: 380, output_sacks: 5, output_humidity_percent: 51,
+                       output_damage_percent: 0, finished_by: admin)
+    get sales_coffee_conversion_remission_path(conversion)
+    expect(page.at_css("[data-remission-out]").text.squish).to include("Sacos: 5", "380")
+  end
+
+  it "asks for the sacks that go in" do
+    site = create(:processing_site)
+    post sales_coffee_conversions_path, params: { coffee_conversion: { from_state: "cherry", weighed_at: Time.current.change(sec: 0), processing_site_id: site.id,
+                                                                         estimated_yield_percent: "37.95", input_gross_weight: "100" } }
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("Sacos que entran")
   end
 end

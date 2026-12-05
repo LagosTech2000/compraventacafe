@@ -27,6 +27,7 @@ class Payroll < ApplicationRecord
   has_many :tasks, class_name: "PayrollTask", dependent: :restrict_with_error
   has_many :payments, class_name: "PayrollPayment", dependent: :restrict_with_error
   has_many :expenses, class_name: "PayrollExpense", dependent: :restrict_with_error
+  has_many :advances, class_name: "PayrollAdvance", dependent: :restrict_with_error
   has_many :attendances, through: :members
   has_many :harvest_entries, through: :members
   has_many :overtimes, through: :members

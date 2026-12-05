@@ -69,11 +69,27 @@ Reglas decididas por Fernando el 2026-10-10 [CONFIRMADO]:
   Salarios, roles y precio de la lata cambian lo que se calcula para los
   períodos sin pagar; lo pagado queda guardado.
 - **Pago de un período** (`PayrollPaymentIssuer`): guarda lo calculado
-  (`PayrollCalculation`) por empleado; al pagar se puede **abonar a
+  (`PayrollCalculation`) por empleado, menos sus anticipos; al pagar se puede **abonar a
   préstamos** desde el salario, monto manual por préstamo, nunca más de lo
   que gana (abono normal con forma "Descuento de planilla"; requiere crear
   en `loans`). Un período pagado queda cerrado (asistencia, latas y tareas).
   Solo se quita el pago del último período, con sus abonos.
+- **Anticipos** (plan maestro 2.1, Fernando 2026-12-04: «de la misma
+  manera» que la Planilla interna; `PayrollAdvance`, `Farms::AdvancesController`):
+  pestaña «Anticipos» de la planilla y «Dar anticipo» junto a cada
+  trabajador (Empleados, asistencia y latas). Trabajador activo, fecha,
+  monto, forma de pago, cuenta (obligatoria) y observación; abre su recibo
+  (original y copia). Sale de la cuenta ese día (Movimientos,
+  `AccountBalance`, Entradas y salidas). Al pagar el período que tiene su
+  fecha se resta **completo, primero y una vez por persona** (varios roles:
+  del total, repartido línea por línea como los préstamos):
+  ganado − anticipos − préstamos = a pagar; el pago saca de la cuenta solo
+  el resto, y el costo de la planilla sigue siendo lo ganado. Sin tope al
+  darlo, como en la Planilla interna; si los anticipos pasan de lo ganado,
+  o la persona no ganó nada en el período, **el período no se paga** hasta
+  revisarlo. No se da con fecha de un período pagado, no se edita, se
+  quita solo mientras no se descontó; quitar el pago lo libera. Lo da
+  quien puede crear en Planillas.
 - **Préstamos de los empleados** (Fernando, 2026-10-17): la planilla tiene
   la pestaña «Préstamos» (solo para quien ve Préstamos,
   `Loans::CreditAccountPolicy`): cada empleado con lo que debe hoy, sus

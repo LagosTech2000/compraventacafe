@@ -27,7 +27,7 @@ RSpec.describe "Sorting every list" do
     OwnerLoan.create!(owner_name: "Don Rey", lender_name: "Banco", disbursed_on: Time.zone.today, principal: 1_000, created_by: admin)
     create(:loan, disbursed_on: Time.zone.today, due_on: Time.zone.today + 30, supply_items_attributes: [ { supply_id: Supply.first.id, quantity: 1, unit_price: 5 } ])
     create(:farm, producer:)
-    create(:payroll_member, payroll: daily)
+    create(:payroll_advance, member: create(:payroll_member, payroll: daily))
     create(:payroll_expense, payroll: daily)
     PayrollTask.create!(payroll: task_payroll, name: "Chapia", amount: 1_000)
     create(:sale, buyer:)
@@ -67,6 +67,7 @@ RSpec.describe "Sorting every list" do
     PayrollLoanFilter => -> { farms_payroll_path(daily, tab: "loans") },
     PayrollTaskFilter => -> { farms_payroll_path(task_payroll, tab: "tasks") },
     PayrollExpenseFilter => -> { farms_payroll_path(daily, tab: "expenses") },
+    PayrollAdvanceFilter => -> { farms_payroll_path(daily, tab: "advances") },
     ShipmentFilter => -> { sales_shipments_path },
     SaleFilter => -> { sales_sales_path },
     BuyerFilter => -> { sales_buyers_path },

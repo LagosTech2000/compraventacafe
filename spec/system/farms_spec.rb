@@ -260,6 +260,29 @@ RSpec.describe "Farms screens", type: :system do
     expect(page).to have_css("aside [type=submit][value='Registrar pago']")
   end
 
+  # The period's advances come off before the loans (plan maestro 2.1, 2026-12-04).
+  it "takes the advances off the pay and gives one from the timesheet" do
+    period = payroll.periods.first
+    PayrollTimesheet.new(payroll, period).update(ana.id.to_s => { period.starts_on.iso8601 => "1" })
+    account = create(:money_account)
+    create(:payroll_advance, payroll:, member: ana, given_on: period.starts_on, amount: 100)
+    visit new_farms_payroll_payment_path(payroll, period: period.to_param)
+    gross = ana.daily_wage
+    expect(page).to have_css("[data-advances-line]", text: "− L 100.00")
+    expect(page).to have_css("[data-payroll-payment-target=netTotal]", text: ActiveSupport::NumberHelper.number_to_currency(gross - 100))
+
+    visit farms_payroll_timesheet_path(payroll, period: period.to_param)
+    click_link "Dar un anticipo a Ana Zelaya"
+    within("dialog[open]") do
+      expect(page).to have_select("Trabajador", selected: ana.label)
+      fill_in "Monto (L)", with: "50"
+      select account.name, from: "Cuenta"
+      click_button "Dar anticipo"
+    end
+    expect(page).to have_text("Recibo de anticipo")
+    expect(payroll.advances.reload.sum(:amount)).to eq(150)
+  end
+
   it "creates a farm for a producer from the farms module, and a producer with several farms" do
     producer = create(:producer, person: create(:person, first_names: "Ana", last_names: "Zelaya"))
     visit new_farms_farm_path

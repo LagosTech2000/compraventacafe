@@ -223,6 +223,8 @@ Rails.application.routes.draw do
         patch :reopen
       end
       resource :result, only: %i[ edit update ], controller: "conversion_results"
+      # Its remission, to print (Fernando, 2026-12-04), numbered apart from the shipments'.
+      resource :remission, only: :show, controller: "conversion_remissions"
       # What processing it cost.
       resources :costs, only: %i[ new create destroy ], controller: "processing_costs"
     end
@@ -280,6 +282,8 @@ Rails.application.routes.draw do
       resource :timesheet, only: %i[ show update ]
       resources :tasks, only: %i[ new create edit update destroy ]
       resources :payments, only: %i[ new create show destroy ]
+      # Advances to its workers, taken off the payment of their period (plan maestro 2.1).
+      resources :advances, only: %i[ new create show destroy ]
       resources :expenses, only: %i[ new create edit update destroy ]
     end
     resources :expense_categories, only: %i[ index new create edit update ]

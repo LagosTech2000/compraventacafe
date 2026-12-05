@@ -13,6 +13,8 @@ class PayrollPayment < ApplicationRecord
   belongs_to :created_by, class_name: "User"
   has_many :lines, class_name: "PayrollPaymentLine", dependent: :destroy, inverse_of: :payment
   has_many :loan_payments, through: :lines
+  # The advances taken off this payment; removing it frees them.
+  has_many :advances, class_name: "PayrollAdvance", dependent: :nullify, inverse_of: :payment
 
   normalizes :observations, with: FieldFormats::STRIP
 

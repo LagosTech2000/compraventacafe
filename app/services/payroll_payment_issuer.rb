@@ -13,6 +13,12 @@
 # (PayrollMember), but their loans are taken once, from what all their
 # lines add up to (Fernando, 2026-10-17). Each line keeps the part of the
 # deduction that fits in it, first line first, so no line pays below zero.
+#
+# The advances given in the period (PayrollAdvance, plan maestro 2.1) are
+# taken off in full, once per person, before the loans:
+# earned − advances − loans = to pay. If they are more than the pay, or the
+# person earned nothing in the period, the period is not paid until it is
+# checked (as in the Planilla interna).
 class PayrollPaymentIssuer
   include ActiveModel::Model
 
@@ -63,6 +69,16 @@ class PayrollPaymentIssuer
 
   def loans_total = person_lines.sum { |group| loans_total_for(group.first.member) }
 
+  # The advances not taken off yet given in the period, by person.
+  def period_advances
+    @period_advances ||= payroll.advances.pending.where(given_on: period.starts_on..period.ends_on)
+                                .includes(member: :person).order(:given_on, :id).group_by { it.member.person_id }
+  end
+
+  def advances_for(member) = period_advances.fetch(member.person_id, [])
+  def advances_total_for(member) = advances_for(member).sum(0.to_d, &:amount)
+  def advances_total = period_advances.values.flatten.sum(0.to_d, &:amount)
+
   def save
     return false unless valid_request?
 
@@ -83,9 +99,16 @@ class PayrollPaymentIssuer
       errors.add(:base, :unknown_loan) if (loan_amounts.compact.select { |_, amount| amount.positive? }.keys - known).any?
       person_lines.each do |group|
         pay = group.sum(&:gross_amount)
-        next unless loans_total_for(group.first.member) > pay
-
-        errors.add(:base, :over_pay, person: group.first.member.full_name, pay: money(pay))
+        member = group.first.member
+        if advances_total_for(member) > pay
+          errors.add(:base, :advances_over_pay, person: member.full_name, pay: money(pay), advances: money(advances_total_for(member)))
+        elsif loans_total_for(member) + advances_total_for(member) > pay
+          errors.add(:base, :over_pay, person: member.full_name, pay: money(pay - advances_total_for(member)))
+        end
+      end
+      paid_people = person_lines.map { it.first.member.person_id }
+      (period_advances.keys - paid_people).each do |person_id|
+        errors.add(:base, :advances_without_pay, person: period_advances[person_id].first.member.full_name)
       end
       errors.empty?
     end
@@ -97,25 +120,30 @@ class PayrollPaymentIssuer
       return false if errors.any?
 
       @payment.update!(gross_total: gross_total, loans_total: @payment.lines.sum(:loans_amount),
-                       net_total: @payment.lines.sum(:net_amount))
+                       advances_total: @payment.lines.sum(:advances_amount), net_total: @payment.lines.sum(:net_amount))
       true
     end
 
     # One payment line per role; the person's deduction spread over them in
     # order, and their loan payments on the first one.
     def create_person_lines(group)
-      left = loans_total_for(group.first.member)
+      member = group.first.member
+      advances_left = advances_total_for(member)
+      loans_left = loans_total_for(member)
       records = group.map do |line|
-        loans_amount = [ left, line.gross_amount ].min
-        left -= loans_amount
-        create_line(line, loans_amount)
+        advances_amount = [ advances_left, line.gross_amount ].min
+        advances_left -= advances_amount
+        loans_amount = [ loans_left, line.gross_amount - advances_amount ].min
+        loans_left -= loans_amount
+        create_line(line, loans_amount, advances_amount)
       end
-      pay_loans(group.first.member, records.first)
+      PayrollAdvance.where(id: advances_for(member).map(&:id)).update_all(payroll_payment_id: @payment.id, updated_at: Time.current)
+      pay_loans(member, records.first)
     end
 
-    def create_line(line, loans_amount)
+    def create_line(line, loans_amount, advances_amount)
       @payment.lines.create!(member: line.member, basis: line.basis, quantity: line.quantity, rate: line.rate,
-                             gross_amount: line.gross_amount, loans_amount:,
+                             gross_amount: line.gross_amount, loans_amount:, advances_amount:,
                              overtime_hours: line.overtime_hours.to_d, overtime_hour_rate: line.overtime_hour_rate,
                              extra_days: line.extra_days.to_d, overtime_amount: line.overtime_amount.to_d)
     end

@@ -54,6 +54,7 @@
         </tr>
       </thead>
       <tbody>
+        <% can_advance = editable && member_advance_allowed?(@payroll) %>
         <% members.each do |member| %>
           <% rate = timesheet.rate_for(member) %>
           <tr data-timesheet-target="row" data-rate="<%= rate %>">
@@ -64,6 +65,11 @@
               <% if editable && by_day && dates.many? %>
                 <button type="button" class="link text-xs font-normal" data-action="timesheet#fillRow"
                         aria-label="<%= t("#{scope}.fill_row_label", person: member.full_name) %>"><%= t("#{scope}.fill_row") %></button>
+              <% end %>
+              <%# An advance right from the attendance or the cans (plan maestro 2.1). %>
+              <% if can_advance && member.active? %>
+                <%= modal_link_to t("farms.advances.give"), new_farms_payroll_advance_path(@payroll, member_id: member.id), class: "link block text-xs font-normal",
+                      aria: { label: t("farms.advances.give_to", person: member.full_name) } %>
               <% end %>
             </th>
             <% dates.each do |date| %>

@@ -50,6 +50,7 @@ RSpec.describe "Coffee conversions screens", type: :system do
     expect(page).to have_css("[data-conversion-preview-target=net]", text: "243.41 lb")
 
     select "Patio", from: "coffee_conversion_processing_site_id"
+    fill_in "Sacos que entran", with: "8"
     click_button "Pesar y mandar a procesar"
     expect(page).to have_text("Proceso")
     expect(CoffeeConversion.sole.input_gross_weight).to eq(500)
@@ -78,6 +79,7 @@ RSpec.describe "Coffee conversions screens", type: :system do
       expect(page).to have_css("[data-conversion-preview-target=quintals]", text: "3.89")
       expect(page).to have_css("[data-conversion-preview-target=estimatedOutput]", text: "500.00 lb")
       expect(page).to have_no_text("roporción")
+      fill_in "Sacos que entran", with: "8"
       click_button "Pesar y mandar a procesar"
     end
     expect(page).to have_no_css("dialog[open]")

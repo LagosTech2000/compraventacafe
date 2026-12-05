@@ -1,0 +1,69 @@
+<%# The advances given to the workers of the payroll (plan maestro 2.1):
+    pending ones are taken off the payment of their period. %>
+<div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+  <p class="text-sm"><%= t("farms.advances.tab.pending_html", amount: tag.strong(format_money(@pending_total), class: "tabular-nums")) %></p>
+  <% if member_advance_allowed?(payroll) && payroll.members.active.exists? %>
+    <%= modal_link_to t("farms.advances.give"), new_farms_payroll_advance_path(payroll), class: "btn btn-primary" %>
+  <% end %>
+</div>
+<%= render layout: "shared/filters", locals: { filter: @filter, url: farms_payroll_path(payroll, tab: "advances") } do |form| %>
+  <%= hidden_field_tag :tab, "advances", id: nil %>
+  <%= filter_date_field form, :from, t("shared.filters.from"), value: @filter.from %>
+  <%= filter_date_field form, :to, t("shared.filters.to"), value: @filter.to %>
+  <%= filter_text_field form, :q, t("shared.filters.search"), value: @filter.q, placeholder: PayrollAdvance.human_attribute_name(:member) %>
+  <%= filter_select form, :status, t("farms.advances.tab.status"),
+        PayrollAdvanceFilter::STATUSES.map { [ t("farms.advances.status.#{it}"), it ] }, selected: @filter.status %>
+<% end %>
+<%= list_frame "advances-list" do %>
+<% sorting = { filter: @filter, frame: "advances-list", extra_params: { tab: "advances" } } %>
+<div class="mt-6">
+  <p class="mb-3 text-sm"><%= t("farms.advances.tab.filtered_total_html", amount: tag.strong(format_money(@filtered_total), class: "tabular-nums")) %></p>
+  <% if @advances.any? %>
+    <div class="@container">
+      <ul class="space-y-3 @2xl:hidden">
+        <% @advances.each do |advance| %>
+          <li class="data-card" id="<%= dom_id(advance, :card) %>">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="font-medium"><%= advance.member.label %></p>
+                <p class="text-xs text-ink-muted"><%= [ l(advance.given_on), advance.human_payment_method, advance.money_account.name ].join(" · ") %></p>
+                <p class="mt-1 font-semibold tabular-nums"><%= format_money(advance.amount) %> <%= render "farms/advances/status", advance: %></p>
+              </div>
+              <%= render "farms/advances/actions", payroll:, advance: %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+      <div class="hidden overflow-x-auto panel @2xl:block">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <%= sort_th PayrollAdvance.human_attribute_name(:given_on), :given_on, sorting %>
+              <%= sort_th PayrollAdvance.human_attribute_name(:member), :member, sorting %>
+              <%= sort_th PayrollAdvance.human_attribute_name(:payment_method), :payment_method, sorting %>
+              <%= sort_th t("farms.advances.tab.status"), :status, sorting %>
+              <%= sort_th PayrollAdvance.human_attribute_name(:amount), :amount, sorting, class: "text-right" %>
+              <th class="cell-actions"><span class="sr-only"><%= t("farms.payrolls.table.actions") %></span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @advances.each do |advance| %>
+              <tr id="<%= dom_id(advance) %>">
+                <td class="whitespace-nowrap"><%= l(advance.given_on) %></td>
+                <td><%= advance.member.label %></td>
+                <td><%= advance.human_payment_method %> · <%= advance.money_account.name %></td>
+                <td><%= render "farms/advances/status", advance: %></td>
+                <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(advance.amount) %></td>
+                <td class="cell-actions"><%= render "farms/advances/actions", payroll:, advance: %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <%= render "shared/pagination", filter: @filter, next_page: @next_page, extra_params: { tab: "advances" }, frame: "advances-list" %>
+  <% else %>
+    <p class="empty-state"><%= t("farms.advances.tab.empty") %></p>
+  <% end %>
+</div>
+<% end %>

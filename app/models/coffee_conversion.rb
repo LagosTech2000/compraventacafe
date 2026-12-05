@@ -49,11 +49,16 @@ class CoffeeConversion < ApplicationRecord
   # pounds are theirs; a voided process lets them go.
   has_many :input_batches, -> { order(:number) }, class_name: "CoffeeBatch", foreign_key: :coffee_conversion_id,
                                                   dependent: :restrict_with_error, inverse_of: :processing
+  # Its remission (Fernando, 2026-12-04): who takes the coffee and in what
+  # vehicle, optional (some are processed here, some at third parties).
+  belongs_to :driver, class_name: "StaffMember", optional: true
+  belongs_to :vehicle, optional: true
   belongs_to :created_by, class_name: "User"
   belongs_to :finished_by, class_name: "User", optional: true
   belongs_to :voided_by, class_name: "User", optional: true
 
   normalizes :observations, with: FieldFormats::STRIP
+  normalizes :driver_name, with: ->(value) { value.squish.presence }
 
   # Set while registering the result (Sales::ConversionResultsController).
   attr_accessor :finishing
@@ -61,6 +66,7 @@ class CoffeeConversion < ApplicationRecord
   before_validation { self.warehouse ||= Warehouse.main! if new_record? }
   before_validation { self.output_warehouse ||= warehouse if finishing }
   before_validation :set_to_state
+  before_validation { self.driver_name = nil if driver_id }
   before_validation :weigh_batches, if: -> { new_record? && @batch_ids }
   before_validation :weigh_input, if: -> { (new_record? || input_gross_weight_changed? || weighed_at_changed?) && !@batch_ids }
   before_validation :weigh_output, if: :finishing
@@ -75,6 +81,13 @@ class CoffeeConversion < ApplicationRecord
   validates :processing_site, presence: true, on: :create
   validates :input_humidity_percent, numericality: { greater_than_or_equal_to: 0, less_than: 100 }, allow_nil: true
   validates :observations, length: { maximum: 500 }
+  # The sacks that go in, counted when sending it (Fernando, 2026-12-04);
+  # the ones before have none.
+  validates :input_sacks, numericality: { only_integer: true, greater_than: 0, less_than: MAX_SACKS }, on: :create
+  validates :input_sacks, numericality: { only_integer: true, greater_than: 0, less_than: MAX_SACKS }, allow_nil: true
+  validates :driver_name, length: { maximum: 120 }
+  validate { errors.add(:driver, :not_a_driver) if will_save_change_to_driver_id? && driver && !driver.driver? }
+  validate { errors.add(:vehicle, :inactive) if will_save_change_to_vehicle_id? && vehicle && !vehicle.active? }
   with_options if: :finishing do
     validates :finished_at, presence: true
     validates :output_gross_weight, numericality: { greater_than: 0, less_than: MAX_WEIGHT }
@@ -153,6 +166,8 @@ class CoffeeConversion < ApplicationRecord
   def self.human_process(from_state) = "#{human_state(from_state)} → #{human_state(NEXT_STATE[from_state])}"
 
   def display_number = format("%04d", number)
+  # The employee chosen wins over a name typed.
+  def driver_label = driver&.full_name || driver_name
   def audit_label = "#{display_number} · #{human_from_state} → #{human_to_state}"
 
   def human_from_state = self.class.human_state(from_state)

@@ -1,0 +1,66 @@
+<%# One printed copy of a process's remission, laid out like a shipment's
+    (sales/remissions/_remission): where it goes, the sacks that went in
+    and, once finished, the ones that came out, and who took it. What the
+    system does not keep is a line to fill by hand. `label` is ORIGINAL or
+    COPIA. %>
+<% scope = "sales.conversion_remissions.remission" %>
+<% shared = "sales.remissions.remission" %>
+<% driver = conversion.driver&.person %>
+<% vehicle = conversion.vehicle %>
+<article class="rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgb(29_21_18/0.04)] break-inside-avoid print:p-3 print:shadow-none print:rounded-none print:border-ink"
+         data-conversion-remission>
+  <%= render "shared/print_letterhead", title: t("#{scope}.title"), number: conversion.display_number,
+        label:, rtn: true, contact: true,
+        badge: (conversion.voided? ? render("sales/coffee_conversions/status", conversion:) : nil) %>
+
+  <p class="mt-3 text-right text-sm" data-place-date>
+    <%= t("#{shared}.place_date", place: business_location, date: l(conversion.weighed_at.to_date, format: :long)) %>
+  </p>
+
+  <div class="mt-3 space-y-4 text-sm print:mt-2 print:space-y-3">
+    <section class="rounded-xl border border-ink/40 p-3 print:rounded-none">
+      <dl class="grid gap-x-6 gap-y-2 sm:grid-cols-2 print:grid-cols-2">
+        <%= render "sales/remissions/field", label: t("#{scope}.destination"), value: conversion.processing_site&.name, wide: true %>
+        <%= render "sales/remissions/field", label: t("#{scope}.process"), value: "#{conversion.human_from_state} → #{conversion.human_to_state}", wide: true %>
+      </dl>
+      <p class="mt-3 font-semibold"><%= t("#{scope}.went_in", state: conversion.human_from_state) %></p>
+      <dl class="mt-1 grid gap-x-6 gap-y-2 sm:grid-cols-2 print:grid-cols-2" data-remission-in>
+        <%= render "sales/remissions/field", label: t("#{shared}.sacks"), value: conversion.input_sacks&.to_s %>
+        <%= render "sales/remissions/field", label: t("#{scope}.gross"), value: t("sales.stock.pounds", pounds: format_pounds(conversion.input_gross_weight)) %>
+      </dl>
+      <p class="mt-3 font-semibold"><%= t("#{scope}.came_out", state: conversion.human_to_state) %></p>
+      <dl class="mt-1 grid gap-x-6 gap-y-2 sm:grid-cols-2 print:grid-cols-2" data-remission-out>
+        <%= render "sales/remissions/field", label: t("#{shared}.sacks"), value: (conversion.output_sacks&.to_s if conversion.finished?) %>
+        <%= render "sales/remissions/field", label: t("#{scope}.gross"),
+              value: (t("sales.stock.pounds", pounds: format_pounds(conversion.output_gross_weight)) if conversion.finished?) %>
+      </dl>
+      <dl class="mt-2 grid gap-x-6 gap-y-2 sm:grid-cols-2 print:grid-cols-2">
+        <%= render "sales/remissions/field", label: t("#{shared}.sent_by"), value: business_owner, wide: true %>
+        <%= render "sales/remissions/field", label: t("#{shared}.address"), value: business_location, wide: true %>
+      </dl>
+    </section>
+
+    <section class="rounded-xl border border-ink/40 p-3 print:rounded-none">
+      <dl class="grid gap-x-6 gap-y-2 sm:grid-cols-2 print:grid-cols-2">
+        <%= render "sales/remissions/field", label: t("#{shared}.driver"), value: conversion.driver_label %>
+        <%= render "sales/remissions/field", label: t("#{shared}.phone"), value: driver && format_phone(driver.phone) %>
+        <%= render "sales/remissions/field", label: t("#{shared}.identity"), value: driver&.dni, wide: true %>
+        <%= render "sales/remissions/field", label: t("#{shared}.vehicle"), value: vehicle&.vehicle_type&.name %>
+        <%= render "sales/remissions/field", label: t("#{shared}.brand"), value: vehicle&.brand_model %>
+        <%= render "sales/remissions/field", label: t("#{shared}.color"), value: vehicle&.color %>
+        <%= render "sales/remissions/field", label: t("#{shared}.plate"), value: vehicle&.plate %>
+      </dl>
+    </section>
+
+    <div>
+      <p class="font-semibold"><%= t("#{shared}.observations") %>:</p>
+      <p class="mt-1 min-h-16 border-b border-ink/60 whitespace-pre-line"><%= conversion.observations %></p>
+    </div>
+  </div>
+
+  <footer class="mt-12 grid grid-cols-3 gap-6 text-center text-sm print:mt-10">
+    <div class="border-t border-ink pt-1"><%= t("#{shared}.sender_signature") %></div>
+    <div class="border-t border-ink pt-1"><%= t("#{shared}.received_signature") %></div>
+    <div class="border-t border-ink pt-1"><%= t("#{shared}.driver_signature") %></div>
+  </footer>
+</article>

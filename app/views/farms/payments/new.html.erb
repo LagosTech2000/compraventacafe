@@ -42,7 +42,10 @@
       <% issuer.person_lines.each do |group| %>
         <% member = group.first.member %>
         <% loans = issuer.open_loans(member) %>
-        <div class="data-card space-y-3" data-payroll-payment-target="line" data-gross="<%= group.sum(&:gross_amount) %>">
+        <% advances = issuer.advances_for(member) %>
+        <%# The advances of the period come off whole (plan maestro 2.1). %>
+        <div class="data-card space-y-3" data-payroll-payment-target="line" data-gross="<%= group.sum(&:gross_amount) %>"
+             data-advances="<%= issuer.advances_total_for(member) %>">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0 space-y-1">
               <p class="font-medium"><%= member.full_name %></p>
@@ -57,12 +60,18 @@
                 <% if (overtime = format_overtime(line)) %><p class="text-sm text-ink-muted"><%= overtime %></p><% end %>
               <% end %>
             </div>
-            <dl class="grid grid-cols-3 gap-4 text-right text-sm">
+            <dl class="grid <%= advances.any? ? "grid-cols-4" : "grid-cols-3" %> gap-4 text-right text-sm">
               <div><dt class="text-xs text-ink-muted"><%= t(".gross") %></dt><dd class="font-semibold tabular-nums"><%= format_money(group.sum(&:gross_amount)) %></dd></div>
+              <% if advances.any? %>
+                <div><dt class="text-xs text-ink-muted"><%= t(".advances") %></dt><dd class="tabular-nums" data-advances-line>− <%= format_money(issuer.advances_total_for(member)) %></dd></div>
+              <% end %>
               <div><dt class="text-xs text-ink-muted"><%= t(".loans") %></dt><dd class="tabular-nums" data-payroll-payment-target="lineLoans">—</dd></div>
               <div><dt class="text-xs text-ink-muted"><%= t(".net") %></dt><dd class="font-bold tabular-nums text-primary" data-payroll-payment-target="lineNet">—</dd></div>
             </dl>
           </div>
+          <% if advances.any? %>
+            <p class="text-xs text-ink-muted"><%= t(".advances_detail", list: advances.map { "#{l(it.given_on)} #{format_money(it.amount)}" }.to_sentence) %></p>
+          <% end %>
           <% if loans.any? %>
             <div class="space-y-2 border-t border-line pt-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -110,6 +119,12 @@
             <dt class="text-xs text-ink-muted"><%= t(".summary.gross") %></dt>
             <dd class="text-xl font-bold tabular-nums"><%= format_money(issuer.gross_total) %></dd>
           </div>
+          <% if issuer.advances_total.positive? %>
+            <div>
+              <dt class="text-xs text-ink-muted"><%= t(".summary.advances") %></dt>
+              <dd class="text-xl font-bold tabular-nums" data-advances-total>− <%= format_money(issuer.advances_total) %></dd>
+            </div>
+          <% end %>
           <div>
             <dt class="text-xs text-ink-muted"><%= t(".summary.loans") %></dt>
             <dd class="text-xl font-bold tabular-nums" data-payroll-payment-target="loansTotal">—</dd>

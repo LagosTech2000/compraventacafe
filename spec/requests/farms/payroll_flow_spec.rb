@@ -187,6 +187,7 @@ RSpec.describe "Farms flow" do
     by_task = create(:payroll, kind: "task", starts_on: today)
     task = by_task.tasks.create!(name: "Chapia", amount: 100, member_ids: [ create(:payroll_member, payroll: by_task).id ])
     expense = create(:payroll_expense, payroll: daily)
+    advance = create(:payroll_advance, payroll: daily, member:, given_on: today)
 
     paths = [ farms_root_path, farms_farms_path, new_farms_farm_path, farms_farm_path(daily.farm), edit_farms_farm_path(daily.farm),
               farms_payrolls_path, new_farms_payroll_path, edit_farms_payroll_path(daily),
@@ -196,9 +197,10 @@ RSpec.describe "Farms flow" do
               new_farms_payroll_task_path(by_task), edit_farms_payroll_task_path(by_task, task),
               new_farms_payroll_payment_path(daily, period: daily.periods.last.to_param), farms_payroll_payment_path(daily, daily.payments.first),
               new_farms_payroll_expense_path(daily), edit_farms_payroll_expense_path(daily, expense),
+              new_farms_payroll_advance_path(daily, member_id: member.id), farms_payroll_advance_path(daily, advance),
               farms_expense_categories_path, new_farms_expense_category_path, edit_farms_expense_category_path(expense.category) ]
     paths += [ daily, harvest, by_task ].flat_map do |payroll|
-      %w[periods members tasks expenses].map { |tab| farms_payroll_path(payroll, tab:) }
+      %w[periods members advances tasks expenses].map { |tab| farms_payroll_path(payroll, tab:) }
     end
 
     paths.each do |path|

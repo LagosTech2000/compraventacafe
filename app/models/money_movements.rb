@@ -3,7 +3,7 @@
 # duplicar»): each is registered once, where it happens, and read here.
 #
 #   out  payments to producers on invoices, payments to haulers, cash lent,
-#        payroll payments, payroll expenses, expenses and investments, the
+#        payroll payments and advances, payroll expenses, expenses and investments, the
 #        Planilla interna's payments and advances, and processing costs
 #   in   loan payments in cash, transfer, check or coffee, collections of coffee
 #        sales (not the ones «con anticipo»: that money came in with the
@@ -18,12 +18,12 @@
 # and its moment: its date at the hour it was registered (Fernando,
 # 2026-10-25: «fechas con hora»), newest last.
 class MoneyMovements
-  SOURCES = %w[invoices hauler_payments loans loan_payments payroll_payments payroll_expenses
+  SOURCES = %w[invoices hauler_payments loans loan_payments payroll_payments payroll_advances payroll_expenses
                sale_payments buyer_advances buyer_advance_refunds supply_sales processing_costs shipment_costs expenses investments staff_payments staff_advances other_incomes owner_loans owner_loan_payments transfers cash_counts].freeze
   # Which submodule each source's records belong to (who may read it).
   MODULES = {
     "invoices" => "trading.invoices", "hauler_payments" => "trading.haulers", "loans" => "loans.loans", "loan_payments" => "loans.loans",
-    "payroll_payments" => "farms.payrolls", "payroll_expenses" => "farms.payrolls", "sale_payments" => "sales.sales",
+    "payroll_payments" => "farms.payrolls", "payroll_advances" => "farms.payrolls", "payroll_expenses" => "farms.payrolls", "sale_payments" => "sales.sales",
     "buyer_advances" => "sales.buyers", "buyer_advance_refunds" => "sales.buyers", "supply_sales" => "sales.supplies", "processing_costs" => "sales.coffee_conversions",
     "shipment_costs" => "sales.shipments",
     "expenses" => "finance.expenses", "investments" => "finance.investments", "staff_payments" => "finance.staff",
@@ -144,6 +144,21 @@ class MoneyMovements
           period = I18n.t("farms.period", from: I18n.l(from, format: :short), to: I18n.l(to, format: :short))
           movement(id:, date:, created_at:, source: "payroll_payments", description: I18n.t("money_movements.payroll_payment", payroll:, farm:, period:),
                    amount_out: amount, account_id:, route: [ :farms_payroll_payment_path, payroll_id, id ])
+        end
+    end
+
+    # Advances of the farms' payrolls (plan maestro 2.1): out on their day;
+    # the payment takes out only the rest.
+    def payroll_advances
+      narrowed(PayrollAdvance.joins(member: :person, payroll: :farm), "payroll_advances.given_on", "payroll_advances.money_account_id")
+        .pluck("payroll_advances.id", "payroll_advances.payroll_id", "payroll_advances.given_on", "payroll_advances.amount",
+               "payroll_advances.payment_method", Arel.sql(NAME), "payrolls.name", "farms.name", "payroll_advances.money_account_id",
+               "payroll_advances.created_at")
+        .map do |id, payroll_id, date, amount, method, name, payroll, farm, account_id, created_at|
+          movement(id:, date:, created_at:, source: "payroll_advances",
+                   description: I18n.t("money_movements.payroll_advance", number: format("%04d", id), payroll:, farm:),
+                   person: name, payment_method: method_label(Invoice, method), amount_out: amount, account_id:,
+                   route: [ :farms_payroll_advance_path, payroll_id, id ])
         end
     end
 

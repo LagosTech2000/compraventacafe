@@ -35,6 +35,7 @@
           <th><%= PayrollMember.human_attribute_name(:person) %></th>
           <th><%= t(".work") %></th>
           <th class="text-right"><%= t(".gross") %></th>
+          <th class="text-right"><%= t(".advances") %></th>
           <th class="text-right"><%= t(".loans") %></th>
           <th class="text-right"><%= t(".net") %></th>
           <th class="w-40" data-sort="false"><%= t(".signature") %></th>
@@ -52,6 +53,7 @@
               <% if (overtime = format_overtime(line)) %><span class="block text-xs"><%= overtime %></span><% end %>
             </td>
             <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(line.gross_amount) %></td>
+            <td class="whitespace-nowrap text-right tabular-nums"><%= line.advances_amount.positive? ? "− #{format_money(line.advances_amount)}" : "—" %></td>
             <td class="whitespace-nowrap text-right tabular-nums"><%= line.loans_amount.positive? ? "− #{format_money(line.loans_amount)}" : "—" %></td>
             <td class="whitespace-nowrap text-right font-semibold tabular-nums"><%= format_money(line.net_amount) %></td>
             <td class="border-b border-ink/40"></td>
@@ -62,6 +64,7 @@
         <tr class="font-bold">
           <td colspan="2"><%= t(".totals") %></td>
           <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(@payment.gross_total) %></td>
+          <td class="whitespace-nowrap text-right tabular-nums"><%= @payment.advances_total.positive? ? "− #{format_money(@payment.advances_total)}" : "—" %></td>
           <td class="whitespace-nowrap text-right tabular-nums"><%= @payment.loans_total.positive? ? "− #{format_money(@payment.loans_total)}" : "—" %></td>
           <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(@payment.net_total) %></td>
           <td></td>

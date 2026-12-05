@@ -29,6 +29,16 @@ FactoryBot.define do
     role { payroll.daily? ? create(:payroll_role, payroll:) : nil }
   end
 
+  factory :payroll_advance do
+    member { association(:payroll_member) }
+    payroll { member.payroll }
+    money_account
+    created_by { SpecOwner.user || association(:user) }
+    given_on { payroll.starts_on }
+    amount { 500 }
+    payment_method { "cash" }
+  end
+
   factory :payroll_expense do
     payroll
     association :category, factory: :expense_category

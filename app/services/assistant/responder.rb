@@ -36,7 +36,11 @@ module Assistant
       text = +""
       messages = history
 
+      answer_from = 0
       MAX_ROUNDS.times do |round|
+        # What the model wrote before a read_guide call («I need to check…»)
+        # is not the answer: only the last round's text is kept.
+        answer_from = text.length
         response = stream_round(messages, text, last: round == MAX_ROUNDS - 1)
         tool_uses = response.content.select { it.type == :tool_use }
         break if tool_uses.empty? || response.stop_reason != :tool_use
@@ -45,7 +49,7 @@ module Assistant
         messages << { role: "user", content: tool_uses.map { tool_result(it) } }
       end
 
-      finish(text.strip.presence || refusal(:no_information))
+      finish(text[answer_from..].to_s.strip.presence || refusal(:no_information))
     rescue Anthropic::Errors::APIStatusError => error
       fail_with(error_key(error.type))
     rescue Anthropic::Errors::APIConnectionError

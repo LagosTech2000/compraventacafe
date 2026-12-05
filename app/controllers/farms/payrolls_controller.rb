@@ -9,10 +9,10 @@ module Farms
       @count = @filter.apply(policy_scope(Payroll)).unscope(:order, :includes).count
     end
 
-    TABS = %w[periods members loans tasks expenses].freeze
+    TABS = %w[periods members advances loans tasks expenses].freeze
 
     # Pinned accounts on top, then one tab: pay periods, members (and roles),
-    # the members' loans (for who sees the loans module), tasks (payrolls by
+    # their advances, the members' loans (for who sees the loans module), tasks (payrolls by
     # task) or expenses.
     def show
       @tabs = TABS.select { |tab| tab_available?(tab) }
@@ -40,6 +40,12 @@ module Farms
           overdue: all_rows.sum { it.account.overdue_loans.size },
           total_owed: all_rows.sum { it.account.total_owed }
         }
+      when "advances"
+        @filter = PayrollAdvanceFilter.new(params)
+        filtered = @filter.apply(@payroll.advances)
+        @filtered_total = filtered.sum(:amount)
+        @pending_total = @payroll.advances.pending.sum(:amount)
+        @advances, @next_page = @filter.results(@payroll.advances)
       when "tasks"
         @filter = PayrollTaskFilter.new(params)
         @tasks, @next_page = @filter.results(@payroll.tasks)

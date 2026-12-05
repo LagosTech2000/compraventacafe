@@ -96,6 +96,36 @@
       <%# What goes in is taken from invoices, through lots (Fernando, 2026-11-16). %>
       <%= render "sales/shipments/batches_field", record: @conversion, scope: "coffee_conversion", state_field: "from_state",
                                                   help: t(".batches_help"), gross_form: form %>
+      <%# For its remission (Fernando, 2026-12-04): the sacks that go, and who
+          takes them in what vehicle, optional (here or at third parties). %>
+      <section aria-labelledby="conversion-remission" class="space-y-3">
+        <div>
+          <h2 id="conversion-remission" class="font-semibold"><%= t(".remission") %></h2>
+          <p class="text-sm text-ink-muted"><%= t(".remission_help") %></p>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <%= form.label :input_sacks, class: "field-label" %>
+            <%= form.number_field :input_sacks, required: true, min: 1, max: CoffeeConversion::MAX_SACKS - 1, step: 1, inputmode: "numeric", class: "field-input",
+                  data: { missing_message: "#{CoffeeConversion.human_attribute_name(:input_sacks)} #{t("errors.messages.blank")}" } %>
+          </div>
+          <div>
+            <%= form.label :vehicle_id, class: "field-label" %>
+            <% vehicles = Vehicle.active.or(Vehicle.where(id: @conversion.vehicle_id)).includes(:vehicle_type).alphabetical %>
+            <%= form.collection_select :vehicle_id, vehicles, :id, :label, { include_blank: t("shared.select.no_vehicle") }, class: "field-input" %>
+          </div>
+          <div>
+            <%= form.label :driver_id, class: "field-label" %>
+            <% drivers = StaffMember.active.drivers.or(StaffMember.where(id: @conversion.driver_id)).includes(:person, :role).newest_first %>
+            <%= form.select :driver_id, drivers.map { [ "#{it.full_name} · #{it.role.name}", it.id ] },
+                  { include_blank: t(".no_driver") }, class: "field-input" %>
+          </div>
+          <div>
+            <%= form.label :driver_name, class: "field-label" %>
+            <%= form.text_field :driver_name, maxlength: 120, class: "field-input", placeholder: t(".driver_name_placeholder") %>
+          </div>
+        </div>
+      </section>
       <div>
         <%= form.label :observations, class: "field-label" %>
         <%= form.text_area :observations, rows: 2, maxlength: 500, class: "field-input" %>

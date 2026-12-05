@@ -30,6 +30,7 @@ class PayrollLinesReport < Report
     "#{amount} #{I18n.t("farms.units.#{line.basis}", count: line.quantity.to_d == 1 ? 1 : 2)}"
   end
   column(:gross_amount, :money, sort: "payroll_payment_lines.gross_amount")
+  column(:advances_amount, :money, sort: "payroll_payment_lines.advances_amount", priority: 2)
   column(:loans_amount, :money, sort: "payroll_payment_lines.loans_amount", priority: 2)
   column(:net_amount, :money, sort: "payroll_payment_lines.net_amount", priority: 2)
 
@@ -37,6 +38,7 @@ class PayrollLinesReport < Report
   measure :days, :number, "COALESCE(SUM(payroll_payment_lines.quantity) FILTER (WHERE payroll_payment_lines.basis = 'daily'), 0)"
   measure :cans, :number, "COALESCE(SUM(payroll_payment_lines.quantity) FILTER (WHERE payroll_payment_lines.basis = 'harvest'), 0)"
   measure :gross_amount, :money, "SUM(payroll_payment_lines.gross_amount)"
+  measure :advances_amount, :money, "SUM(payroll_payment_lines.advances_amount)"
   measure :loans_amount, :money, "SUM(payroll_payment_lines.loans_amount)"
   measure :net_amount, :money, "SUM(payroll_payment_lines.net_amount)"
 
@@ -48,6 +50,7 @@ class PayrollLinesReport < Report
 
   kpi :people, :integer, "COUNT(DISTINCT payroll_members.person_id)"
   kpi :gross_amount, :money, "SUM(payroll_payment_lines.gross_amount)"
+  kpi :advances_amount, :money, "SUM(payroll_payment_lines.advances_amount)"
   kpi :loans_amount, :money, "SUM(payroll_payment_lines.loans_amount)"
   kpi :net_amount, :money, "SUM(payroll_payment_lines.net_amount)"
   kpi :average, :money, "SUM(payroll_payment_lines.gross_amount) / NULLIF(COUNT(DISTINCT payroll_members.person_id), 0)"

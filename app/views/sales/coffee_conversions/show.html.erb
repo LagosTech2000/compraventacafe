@@ -20,6 +20,10 @@
       <%= button_to t(".reopen"), reopen_sales_coffee_conversion_path(@conversion), method: :patch, class: "btn",
             form: { data: { turbo_confirm: t(".confirm_reopen") } } %>
     <% end %>
+    <%# Its remission (Fernando, 2026-12-04), as a page: it prints original and copy. %>
+    <% unless @conversion.voided? %>
+      <%= page_link_to t(".remission"), sales_coffee_conversion_remission_path(@conversion), class: "btn" %>
+    <% end %>
     <% if modal_request? %>
       <%= page_link_to t(".full_page"), sales_coffee_conversion_path(@conversion), class: "btn" %>
     <% end %>

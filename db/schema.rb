@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -315,12 +315,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
     t.bigint "processing_site_id"
     t.decimal "estimated_yield_percent", precision: 5, scale: 2
     t.decimal "input_humidity_percent", precision: 5, scale: 2
+    t.integer "input_sacks"
+    t.bigint "driver_id"
+    t.string "driver_name"
+    t.bigint "vehicle_id"
     t.index ["created_by_id"], name: "index_coffee_conversions_on_created_by_id"
+    t.index ["driver_id"], name: "index_coffee_conversions_on_driver_id"
     t.index ["finished_at"], name: "index_coffee_conversions_on_finished_at"
     t.index ["finished_by_id"], name: "index_coffee_conversions_on_finished_by_id"
     t.index ["number"], name: "index_coffee_conversions_on_number", unique: true
     t.index ["output_warehouse_id"], name: "index_coffee_conversions_on_output_warehouse_id"
     t.index ["processing_site_id"], name: "index_coffee_conversions_on_processing_site_id"
+    t.index ["vehicle_id"], name: "index_coffee_conversions_on_vehicle_id"
     t.index ["voided_by_id"], name: "index_coffee_conversions_on_voided_by_id"
     t.index ["warehouse_id"], name: "index_coffee_conversions_on_warehouse_id"
     t.index ["weighed_at"], name: "index_coffee_conversions_on_weighed_at"
@@ -755,6 +761,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
     t.index ["key"], name: "index_paid_features_on_key", unique: true
   end
 
+  create_table "payroll_advances", force: :cascade do |t|
+    t.bigint "payroll_id", null: false
+    t.bigint "payroll_member_id", null: false
+    t.date "given_on", null: false
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.string "payment_method", null: false
+    t.bigint "money_account_id", null: false
+    t.text "observations"
+    t.bigint "payroll_payment_id"
+    t.bigint "created_by_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_payroll_advances_on_created_by_id"
+    t.index ["given_on"], name: "index_payroll_advances_on_given_on"
+    t.index ["money_account_id"], name: "index_payroll_advances_on_money_account_id"
+    t.index ["payroll_id"], name: "index_payroll_advances_on_payroll_id"
+    t.index ["payroll_member_id"], name: "index_payroll_advances_on_payroll_member_id"
+    t.index ["payroll_payment_id"], name: "index_payroll_advances_on_payroll_payment_id"
+  end
+
   create_table "payroll_attendances", force: :cascade do |t|
     t.bigint "payroll_member_id", null: false
     t.date "worked_on", null: false
@@ -823,6 +849,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
     t.decimal "overtime_hour_rate", precision: 10, scale: 2
     t.decimal "extra_days", precision: 5, scale: 2, default: "0.0", null: false
     t.decimal "overtime_amount", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "advances_amount", precision: 14, scale: 2, default: "0.0", null: false
     t.index ["payroll_member_id"], name: "index_payroll_payment_lines_on_payroll_member_id"
     t.index ["payroll_payment_id"], name: "index_payroll_payment_lines_on_payroll_payment_id"
   end
@@ -840,6 +867,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "money_account_id"
+    t.decimal "advances_total", precision: 14, scale: 2, default: "0.0", null: false
     t.index ["created_by_id"], name: "index_payroll_payments_on_created_by_id"
     t.index ["money_account_id"], name: "index_payroll_payments_on_money_account_id"
     t.index ["paid_on"], name: "index_payroll_payments_on_paid_on"
@@ -1625,9 +1653,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
   add_foreign_key "coffee_batches", "users", column: "created_by_id"
   add_foreign_key "coffee_batches", "warehouses"
   add_foreign_key "coffee_conversions", "processing_sites"
+  add_foreign_key "coffee_conversions", "staff_members", column: "driver_id"
   add_foreign_key "coffee_conversions", "users", column: "created_by_id"
   add_foreign_key "coffee_conversions", "users", column: "finished_by_id"
   add_foreign_key "coffee_conversions", "users", column: "voided_by_id"
+  add_foreign_key "coffee_conversions", "vehicles"
   add_foreign_key "coffee_conversions", "warehouses"
   add_foreign_key "coffee_conversions", "warehouses", column: "output_warehouse_id"
   add_foreign_key "collaborators", "people"
@@ -1682,6 +1712,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
   add_foreign_key "owner_loans", "users", column: "created_by_id"
   add_foreign_key "page_visits", "users", on_delete: :cascade
   add_foreign_key "paid_features", "users", column: "enabled_by_id"
+  add_foreign_key "payroll_advances", "money_accounts"
+  add_foreign_key "payroll_advances", "payroll_members"
+  add_foreign_key "payroll_advances", "payroll_payments"
+  add_foreign_key "payroll_advances", "payrolls"
+  add_foreign_key "payroll_advances", "users", column: "created_by_id"
   add_foreign_key "payroll_attendances", "payroll_members"
   add_foreign_key "payroll_expenses", "expense_categories"
   add_foreign_key "payroll_expenses", "money_accounts"

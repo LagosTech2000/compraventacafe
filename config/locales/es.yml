@@ -884,6 +884,7 @@ es:
     owner_loan_payment: "Abono al préstamo de %{lender}"
     staff_payment: "Planilla interna %{number} · %{role} (%{period})"
     staff_advance: "Anticipo %{number} de planilla interna"
+    payroll_advance: "Anticipo %{number} · %{payroll} (%{farm})"
     transfer: "De %{from} a %{to}"
     cash_count: "Ajuste por arqueo"
   fingerprints:
@@ -2594,6 +2595,21 @@ es:
         sender_signature: "Remisor"
         received_signature: "Recibí conforme"
         driver_signature: "Motorista"
+    # The remission of a process (Fernando, 2026-12-04), numbered apart.
+    conversion_remissions:
+      show:
+        title: "Remisión de proceso %{number}"
+        help: "Lo que acompaña al café al lugar donde se procesa: a dónde va, cuántos sacos lleva, cuántos salieron y quién lo lleva. Se imprimen el original y la copia, cada uno en su hoja."
+        print: "Imprimir"
+        back: "Volver al proceso"
+        voided: "Este proceso está anulado."
+      remission:
+        title: "Remisión de proceso"
+        destination: "Lugar de procesamiento"
+        process: "Proceso"
+        went_in: "Entró: %{state}"
+        came_out: "Salió: %{state}"
+        gross: "Libras brutas"
     # Inventario de insumos (Fernando, 2026-11-12).
     # The supplies' catalog (Fernando, 2026-11-13: from Préstamos to Comercialización → Insumos).
     supplies:
@@ -3482,6 +3498,8 @@ es:
         void: "Anular"
         confirm_void: "¿Anular este proceso? El café vuelve a su estado. No se puede deshacer."
         reopen: "Quitar el resultado"
+        remission: "Imprimir remisión"
+        transport: "Lo llevó"
         confirm_reopen: "¿Quitar el resultado? Lo que salió deja el inventario y el proceso vuelve a quedar en proceso."
         voided: "Anulado el %{date} por %{name}."
         full_page: "Ver en página completa"
@@ -3516,6 +3534,10 @@ es:
           help: "Las netas que entraron son las que se pagaron en las compras; las que salieron, las que se pesaron. Si salen menos, el café rindió menos de lo que se pagó."
       new:
         title: "Procesar café"
+        remission: "Para la remisión"
+        remission_help: "Los sacos que van y, si lo lleva alguien, el motorista y el vehículo (opcionales: hay procesos que se hacen aquí o en empresas de terceros)."
+        no_driver: "Sin motorista de la planilla"
+        driver_name_placeholder: "O escribe su nombre"
         help: "Pesa el café que se manda a procesar: sale de su estado en este momento y queda en proceso. Cuando salga, registra cuánto salió en el estado nuevo."
         what: "¿Qué se procesa?"
         available: "En inventario:"
@@ -4468,7 +4490,7 @@ es:
           overdue_loans: "Préstamos abiertos cuya fecha límite ya pasó. No tienen recargo: siguen con la misma tasa. Son los primeros que hay que cobrar."
           lent: "Todo lo prestado desde que se usa el sistema, también la cartera que ya existía: efectivo + insumos de cada préstamo (su capital). Pagado o no."
           lent_cash: "La parte en efectivo de todo lo prestado, incluida la cartera vieja (antes del 30/09), que no salió de ninguna cuenta del sistema."
-          lent_supplies: "La parte en insumos de todo lo prestado: cantidad × precio de cada insumo del préstamo."
+          lent_supplies: "La parte en insumos de todo lo prestado: cantidad × precio de cada insumo del préstamo. No sale de ninguna cuenta: esos insumos ya se pagaron al comprarlos; de la cuenta sale solo el efectivo del préstamo."
           cash_out: "El efectivo prestado que salió de una cuenta del sistema (hoy, la Caja Principal). No incluye la cartera de antes del 30/09: ese dinero salió antes de que la caja existiera en el sistema. Es lo que bajó la caja por préstamos."
           money_in: "Abonos en efectivo, transferencia o cheque: lo que entró a las cuentas por los préstamos (interés + capital). Es lo que subió la caja o el banco por cobrar."
           coffee_in: "Abonos pagados con café de una compra: no entra dinero, se rebaja de lo que se le paga al productor en su factura. Por eso no está en ninguna cuenta."
@@ -5209,6 +5231,7 @@ es:
           label: "Secciones de la planilla"
           periods: "Períodos de pago"
           members: "Empleados"
+          advances: "Anticipos"
           loans: "Préstamos"
           tasks: "Tareas"
           expenses: "Gastos"
@@ -5444,6 +5467,46 @@ es:
         success: "Tarea actualizada."
       destroy:
         success: "Tarea borrada."
+    # Advances to the workers (plan maestro 2.1, 2026-12-04).
+    advances:
+      give: "Dar anticipo"
+      give_to: "Dar un anticipo a %{person}"
+      receipt_link: "Recibo"
+      confirm_remove: "¿Quitar este anticipo? El dinero vuelve a la cuenta."
+      status:
+        pending: "Por descontar"
+        taken_off: "Descontado"
+      tab:
+        status: "Estado"
+        pending_html: "Por descontar en los próximos pagos: %{amount}"
+        filtered_total_html: "Total de los anticipos de la lista: %{amount}"
+        empty: "No hay anticipos con estos filtros."
+      new:
+        title: "Dar un anticipo"
+        help: "Dinero que se le adelanta a un trabajador y se resta completo del pago de su período."
+        choose_member: "Elige al trabajador"
+        given_on_help: "Se resta del pago del período que tiene esta fecha."
+        submit: "Dar anticipo"
+      create:
+        success: "Anticipo registrado."
+      destroy:
+        success: "Anticipo quitado."
+      show:
+        title: "Anticipo %{number}"
+        print: "Imprimir recibo"
+        remove: "Quitar anticipo"
+        original: "ORIGINAL"
+        copy: "COPIA"
+        back: "Volver a los anticipos"
+      receipt:
+        title: "Recibo de anticipo"
+        worker: "Trabajador"
+        payroll: "Planilla"
+        period: "Se descuenta en el pago del período"
+        text: "Recibí la cantidad de %{amount} como anticipo de mi salario, que se descontará completo del pago de ese período."
+        receiver_signature: "Firma de quien recibe"
+        payer_signature: "Firma de quien entrega"
+        registered_by: "Registró: %{name}"
     payments:
       loan_observation: "Descontado en planilla %{payroll}"
       new:
@@ -5456,6 +5519,8 @@ es:
         paid_on_help: "Los abonos a préstamos llevan esta fecha: el interés se calcula hasta ella."
         lines: "Lo que gana cada empleado"
         gross: "Gana"
+        advances: "Anticipos"
+        advances_detail: "Anticipos del período: %{list}"
         loans: "A préstamos"
         net: "Recibe"
         open_loans: "Préstamos por cobrar"
@@ -5466,6 +5531,7 @@ es:
         over_pay: "Lo descontado a esta persona no puede pasar de lo que gana."
         summary:
           gross: "Total de la planilla"
+          advances: "Anticipos"
           loans: "A préstamos"
           net: "Total a entregar"
         submit: "Registrar pago"
@@ -5478,11 +5544,12 @@ es:
         back_to_payroll: "Volver a la planilla"
         print: "Imprimir"
         destroy: "Quitar pago"
-        confirm_destroy: "¿Quitar este pago? También se quitan sus abonos a préstamos y el período vuelve a quedar abierto."
+        confirm_destroy: "¿Quitar este pago? También se quitan sus abonos a préstamos, sus anticipos vuelven a quedar por descontar y el período vuelve a quedar abierto."
         sheet: "Planilla de pago"
         period: "Período"
         work: "Trabajo"
         gross: "Gana"
+        advances: "Anticipos"
         loans: "A préstamos"
         net: "Recibe"
         signature: "Firma"
@@ -6228,7 +6295,7 @@ es:
             help: "Las 10 personas con más valor en insumos."
       payroll_payments:
         title: "Pagos de planilla"
-        description: "Los pagos de planilla del período por finca y planilla: lo ganado, lo descontado a préstamos y lo entregado, junto a los gastos de esas planillas."
+        description: "Los pagos de planilla del período por finca y planilla: lo ganado, los anticipos descontados, lo descontado a préstamos y lo entregado, junto a los gastos de esas planillas."
         columns:
           paid_on: "Pagado el"
           farm: "Finca"
@@ -6237,12 +6304,14 @@ es:
           period: "Período"
           members: "Empleados"
           gross_total: "Total"
+          advances_total: "Anticipos"
           loans_total: "A préstamos"
           net_total: "Entregado"
           count: "Pagos"
         kpis:
           count: "Pagos"
           gross_total: "Total de planillas"
+          advances_total: "Anticipos descontados"
           loans_total: "A préstamos"
           net_total: "Entregado"
           expenses: "Gastos de planillas"
@@ -6265,7 +6334,7 @@ es:
             help: "Barras: total pagado. Línea: empleados pagados."
       payroll_lines:
         title: "Pagos por empleado"
-        description: "Lo que se le pagó a cada empleado en las planillas del período: días, latas o tareas, lo ganado, lo descontado a préstamos y lo entregado."
+        description: "Lo que se le pagó a cada empleado en las planillas del período: días, latas o tareas, lo ganado, los anticipos, lo descontado a préstamos y lo entregado."
         bases:
           daily: "Por día"
           harvest: "Por latas"
@@ -6278,6 +6347,7 @@ es:
           basis: "Forma"
           quantity: "Trabajo"
           gross_amount: "Ganó"
+          advances_amount: "Anticipos"
           loans_amount: "A préstamos"
           net_amount: "Recibió"
           people: "Empleados"
@@ -6286,6 +6356,7 @@ es:
         kpis:
           people: "Empleados"
           gross_amount: "Ganado"
+          advances_amount: "Anticipos"
           loans_amount: "A préstamos"
           net_amount: "Entregado"
           average: "Promedio por empleado"
@@ -6462,6 +6533,7 @@ es:
           loans: "Préstamo en efectivo"
           loan_payments: "Abono a préstamo"
           payroll_payments: "Pago de planilla"
+          payroll_advances: "Anticipo de planilla de finca"
           payroll_expenses: "Gasto de planilla"
           sale_payments: "Cobro de venta"
           buyer_advances: "Anticipo de comprador"
@@ -6743,7 +6815,7 @@ es:
         summary: "Desde su día de pago, cada período se paga con lo que el sistema calcula de lo anotado."
         formulas:
           - "Ganado: por día, días × salario por día + extras; por lata, latas × precio; por obra, partes iguales."
-          - "Neto = ganado − descuento a préstamos (nunca más que lo ganado)."
+          - "Neto = ganado − anticipos del período − descuento a préstamos (nunca más que lo ganado)."
         steps:
           - "Revisa la asistencia, las latas o las tareas del período («Revisar asistencia/latas»)."
           - "En «Pagar período» sale cada empleado con lo que ganó, sus horas y días extra, y sus préstamos."
@@ -6753,6 +6825,7 @@ es:
           - "Un período pagado queda cerrado: su asistencia, latas y tareas ya no cambian."
           - "Solo se quita el pago del último período, con sus abonos."
           - "Lo descontado a préstamos no sale de la cuenta: se entrega menos."
+          - "Los anticipos ya salieron de la cuenta el día que se dieron: al pagar se resta completo lo del período y sale solo el resto."
         effects:
           - "Dinero: lo que se entrega sale de la cuenta elegida y aparece en Control financiero → Movimientos."
           - "Préstamos: cada descuento es un abono «Descuento de planilla»; baja lo que debe la persona."
@@ -7976,6 +8049,19 @@ es:
               - "Se puede escribir aunque la salida ya esté pesada en destino o vendida."
             effects:
               - "El motivo sale en el detalle de la salida y en el cuadre del día, y deja de contar como pendiente en «¿Cuadra hoy?» del Inicio."
+        conversion_remissions:
+          show:
+            title: "Remisión de proceso"
+            summary: "El papel que acompaña al café al lugar donde se procesa: a dónde va, cuántos sacos entraron, cuántos salieron y quién lo lleva."
+            steps:
+              - "Ábrela con «Imprimir remisión» en el detalle del proceso."
+              - "Revisa los datos y toca «Imprimir»: salen el original y la copia, cada uno en su hoja."
+              - "Firman el remisor, quien recibe y el motorista."
+            tips:
+              - "El número es el del proceso: va aparte del talonario de las salidas."
+              - "«Entró» lleva los sacos y libras brutas que se mandaron; «Salió», los que salieron al registrar el resultado. Mientras está en proceso, «Salió» queda en blanco para llenarlo a mano."
+              - "Motorista y vehículo son opcionales: sin ellos, sus líneas salen en blanco."
+              - "Un proceso anulado no tiene remisión."
         remissions:
           show:
             title: "Remisión de la salida"
@@ -8714,6 +8800,7 @@ es:
               - "«Lo que entró contra lo que salió» dice cuántas libras netas más o menos dio el café; también ves el rendimiento real contra el estimado y el promedio de los procesos de ese estado."
               - "«Registrar gasto» anota lo que costó procesarlo."
               - "«Anular» devuelve el café a su estado (solo en proceso y sin gastos); «Quitar el resultado» lo regresa a en proceso."
+              - "«Imprimir remisión» abre la remisión del proceso para mandarla con el café."
             tips:
               - "Un proceso con partes en lotes, o con gastos sobre lo que salió, no cambia ni quita su resultado: primero sácalo de los lotes o quita esos gastos."
           form:
@@ -8728,7 +8815,8 @@ es:
               - "Escribe la fecha y hora."
               - "En «¿Qué café lleva?» marca las facturas que entran (con el % de cada una) o lotes ya armados (o «Nuevo lote»): las lb brutas a procesar salen de ellos, y a la derecha ves sus libras netas y quintales."
               - "Revisa el rendimiento estimado (37.95 % de uva a húmedo, 50 % al secar, o el que escribas) y lo que debería salir. Al secar, puedes anotar la humedad al entrar."
-              - "Toca «Pesar y mandar a procesar»."
+              - "En «Para la remisión» escribe los sacos que van (obligatorio) y, si alguien lo lleva, el motorista (de la planilla interna o escrito) y el vehículo: son opcionales, porque hay procesos que se hacen aquí o en empresas de terceros."
+              - "Toca «Pesar y mandar a procesar»; después, en el proceso, «Imprimir remisión»."
             tips:
               - "Las facturas marcadas forman un lote solo, junto con el proceso o nada."
               - "Si en esa bodega no hay nada de ese café, avisa y no deja guardar. Si es más de lo que hay, avisa; desde el primer conteo de ese café en esa bodega, no deja guardar (la uva se revisa en libras brutas)."
@@ -9263,7 +9351,7 @@ es:
               - "Toca «Nueva planilla» para crear una."
           show:
             title: "Planilla"
-            summary: "Todo de una planilla: sus cuentas arriba y, en pestañas, los períodos de pago, los empleados, las tareas (por obra) y los gastos."
+            summary: "Todo de una planilla: sus cuentas arriba y, en pestañas, los períodos de pago, los empleados, sus anticipos, las tareas (por obra) y los gastos."
             formulas:
               - "Por día: ganado = días trabajados × salario por día (medio día cuenta 0.5) + horas extra × valor de la hora extra de la planilla + días extra × salario por día. Redondeado a 2 decimales."
               - "Corte por lata: ganado = latas del período × precio de la lata; los capataces, por día."
@@ -9278,6 +9366,7 @@ es:
               - "Toca un estado (Sin pagar, Pagados, Próximos) para ver solo esos períodos; cada uno dice cuántos tiene."
               - "Arriba, la ruta (Fincas › la finca › la planilla) te lleva a la finca o a la lista de fincas. Las pestañas cambian sin recargar la página."
               - "Registra los gastos con «Registrar gasto»."
+              - "En «Anticipos» ves los anticipos dados (por descontar o descontados) y das uno con «Dar anticipo»; también sale junto a cada trabajador en «Empleados» y en la asistencia o las latas."
             tips:
               - "Un período pagado queda cerrado: su asistencia, latas o tareas ya no se cambian."
               - "Solo se puede quitar el pago del último período."
@@ -9371,36 +9460,68 @@ es:
             summary: "Lo que gana cada empleado en el período y, si debe préstamos, cuánto descontarle."
             formulas:
               - "Ganado de cada persona: por día, días × salario por día + horas extra × valor de la hora extra + días extra × salario por día; por lata, latas × precio; por obra, su parte de cada obra."
-              - "Neto a pagar = ganado − descuento a préstamos. El descuento no puede pasar de lo ganado y va primero al interés del préstamo y luego al capital."
+              - "Neto a pagar = ganado − anticipos del período − descuento a préstamos. Los anticipos se restan completos y primero; el descuento no puede pasar de lo que queda y va primero al interés del préstamo y luego al capital."
+              - "Anticipos del período = suma de los anticipos por descontar con fecha dentro del período, una vez por persona aunque trabaje en varios roles. Ejemplo: ganó L 1,800, anticipo de L 1,300 y L 400 a préstamos → recibe L 100."
             steps:
               - "Revisa lo que gana cada empleado: días, latas o tareas, más sus horas y días extra si los tiene."
               - "Si alguien debe, escribe cuánto descontarle de cada préstamo o toca «Saldar». «Estado de cuenta» muestra todos sus préstamos y abonos antes de decidir."
-              - "Revisa los totales: planilla, a préstamos y a entregar."
+              - "Revisa los totales: planilla, anticipos, a préstamos y a entregar."
               - "Revisa la fecha de pago y elige la cuenta de donde sale el dinero (opcional)."
               - "Toca «Registrar pago» y luego imprime la planilla de pago para las firmas."
             tips:
               - "Lo descontado no puede pasar de lo que gana la persona."
+              - "Si los anticipos de alguien pasan de lo que ganó en el período, o tiene anticipos y no ganó nada, el período no se paga hasta revisarlo: quita o corrige el anticipo, o su trabajo."
               - "Quien trabajó en varios roles sale en una sola tarjeta con lo de cada rol; sus préstamos se descuentan una vez, del total. En la planilla de pago sale una línea por rol."
               - "Cada descuento es un abono al préstamo: paga primero el interés y luego el capital."
               - "Al pagar, el período queda cerrado."
               - "Descontar a préstamos pide poder crear en Préstamos."
             effects:
-              - "Dinero: lo que se entrega (planilla menos lo descontado a préstamos) sale de la cuenta elegida y aparece en Control financiero → Movimientos. Sin cuenta, sale en Consolidación para dársela después."
+              - "Dinero: lo que se entrega (planilla menos anticipos y lo descontado a préstamos) sale de la cuenta elegida y aparece en Control financiero → Movimientos. Sin cuenta, sale en Consolidación para dársela después."
               - "Préstamos: cada descuento es un abono «Descuento de planilla» que no mueve dinero; baja lo que debe la persona y puede dejar pagado el préstamo."
               - "Planilla: el período queda pagado y cerrado (asistencia, latas y tareas), y suma a lo pagado de la planilla y de la finca."
+              - "Anticipos: los del período quedan «Descontado» y ya no se pueden quitar."
               - "Inicio: deja de contar en Tareas pendientes y en «Lo que debes»."
           show:
             title: "Planilla de pago"
             summary: "Lo que se pagó en un período, con una línea por empleado para su firma."
             formulas:
-              - "Neto = ganado − descuento a préstamos. Total de la planilla = suma de lo ganado de cada línea."
+              - "Neto = ganado − anticipos − descuento a préstamos. Total de la planilla = suma de lo ganado de cada línea."
             steps:
               - "Toca «Imprimir» y que cada empleado firme al recibir."
               - "«Volver a la planilla» (o la ruta de arriba) te regresa a sus períodos."
             tips:
               - "Solo se puede quitar el pago del último período; también se quitan sus abonos a préstamos."
             effects:
-              - "Quitar el pago: el dinero vuelve a la cuenta, los abonos descontados se quitan (la persona vuelve a deber eso) y el período se abre otra vez para cambiar su asistencia, latas o tareas."
+              - "Quitar el pago: el dinero vuelve a la cuenta, los abonos descontados se quitan (la persona vuelve a deber eso), sus anticipos vuelven a «Por descontar» y el período se abre otra vez para cambiar su asistencia, latas o tareas."
+        advances:
+          form:
+            title: "Dar un anticipo"
+            summary: "Dinero que se le adelanta a un trabajador de la planilla y se resta completo del pago de su período."
+            formulas:
+              - "Al pagar el período que tiene su fecha: neto = ganado − anticipos − descuento a préstamos."
+            steps:
+              - "Elige al trabajador (ya viene elegido si tocaste «Dar anticipo» junto a su nombre)."
+              - "Escribe el monto y la fecha: el anticipo se resta del pago del período que tiene esa fecha."
+              - "Elige la forma de pago y la cuenta de donde sale el dinero."
+              - "Toca «Dar anticipo»: se abre su recibo para imprimir y firmar."
+            tips:
+              - "No se da un anticipo con fecha de un período ya pagado."
+              - "No hay tope al darlo, pero si los anticipos pasan de lo que la persona gana en el período, ese período no se paga hasta revisarlo."
+              - "Quien trabaja en varios roles: el anticipo se resta una sola vez, del total de sus roles."
+              - "Un anticipo no se edita: si está mal, quítalo y dalo otra vez (solo mientras no se haya descontado)."
+            effects:
+              - "Dinero: sale de la cuenta elegida ese mismo día y aparece en Control financiero → Movimientos, en el estado de cuenta y en Entradas y salidas de dinero."
+              - "Al pagar: se resta del pago de su período; ese día sale de la cuenta solo el resto. El costo de la planilla sigue siendo lo ganado: el anticipo no se cuenta dos veces."
+          show:
+            title: "Recibo de anticipo"
+            summary: "El recibo de un anticipo de planilla, original y copia, para firmar."
+            steps:
+              - "Toca «Imprimir recibo»: sale el original y la copia, cada uno en su hoja."
+              - "Que el trabajador firme al recibir el dinero."
+            tips:
+              - "«Quitar anticipo» solo sale mientras no se haya descontado en un pago."
+            effects:
+              - "Quitar el anticipo: el dinero vuelve a la cuenta y ya no se resta del pago."
         expenses:
           form:
             title: "Registrar o editar un gasto"
@@ -9562,6 +9683,10 @@ es:
           index:
             title: "Resumen de préstamos"
             summary: "Lo que hay por cobrar hoy, lo cobrado de capital y de interés, y los préstamos vencidos."
+            formulas:
+              - "Prestado = capital de todos los préstamos. Prestado en efectivo = suma del efectivo. Prestado en insumos = capital − efectivo (cantidad × precio de cada insumo)."
+              - "La parte en insumos no sale de ninguna cuenta: esos insumos ya se pagaron al comprarlos. De la cuenta (la caja) sale solo el efectivo: en un préstamo de L 1,000 en efectivo y L 1,000 en insumos, la caja baja L 1,000."
+              - "Efectivo que salió de las cuentas = efectivo de los préstamos que tienen cuenta (sin la cartera de antes del 30/09). Neto = abonos en dinero − efectivo que salió."
             steps:
               - "Revisa las cifras en tres grupos: por cobrar hoy, prestado y cobrado. El capital sale también separado en efectivo e insumos."
               - "Toca una cifra para ver su detalle: abre la lista de préstamos ya filtrada (por cobrar, vencidos, con efectivo o con insumos); el capital y el interés cobrados en total abren el reporte de abonos, si ves Reportería."
@@ -10298,6 +10423,7 @@ es:
         payroll_payment: "el pago de planilla"
         payroll_payment_line: "la línea de pago de planilla"
         payroll_expense: "el gasto de planilla"
+        payroll_advance: "el anticipo de planilla"
         saved_report: "el filtro guardado"
         site_setting: "la configuración del sitio"
       sentence:
@@ -10865,6 +10991,9 @@ es:
       payroll_expense:
         one: "Gasto de planilla"
         other: "Gastos de planilla"
+      payroll_advance:
+        one: "Anticipo de planilla"
+        other: "Anticipos de planilla"
       saved_report:
         one: "Filtro guardado"
         other: "Filtros guardados"
@@ -11232,6 +11361,12 @@ es:
         output_gross_weight: "Libras brutas que salieron"
         output_net_weight: "Libras netas que salieron"
         output_sacks: "Sacos que salieron"
+        input_sacks: "Sacos que entran"
+        driver: "Motorista"
+        driver_id: "Motorista"
+        driver_name: "Motorista (escrito)"
+        vehicle: "Vehículo"
+        vehicle_id: "Vehículo"
         output_tare: "Tara al salir"
         output_humidity_percent: "Humedad al salir (%)"
         output_damage_percent: "Daño al salir (%)"
@@ -11994,8 +12129,23 @@ es:
         paid_on: "Fecha de pago"
         gross_total: "Total de la planilla"
         loans_total: "A préstamos"
+        advances_total: "Anticipos"
         net_total: "Total entregado"
         observations: "Observaciones"
+        created_by_id: "Registró"
+      payroll_advance:
+        payroll: "Planilla"
+        payroll_id: "Planilla"
+        member: "Trabajador"
+        payroll_member_id: "Trabajador"
+        given_on: "Fecha del anticipo"
+        amount: "Monto (L)"
+        payment_method: "Forma de pago"
+        money_account: "Cuenta"
+        money_account_id: "Cuenta"
+        observations: "Observaciones"
+        payment: "Pago donde se descontó"
+        payroll_payment_id: "Pago donde se descontó"
         created_by_id: "Registró"
       payroll_payment_line:
         overtime_hours: "Horas extra"
@@ -12009,6 +12159,7 @@ es:
         rate: "Tarifa"
         gross_amount: "Gana"
         loans_amount: "A préstamos"
+        advances_amount: "Anticipos"
         net_amount: "Recibe"
       payroll_expense:
         created_by: "Registró"
@@ -12078,6 +12229,10 @@ es:
       models:
         coffee_conversion:
           attributes:
+            driver:
+              not_a_driver: "no maneja: elige un empleado con rol «Chofer» o «Conductor», o con «Maneja» marcado"
+            vehicle:
+              inactive: "está desactivado"
             base:
               finished: "El proceso ya tiene su resultado: quítalo primero."
               not_finished: "El proceso todavía no tiene resultado."
@@ -12549,6 +12704,18 @@ es:
           attributes:
             loans_amount:
               over_pay: "no puede pasar de lo que gana"
+        payroll_advance:
+          attributes:
+            member:
+              other_payroll: "es de otra planilla"
+              inactive: "está desactivado en la planilla"
+            given_on:
+              outside_payroll: "está fuera de las fechas de la planilla"
+              in_paid_period: "cae en un período ya pagado"
+            money_account:
+              inactive: "está desactivada"
+            base:
+              taken_off: "Este anticipo ya se descontó en un pago: quita ese pago primero."
         payroll_expense:
           attributes:
             category:
@@ -12673,6 +12840,8 @@ es:
           negative_amount: "Los descuentos no pueden ser negativos."
           unknown_loan: "Uno de los préstamos ya no está por cobrar. Vuelve a abrir la pantalla."
           over_pay: "A %{person} se le descuenta más de lo que gana (%{pay})."
+          advances_over_pay: "Los anticipos de %{person} (%{advances}) pasan de lo que ganó en el período (%{pay}): revísalos antes de pagar."
+          advances_without_pay: "%{person} tiene anticipos en este período y no ganó nada en él: revisa su trabajo o quita el anticipo antes de pagar."
           no_overtime_rate: "Hay horas extra anotadas y la planilla no tiene valor de la hora extra. Defínelo en la planilla antes de pagar."
           loan_error: "Préstamo %{loan}: %{detail}"
         person_merge:

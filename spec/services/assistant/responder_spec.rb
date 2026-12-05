@@ -13,13 +13,16 @@ RSpec.describe Assistant::Responder do
                               claude_text("Abre la compra y toca **«Anular»**."))
     expect { described_class.new(answer).call }.to have_broadcasted_to(user).from_channel(AssistantChannel).at_least(:once)
 
-    expect(answer.reload).to have_attributes(status: "done", content: "Déjame ver.\n\nAbre la compra y toca **«Anular»**.")
+    # What came before read_guide («I need to check…», 2026-12-04) is not the answer.
+    expect(answer.reload).to have_attributes(status: "done", content: "Abre la compra y toca **«Anular»**.")
     first, second = requests
     expect(first[:model]).to eq("claude-haiku-5-5")
     expect(first[:thinking]).to eq(type: "disabled")
     expect(first[:system_].first[:text]).to include("No estoy diseñado para eso.", "screens.trading.purchases.index")
     # Exact figures from «Cómo se calcula», and no talk about the guides (Fernando, 2026-12-03).
     expect(first[:system_].first[:text]).to include("never mention the guides", "give the exact figures", "Never call them approximate")
+    # Nothing written before read_guide (2026-12-04).
+    expect(first[:system_].first[:text]).to include("Call it without writing anything first")
     expect(first[:messages].last[:content].first[:text]).to include("<pantalla>", "# Compras", "<pregunta>\n¿Cómo anulo una compra?")
     expect(second[:messages].last[:content].first).to include(type: "tool_result", tool_use_id: "toolu_1")
     expect(second[:messages].last[:content].first[:content]).to include("Anular")

@@ -27,6 +27,15 @@ module FarmsHelper
                                                price: format_money(task.unit_price))
   end
 
+  # Whether the user may give advances in this payroll (memoized per payroll:
+  # it shows once per worker).
+  def member_advance_allowed?(payroll)
+    @member_advance_allowed ||= {}
+    @member_advance_allowed.fetch(payroll.id) do
+      @member_advance_allowed[payroll.id] = policy(PayrollAdvance.new(payroll:)).create?
+    end
+  end
+
   def format_period(period)
     t("farms.period", from: l(period.starts_on, format: :short), to: l(period.ends_on, format: :short))
   end

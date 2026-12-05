@@ -15,7 +15,7 @@ RSpec.describe CoffeeConversion do
 
   def process!(**attributes)
     described_class.create!(from_state: "wet_parchment", warehouse: purchase.warehouse, processing_site: create(:processing_site),
-                            weighed_at: Time.current, estimated_yield_percent: 50, created_by: admin, **attributes)
+                            weighed_at: Time.current, estimated_yield_percent: 50, input_sacks: 10, created_by: admin, **attributes)
   end
 
   it "takes its pounds and its coffee from its lots, and lets them go when voided" do
