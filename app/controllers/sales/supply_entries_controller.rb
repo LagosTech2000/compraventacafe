@@ -20,7 +20,7 @@ module Sales
     end
 
     def show
-      @entry = authorize SupplyEntry.includes(:created_by, lines: :supply, expense: %i[money_account receipt_info category]).find(params[:id])
+      @entry = authorize SupplyEntry.includes(:created_by, :finance_category, lines: :supply, expense: %i[money_account receipt_info category], credit_payments: { expense: %i[money_account receipt_info] }).find(params[:id])
     end
 
     def destroy
@@ -35,7 +35,7 @@ module Sales
     private
       def entry_params
         params.expect(supply_entry: [ :received_on, :payee, :receipt_number, :observations, :receipt_upload,
-                                      :finance_category_id, :money_account_id, :payment_method,
+                                      :finance_category_id, :money_account_id, :payment_method, :on_credit, :credit_interest, :interest_rate,
                                       lines_attributes: [ [ :supply_id, :quantity, :amount, :_destroy ] ] ])
       end
   end

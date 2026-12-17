@@ -42,10 +42,40 @@
   </div>
 <% end %>
 
+<%# Its result was weighed together with other processes (client, 2026-12-17). %>
+<% mates = @conversion.result_group ? @conversion.result_mates - [ @conversion ] : [] %>
+<% if mates.any? %>
+  <p class="flash-notice mb-4 text-sm" role="status" data-result-mates>
+    <%= t(".together") %>
+    <% mates.each do |mate| %>
+      <%= link_to t(".title", number: mate.display_number), sales_coffee_conversion_path(mate), class: "link", data: { turbo_frame: "_top" } %>
+    <% end %>
+    · <%= t(".together_reopen") %>
+  </p>
+<% end %>
+
 <div class="grid gap-4 lg:grid-cols-2">
   <%= render "sales/coffee_conversions/side", conversion: @conversion, side: "input" %>
   <%= render "sales/coffee_conversions/side", conversion: @conversion, side: "output" %>
 </div>
+
+<%# What the coffee being processed cost (David, 2026-12-17): what was paid
+    for it, what it carried and this process's costs. %>
+<% if (cost = @conversion.cost) %>
+  <section class="mt-4 panel p-4" aria-labelledby="conversion-cost" data-conversion-cost>
+    <h2 id="conversion-cost" class="font-semibold"><%= t(".cost.title") %></h2>
+    <p class="text-xs text-ink-muted"><%= t(".cost.help") %></p>
+    <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-5">
+      <% { coffee: cost.coffee, carried: cost.carried, processing: cost.processing }.each do |key, amount| %>
+        <div><dt class="text-xs text-ink-muted"><%= t(".cost.#{key}") %></dt><dd class="text-lg font-bold tabular-nums"><%= format_money(amount) %></dd></div>
+      <% end %>
+      <div data-conversion-cost-total><dt class="text-xs text-ink-muted"><%= t(".cost.total") %></dt><dd class="text-lg font-bold tabular-nums"><%= format_money(cost.total) %></dd></div>
+      <% if cost.per_pound %>
+        <div><dt class="text-xs text-ink-muted"><%= t(@conversion.finished? ? ".cost.per_pound_out" : ".cost.per_pound_in") %></dt><dd class="text-lg font-bold tabular-nums"><%= format_money(cost.per_pound) %></dd></div>
+      <% end %>
+    </dl>
+  </section>
+<% end %>
 
 <%# The lots whose coffee went in (Fernando, 2026-11-16). %>
 <% batches = @conversion.input_batches.to_a %>

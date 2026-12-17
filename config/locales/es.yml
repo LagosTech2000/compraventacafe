@@ -1080,6 +1080,7 @@ es:
           payrolls: "Planillas de fincas por pagar"
           staff: "Planilla interna por pagar"
           buyer_advances: "Anticipos de compradores (en café)"
+          supply_credits: "Insumos al crédito por pagar"
           sales: "Ventas por cobrar"
           loans: "Préstamos por cobrar"
       pending:
@@ -2834,6 +2835,45 @@ es:
         lines: "Insumos"
       destroy:
         success: "Entrada quitada, con su inversión."
+      credit_fields:
+        on_credit_help: "Marca si el proveedor te los dio al crédito: no sale dinero de ninguna cuenta ahora; queda como deuda con el proveedor y cada pago que le hagas registra su inversión."
+        rate_help:
+          monthly: "Por cada mes (30 días) sobre lo que todavía se debe, como los préstamos."
+          annual: "Por cada año (360 días) sobre lo que todavía se debe."
+          once: "Una sola vez sobre el total de la entrada."
+        receipt_on_credit: "Al crédito, la foto de la factura se sube con cada pago al proveedor."
+      credit:
+        title: "Crédito con el proveedor"
+        interest: "Interés"
+        interest_value: "%{kind}: %{rate} %"
+        no_interest: "Sin intereses"
+        principal_owed: "Capital que se debe"
+        interest_owed: "Interés a hoy"
+        total_owed: "Se debe hoy"
+        paid: "Pagado"
+        paid_off: "Pagado completo el %{date}."
+        new_payment: "Registrar pago al proveedor"
+        payments: "Pagos al proveedor"
+        no_payments: "Todavía no hay pagos al proveedor."
+        remove: "Quitar"
+        confirm_remove: "¿Quitar este pago? Se quita también su inversión de Control financiero."
+        see_investment: "Ver la inversión"
+        list_owed: "Al crédito: por pagar"
+        list_paid: "Al crédito: pagado"
+        "yes": "Sí"
+    supply_credit_payments:
+      investment: "Pago al crédito de insumos (entrada %{number}): %{supplies}"
+      new:
+        title: "Pago al proveedor · entrada %{number}"
+        help: "Lo que le pagas al proveedor de esta entrada al crédito. Va primero al interés y lo demás baja el capital. Al guardar se registra sola una inversión en Control financiero por este monto, desde la cuenta que elijas."
+        owed: "Se debe hoy: %{amount} (capital %{principal} · interés %{interest})"
+        receipt_help: "Opcional: la foto o el PDF del recibo o la factura, hasta %{size}. Queda como comprobante de la inversión."
+        submit: "Registrar pago"
+      create:
+        success: "Pago de %{amount} registrado, con su inversión."
+      destroy:
+        success: "Pago quitado, con su inversión."
+        not_last: "Solo se quita el último pago."
     shipment_invoices:
       new:
         title: "Facturas de la remisión %{number}"
@@ -3486,10 +3526,15 @@ es:
           output_net: "Salió netas (lb)"
           net_difference: "Diferencia netas (lb)"
           yield: "Rendimiento real"
+          cost: "Costo total"
         card_difference: "Netas que salieron contra las que entraron: %{pounds} lb"
+        card_cost: "Costo total: %{amount}"
         sites: "Lugares"
+        together: "Resultado de varios juntos"
       show:
         batches: "Lotes que entraron (de sus facturas y procesos)"
+        together: "Su resultado se registró junto con:"
+        together_reopen: "Quitar el resultado lo quita también de los procesos que salieron junto con este."
         title: "Proceso %{number}"
         input: "Entró: %{state}"
         output: "Salió: %{state}"
@@ -3514,6 +3559,15 @@ es:
           total: "Total de gastos"
           per_pound: "Gasto por libra neta que salió"
           none: "Todavía no hay gastos registrados para este proceso."
+        cost:
+          title: "Costo del café en este proceso"
+          help: "Lo que se pagó por el café que entró, lo que ya traía encima y los gastos de este proceso."
+          coffee: "Se pagó por el café que entró"
+          carried: "Comisión de carreros y procesos anteriores"
+          processing: "Gastos de este proceso"
+          total: "Costo total"
+          per_pound_out: "Por libra neta que salió"
+          per_pound_in: "Por libra neta que entró"
         estimate:
           title: "Lo estimado contra lo real"
           estimated: "Debía salir (%{percent})"
@@ -3583,6 +3637,27 @@ es:
           same: "Lo mismo que lo estimado"
       update:
         success: "Resultado del proceso %{number} registrado: ya está en el inventario."
+    conversion_group_results:
+      new:
+        title: "Resultado de varios procesos juntos"
+        help: "Cuando varios procesos del mismo tipo y del mismo lugar llenan una secadora, su café sale junto: registra un solo resultado y se reparte entre ellos por las libras brutas que entró cada uno."
+        choose: "1. Elige los procesos"
+        no_groups: "No hay dos o más procesos en proceso del mismo tipo y del mismo lugar."
+        pounds_in: "entró %{gross} lb brutas"
+        use: "Usar estos procesos"
+        summary: "2. Lo que entró: %{process} · %{site}"
+        share: "Parte del resultado"
+        total: "Total"
+        averages_help: "Las cifras de abajo son la suma de los procesos; el rendimiento estimado y la humedad al entrar, su promedio según las libras brutas de cada uno."
+        humidity_average: " Humedad al entrar: %{percent}."
+        output_gross: "Libras brutas que salieron en %{state}, de todos juntos"
+        sacks_hint: "Todos los sacos que salieron (al menos uno por proceso). Se resta 1 lb por saco, como en las compras."
+        estimated: "Debía salir entre todos"
+        split_help: "Al guardar, las libras y los sacos se reparten por la parte de cada proceso; la humedad, el daño, la fecha y la bodega son los mismos para todos."
+        submit: "Registrar resultado de todos"
+      create:
+        success: "Resultado registrado juntos: procesos %{numbers}."
+      process_error: "Proceso %{number}: %{message}"
     stocks:
       show:
         title: "Inventario"
@@ -8202,12 +8277,18 @@ es:
               - "Si el insumo no existe, toca «Nuevo insumo»: se crea y queda elegido."
               - "Sube, si quieres, la foto o el PDF de la factura."
               - "Elige la categoría de la inversión, el proveedor, la forma de pago y la cuenta de donde salió el dinero."
+              - "Si el proveedor te los dio al crédito, marca «Al crédito»: ya no pide forma de pago, cuenta ni factura. Elige el interés: «Sin intereses», «Mensual», «Anual» o «Una sola vez», y escribe su tasa (%)."
               - "Toca «Registrar entrada»."
+            formulas:
+              - "Total de la factura = suma de lo que costó cada insumo. Costo por unidad = lo que costó ÷ cantidad."
+              - "Al crédito, interés mensual = capital que se debe × tasa ÷ 100 × días ÷ 30; anual = capital que se debe × tasa ÷ 100 × días ÷ 360; una sola vez = total de la entrada × tasa ÷ 100, desde el día de la entrada. Los días cuentan desde la entrada o el último pago, y cada tramo se redondea a 2 decimales."
             tips:
               - "La inversión no se edita aparte: si algo salió mal, quita la entrada y regístrala de nuevo."
+              - "Al crédito no sale dinero ahora: cada pago al proveedor, desde la entrada, registra su inversión."
             effects:
               - "Insumos: sube «En bodega» y «Disponible»; los insumos por entregar ya se pueden marcar entregados."
-              - "Control financiero: se registra sola una inversión por el total, con su comprobante; el dinero sale de la cuenta elegida (Movimientos y saldo de la cuenta)."
+              - "Control financiero: se registra sola una inversión por el total, con su comprobante; el dinero sale de la cuenta elegida (Movimientos y saldo de la cuenta). Al crédito, no se registra nada hasta que le pagues al proveedor."
+              - "Inicio: al crédito, lo que se debe sale en «Lo que debes» como «Insumos al crédito por pagar» hasta pagarlo completo."
               - "Combustible: cambia el costo promedio con que se calculan los despachos."
           show:
             title: "Entrada de insumos"
@@ -8216,6 +8297,30 @@ es:
               - "«Ver la inversión» la abre en Control financiero."
               - "«Ver la factura» abre la foto o el PDF que se subió."
               - "«Quitar entrada» la saca del inventario junto con su inversión, si lo que trajo no se entregó todavía."
+              - "Al crédito: «Crédito con el proveedor» dice el capital que se debe, el interés a hoy, lo que se debe hoy y lo pagado; «Registrar pago al proveedor» anota un pago y «Quitar» quita el último."
+            formulas:
+              - "Se debe hoy = capital que se debe + interés a hoy. Cada pago va primero al interés que se debe ese día y lo demás baja el capital."
+              - "Interés mensual = capital que se debe × tasa ÷ 100 × días ÷ 30; anual = × días ÷ 360; una sola vez = total de la entrada × tasa ÷ 100. Cada tramo entre pagos se redondea a 2 decimales."
+            tips:
+              - "Una entrada al crédito con pagos no se quita: primero quita sus pagos, del último al primero."
+        supply_credit_payments:
+          form:
+            title: "Pago al proveedor de insumos"
+            summary: "Lo que le pagas al proveedor de una entrada de insumos al crédito. Registra sola su inversión en Control financiero."
+            formulas:
+              - "Cada pago va primero al interés que se debe ese día y lo demás baja el capital. No puede ser más de lo que se debe ese día."
+              - "Interés mensual = capital que se debe × tasa ÷ 100 × días ÷ 30; anual = × días ÷ 360; una sola vez = total de la entrada × tasa ÷ 100."
+            steps:
+              - "Arriba ves lo que se debe hoy; el monto ya viene con eso: cámbialo si pagas una parte."
+              - "Escribe la fecha (no antes de la entrada ni del último pago), la forma de pago y la cuenta de donde sale el dinero."
+              - "Sube, si quieres, la foto del recibo o la factura."
+              - "Toca «Registrar pago»."
+            tips:
+              - "Solo se quita el último pago, desde la entrada; su inversión se quita con él."
+            effects:
+              - "Control financiero: se registra una inversión por el monto, en la categoría de la entrada; el dinero sale de la cuenta elegida."
+              - "Entrada: baja lo que se debe; al llegar a 0 queda «Pagado completo»."
+              - "Inicio: baja «Insumos al crédito por pagar» en «Lo que debes»."
         coffee_batch_closings:
           form:
             title: "Cerrar un lote"
@@ -8240,6 +8345,7 @@ es:
               - "Toca un lote para ver sus facturas y en qué salida o proceso va."
             tips:
               - "Lo normal es armar el lote desde «¿Qué café lleva?» en «Nueva salida» o «Procesar café»; esta pantalla queda para casos especiales."
+              - "Un lote que ya salió en una salida queda cerrado con las libras que lleva, aunque no haya llegado a su límite: ya no sale libre para facturas, salidas ni procesos. Para cambiarlo, primero quítalo de la salida."
           show:
             title: "Lote"
             summary: "Sus libras brutas y netas contra su límite, su valor de compra, sus facturas y procesos con la parte de cada uno y la salida o proceso en que va."
@@ -8783,10 +8889,12 @@ es:
             summary: "El café que pasa de uva a pergamino húmedo y de húmedo a seco, con lo que entró, lo que salió y el rendimiento real de cada proceso."
             formulas:
               - "Rendimiento promedio de un estado = suma de libras brutas que salieron ÷ suma de las que entraron × 100, de los procesos terminados."
+              - "Costo total = lo que se pagó por el café que entró + comisión de carreros y procesos anteriores + gastos de este proceso."
             steps:
               - "Filtra por fecha, estado, etapa o lugar; «En proceso» son los que esperan su resultado."
               - "Toca una fila para ver el proceso y registrar su resultado."
               - "«Procesar café» manda café a procesar."
+              - "«Resultado de varios juntos» registra un solo resultado para varios procesos del mismo tipo y lugar."
           show:
             title: "Proceso"
             summary: "Lo que entró y lo que salió de un proceso, lo estimado contra lo real, la merma y sus gastos."
@@ -8795,6 +8903,7 @@ es:
               - "Merma = libras brutas que entraron − libras brutas que salieron; % = merma ÷ entraron × 100."
               - "Diferencia neta = libras netas que salieron − libras netas que entraron; % = ÷ netas que entraron × 100, con 1 decimal."
               - "Costo por libra del proceso = suma de sus costos ÷ libras netas que salieron. El valor del café que salió = costo del café que entró + costos del proceso."
+              - "Costo total = lo pagado por el café que entró (su parte de cada factura) + comisión de carreros y procesos anteriores + gastos de este proceso. Costo por libra = costo total ÷ libras netas que salieron (o que entraron, si sigue en proceso), con 2 decimales."
             steps:
               - "Si todavía está en proceso, toca «Registrar resultado» y pesa lo que salió."
               - "«Lo que entró contra lo que salió» dice cuántas libras netas más o menos dio el café; también ves el rendimiento real contra el estimado y el promedio de los procesos de ese estado."
@@ -8824,6 +8933,28 @@ es:
               - "Inventario: el café de sus lotes sale de su estado y queda «En proceso» (tarjeta aparte en Inventario y en el kárdex)."
               - "Lotes y facturas: quedan tomados por el proceso y ya no salen libres para salidas."
               - "Inicio: cuenta como proceso abierto en Tareas pendientes; en uva, deja de contar como «Uva sin procesar»."
+        conversion_group_results:
+          form:
+            title: "Resultado de varios juntos"
+            summary: "Un solo resultado para varios procesos del mismo tipo y del mismo lugar que salieron juntos: se pesa todo una vez y se reparte entre ellos."
+            formulas:
+              - "Totales = suma de libras brutas, netas y sacos que entraron en cada proceso."
+              - "Rendimiento estimado y humedad al entrar = promedio de los de cada proceso, pesado por sus libras brutas que entraron."
+              - "Parte de cada proceso = sus libras brutas que entraron ÷ total de brutas que entraron × 100."
+              - "Libras brutas que salen de cada uno = total que salió × su parte, con 2 decimales; el último se lleva lo que sobra del redondeo, así la suma da el total."
+              - "Sacos de cada uno = total de sacos × su parte, enteros hacia abajo; los que faltan van a los de mayor fracción, y cada proceso lleva al menos 1."
+              - "Humedad y daño son los mismos para todos; las libras netas de cada uno se calculan como en «Resultado del proceso»."
+            steps:
+              - "Marca los procesos en proceso que salieron juntos: solo se juntan los del mismo tipo (uva a húmedo o húmedo a seco) y del mismo lugar."
+              - "Toca «Continuar»: ves cada proceso con lo que entró y su parte, y el total."
+              - "Escribe la fecha y hora, las libras brutas que salieron en total, los sacos, la humedad, el daño y la bodega."
+              - "Toca «Registrar resultado»."
+            tips:
+              - "Necesita al menos 2 procesos y al menos un saco por proceso."
+              - "«Quitar el resultado» en cualquiera de ellos lo quita de todos los del grupo."
+            effects:
+              - "Cada proceso queda terminado con su parte del resultado, como si se hubiera registrado uno por uno."
+              - "Inventario: entra al estado nuevo en la bodega elegida, un lote por proceso, cada uno con su costo."
         conversion_results:
           form:
             title: "Resultado del proceso"
@@ -8856,6 +8987,7 @@ es:
               - "Las compras y salidas anuladas no cuentan."
               - "Si hay uva que lleva demasiadas horas sin procesar, sale un aviso con el botón para procesarla."
               - "QQ de compra = libras netas ÷ 125."
+              - "El aviso de uva sin procesar sale solo con uva que tiene libras brutas en la bodega; un sobrante de un conteo sin libras brutas no avisa."
         daily_closes:
           show:
             title: "Cierre diario de comercialización"
@@ -9349,6 +9481,8 @@ es:
               - "Filtra por nombre, finca, tipo o estado: se aplican solos al cambiarlos y la lista se actualiza sin recargar. Quita un filtro con la × de su etiqueta o todos con «Limpiar todo»."
               - "Toca «Abrir» para ver la planilla: períodos de pago, empleados, tareas y gastos."
               - "Toca «Nueva planilla» para crear una."
+            tips:
+              - "Al entrar salen las activas y las por iniciar. Para ver las terminadas o canceladas (el historial), cambia el filtro «Estado» a «Terminada» o a «Todos»."
           show:
             title: "Planilla"
             summary: "Todo de una planilla: sus cuentas arriba y, en pestañas, los períodos de pago, los empleados, sus anticipos, las tareas (por obra) y los gastos."
@@ -9371,6 +9505,7 @@ es:
               - "Un período pagado queda cerrado: su asistencia, latas o tareas ya no se cambian."
               - "Solo se puede quitar el pago del último período."
               - "Costo total de la planilla = lo pagado (bruto) + sus gastos."
+              - "Para seguir con la misma planilla otra semana o más tiempo, toca «Editar» y cambia la fecha de fin (o déjala vacía): salen los períodos nuevos y los ya pagados se quedan como están."
           form:
             title: "Crear o editar una planilla"
             summary: "Una planilla de una finca: su nombre, cómo se paga y cada cuánto."
@@ -9740,6 +9875,7 @@ es:
               - "Solo se puede quitar el último abono, por si se registró mal. Los descontados en planilla se quitan con el pago de la planilla, no aquí."
               - "Después de la fecha límite el interés sigue con la misma tasa; no hay recargo por mora."
               - "Los abonos «Con café» se hicieron desde una compra: dicen de qué compra salieron."
+              - "Los insumos de un préstamo no salen de una cuenta de dinero: salen de la bodega de insumos cuando un administrador los marca entregados (Comercialización → Insumos → «Por entregar», o aquí en «Insumos prestados»). Solo el efectivo sale de la cuenta elegida."
             effects:
               - "Borrar el préstamo (sin abonos): si tenía efectivo con cuenta, el dinero vuelve a la cuenta; sus insumos entregados vuelven a la bodega y los por entregar dejan de deberse."
               - "Quitar un abono: lo que debe la persona sube, y si era en dinero, sale de la cuenta donde entró. Si el préstamo estaba pagado, vuelve a por cobrar."
@@ -9767,6 +9903,7 @@ es:
               - "Al elegir la persona, a la derecha (abajo en el celular) sale su ficha: contacto, lo que debe hoy, su score de pago y sus préstamos por cobrar; si es productor, el café que ha vendido esta temporada."
               - "Bajo el buscador sale lo que le falta a la persona (DNI, dirección…); «Completar datos» lo llena sin salir del préstamo. Solo avisa."
               - "Se puede prestar más insumo del que hay en bodega: queda por entregar."
+              - "Los insumos no se descuentan de una cuenta de dinero: bajan el «Disponible» al guardar y salen de la bodega cuando se marcan entregados."
             effects:
               - "Dinero: el efectivo sale de la cuenta elegida y aparece en Control financiero → Movimientos y en el saldo de la cuenta. Sin cuenta, no mueve dinero en el sistema."
               - "Insumos: cada línea queda «Por entregar» (en Comercialización → Insumos) hasta que un administrador la marque entregada; baja «Disponible» del insumo. Un préstamo con fecha antes del inventario de insumos nace entregado."
@@ -9827,6 +9964,8 @@ es:
             steps:
               - "Busca por nombre, DNI o RTN, o filtra por quienes tienen saldo o préstamos vencidos."
               - "Toca «Detalle» para ver el estado de cuenta completo de la persona."
+            tips:
+              - "Para quitar un abono: toca «Detalle» de la persona, abre el préstamo del abono y, en sus abonos, toca «Quitar» en el último. Solo se quita el último; si el que quieres no es el último, primero quita los que vienen después."
           show:
             title: "Estado de cuenta"
             summary: "Todo lo de una persona: totales, score de pago, sus préstamos y su historial crediticio."
@@ -10369,6 +10508,7 @@ es:
         processing_cost: "el gasto de procesamiento"
         supply_entry: "la entrada de insumos"
         supply_entry_line: "el insumo de la entrada"
+        supply_credit_payment: "el pago al proveedor de insumos"
         supply_exit: "la salida de insumos"
         supply_exit_line: "el insumo de la salida"
         farm_plot: "la parcela"
@@ -10799,6 +10939,9 @@ es:
       supply_entry:
         one: "Entrada de insumos"
         other: "Entradas de insumos"
+      supply_credit_payment:
+        one: "Pago al proveedor de insumos"
+        other: "Pagos al proveedor de insumos"
       supply_entry_line:
         one: "Insumo de la entrada"
         other: "Insumos de la entrada"
@@ -11372,6 +11515,7 @@ es:
         output_damage_percent: "Daño al salir (%)"
         output_ratio: "Proporción neto/bruto al salir"
         output_ratio_source: "De dónde salió la proporción al salir"
+        result_group: "Resultado registrado junto con otros procesos"
         observations: "Observaciones"
         status: "Estado"
         created_by: "Pesó"
@@ -11433,8 +11577,34 @@ es:
         expense: "Inversión"
         expense_id: "Inversión"
         finance_category_id: "Categoría de la inversión"
+        finance_category: "Categoría de la inversión"
         money_account_id: "Cuenta"
         payment_method: "Forma de pago"
+        on_credit: "Al crédito"
+        credit_interest: "Interés del crédito"
+        credit_interest/none: "Sin intereses"
+        credit_interest/monthly: "Mensual"
+        credit_interest/annual: "Anual"
+        credit_interest/once: "Una sola vez"
+        interest_rate: "Tasa de interés (%)"
+        paid_off_on: "Pagado completo el"
+        credit_payments: "Pagos al proveedor"
+        created_by: "Registró"
+        created_by_id: "Registró"
+      supply_credit_payment:
+        supply_entry: "Entrada de insumos"
+        supply_entry_id: "Entrada de insumos"
+        paid_on: "Fecha del pago"
+        amount: "Monto (L)"
+        interest_amount: "A interés"
+        principal_amount: "A capital"
+        payment_method: "Forma de pago"
+        money_account_id: "Cuenta"
+        money_account: "Cuenta"
+        receipt_upload: "Recibo o factura (foto o PDF)"
+        expense: "Inversión"
+        expense_id: "Inversión"
+        observations: "Observaciones"
         created_by: "Registró"
         created_by_id: "Registró"
       supply_exit:
@@ -12264,6 +12434,8 @@ es:
               has_coffee: "La bodega todavía tiene café: trasládalo a otra antes de desactivarla."
         supply_entry:
           delivered: "No se puede quitar: ya se entregó en préstamos lo que trajo de %{supplies}, y la bodega quedaría en negativo."
+          restrict_dependent_destroy:
+            has_many: "No se puede quitar: tiene pagos al proveedor. Quítalos primero, del último al primero."
           attributes:
             lines:
               blank: "faltan: agrega al menos un insumo"
@@ -12329,6 +12501,7 @@ es:
           attributes:
             base:
               lot_sold: "El lote está en una salida vendida: ya no cambia. Para corregirlo, primero anula la venta."
+              lot_shipped: "El lote ya salió en una salida: quedó cerrado con las libras que lleva. Para cambiarlo, primero quítalo de la salida."
               lot_processed: "El lote ya se mandó a procesar con estas libras: no cambia."
               lot_closed: "El lote está cerrado sin salida: reábrelo primero."
               lot_closed_day: "El lote salió en un día cerrado: ya no cambia."
@@ -12343,6 +12516,7 @@ es:
           attributes:
             base:
               lot_sold: "El lote está en una salida vendida: ya no cambia. Para corregirlo, primero anula la venta."
+              lot_shipped: "El lote ya salió en una salida: quedó cerrado con las libras que lleva. Para cambiarlo, primero quítalo de la salida."
               lot_processed: "El lote ya se mandó a procesar con estas libras: no cambia."
               lot_closed: "El lote está cerrado sin salida: reábrelo primero."
               lot_closed_day: "El lote salió en un día cerrado: ya no cambia."
@@ -12782,6 +12956,13 @@ es:
           attributes:
             due_on:
               before_disbursed: "no puede ser antes de la fecha del préstamo"
+        supply_credit_payment:
+          not_on_credit: "Esta entrada no es al crédito: ya se pagó al registrarla."
+          attributes:
+            paid_on:
+              before_last_payment: "no puede ser antes de la fecha de la entrada ni del último pago"
+            amount:
+              over_balance: "es mayor que lo que se debe a esa fecha (%{owed})"
         owner_loan_payment:
           attributes:
             paid_on:
@@ -12830,6 +13011,14 @@ es:
         interest_grace: "Tipo intermediario"
     errors:
       models:
+        conversion_group_result:
+          attributes:
+            base:
+              too_few: "Marca al menos dos procesos para registrar su resultado juntos."
+              not_in_process: "Uno de los procesos ya no está en proceso: vuelve a elegirlos."
+              mixed: "Solo se juntan procesos del mismo tipo y del mismo lugar."
+            output_sacks:
+              fewer_than_processes: "deben ser al menos %{count}, uno por proceso"
         loan_simulation:
           attributes:
             paid_on:

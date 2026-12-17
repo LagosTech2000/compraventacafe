@@ -142,6 +142,7 @@ El primer administrador se crea con `db:seed` leyendo `ADMIN_NAME`,
 | Precio del viaje del transportista: ¿se paga desde una cuenta (movimiento de dinero)? (Ya suma al costo de la salida, Fernando 2026-11-12) | Pago al transportista | Cliente |
 | Huella de personas (2026-11-14): umbral de coincidencia del SDK, 1.5 s entre dedos, el panel lo ve cualquier usuario con sesión, registrar pide un navegador enlazado; firma con huella en recibos, asistencia por huella y huella para entregar préstamos son ideas sin confirmar | Ajustes al lector y al panel | Fernando |
 | Decisiones de implementación, por confirmar (2026-11-13): lotes (factura solo si todas sus compras están en la bodega del lote; anular la factura la saca de sus lotes; lo que falta de una compra sale de lo más viejo); «productores que no venden» deja fuera a los que nunca vendieron; un préstamo con fecha antes del inventario de insumos nace entregado; una fecha de entrega de insumos es la del día en que se marca | Ajustes a lotes, Inicio e insumos | Fernando |
+| Decisión de implementación, por confirmar (2026-12-17): resultado de varios procesos: sacos por residuos mayores con al menos 1 por proceso | Ajustes a procesos | Fernando |
 | Contratos: moneda, cobro, aplicar libras a contratos | Ventas / contratos | Cliente |
 | Reporte exacto que piden el contador y el SAR | Reportería | Cliente |
 | `pg_dump` en Render (versión ≥ 18) | Que el respaldo incluya `base.dump` en producción | Fernando + Render |
@@ -171,7 +172,7 @@ por día sobre saldo, abono a interés y luego capital, score por puntualidad
 (Fernando, 2026-09-28). Fincas fase 1: tipos de planilla, roles y salario propio, asistencia por
 día, quincena 1–15 / 16–fin de mes, obra en partes iguales, latas por día,
 descuento manual a préstamos, gastos con categoría (Fernando, 2026-10-10).
-Cálculo por estado del café (uva con rendimiento,
+Insumos al crédito: interés anual = días ÷ 360 e interés «una sola vez» desde el día de la entrada (Fernando, 2026-12-17). Cálculo por estado del café (uva con rendimiento,
 pergamino con humedad 51 %/12 % y daño), QQ = neto ÷ 125, temporada desde el
 1 de septiembre y anulación de compras (Fernando, 2026-10-10).
 

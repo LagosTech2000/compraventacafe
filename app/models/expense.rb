@@ -22,6 +22,8 @@ class Expense < ApplicationRecord
   # Registered by an entry of the supplies' inventory (Fernando, 2026-11-12):
   # changed or removed only through it.
   has_one :supply_entry, dependent: :restrict_with_error
+  # Or a payment of supplies on credit (Fernando, 2026-12-17).
+  has_one :supply_credit_payment, dependent: :restrict_with_error
   belongs_to :created_by, class_name: "User"
 
   normalizes :payee, :description, :receipt_number, with: ->(value) { value.squish.presence }

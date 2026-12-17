@@ -4,6 +4,10 @@
 # level: a warning after `cherry_warning_hours` (12 at first), critical
 # after `cherry_critical_hours` (24). Its time counts from when it came in
 # (a transferred part keeps its purchase's date).
+#
+# Only cherry that is there (Fernando, 2026-12-17: «solo deben mostrarse los
+# avisos correctos»): a lot without gross pounds is no coffee to process,
+# like the 0.05 net lb a count left from the rounding of old processes.
 class CherryAlert
   LEVELS = %w[warning critical].freeze
 
@@ -18,7 +22,7 @@ class CherryAlert
 
   # The level of a lot of cherry (nil while it is fine, or not cherry).
   def self.level_for(lot, now: Time.current, thresholds: hours)
-    return unless lot.coffee_state == "cherry"
+    return unless lot.coffee_state == "cherry" && lot.gross > CoffeeLots::EPSILON
 
     warning, critical = thresholds
     hours = lot.hours(now)

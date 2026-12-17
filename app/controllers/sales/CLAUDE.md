@@ -117,7 +117,10 @@ contado/crédito, forma de pago) [CONFIRMADO]:
   un lote de uva que lleva **12 horas** sale con aviso y a las **24**,
   urgente; las dos horas se cambian en Configuración del sitio. Sale en el
   Resumen, en Inventario, en el detalle de la uva y en Tareas pendientes
-  del Inicio («Uva sin procesar»), con «Procesar».
+  del Inicio («Uva sin procesar»), con «Procesar». **Solo avisa lo que
+  hay** (Fernando, 2026-12-17: «solo deben mostrarse los avisos
+  correctos»): un lote sin libras brutas no avisa (las 0.05 lb netas que
+  dejó el conteo 7 por el redondeo de procesos viejos).
 - **Conversiones de café** (`CoffeeConversion`, Fernando, 2026-10-25)
   [CONFIRMADO]: uva → pergamino húmedo y húmedo → pergamino seco, en dos
   pasos. Primero se pesan las **libras brutas que entran**: salen de su
@@ -198,6 +201,28 @@ contado/crédito, forma de pago) [CONFIRMADO]:
   salieron) y el **promedio** de los procesos terminados de ese estado
   (`CoffeeConversion.average_yield_percent`), que también sale al mandar a
   procesar. La lista filtra por lugar y tiene el rendimiento real.
+- **Costo del proceso** (Fernando, 2026-12-17: «las facturas que se
+  seleccionan costaron un dinero, lo que se invirtió de dinero más los
+  gastos serían el costo total»): `CoffeeConversion.costs_for` /
+  `#cost` (`Cost`: lo pagado por el café que entró, su parte de cada
+  factura por `CoffeeLots`; comisión de carreros y procesos anteriores;
+  gastos de este proceso; total y por libra neta que salió, o que entró
+  si sigue en proceso). Sale en el detalle («Costo del café en este
+  proceso») y como columna «Costo total» en la lista (calculado una vez
+  para toda la página). No en «Procesar café».
+- **Resultado de varios juntos** (Fernando, 2026-12-17: el cliente anuló
+  los procesos 28–37 y los rehízo en el 0040 para pesarlos juntos):
+  `ConversionGroupResult` (`sales/conversion_group_results`,
+  `/sales/conversions/together`, botón en Procesos para quien puede
+  registrar resultados). Solo **procesos en proceso del mismo tipo y del
+  mismo lugar**, al menos 2. Se pesa el total una vez y se reparte **por
+  las libras brutas que entró cada uno**: brutas con 2 decimales (el
+  último lleva el resto), sacos por residuos mayores con al menos 1 por
+  proceso; humedad, daño, fecha y bodega iguales. Rendimiento estimado y
+  humedad al entrar del resumen = promedio pesado por brutas. Cada
+  proceso queda terminado como si se registrara solo, con el mismo
+  `result_group` (uuid); **«Quitar el resultado» en uno lo quita de todos**
+  (`#result_mates`, `#reopen_with_mates!`), y el detalle lista los otros.
 - **Nueva salida** (cliente, 2026-10-26) [CONFIRMADO]: el botón principal
   del módulo primero pregunta para qué sale el café: **venta** (la salida
   de vehículo), **procesamiento** («Procesar café») o **traslado** entre
@@ -344,7 +369,13 @@ contado/crédito, forma de pago) [CONFIRMADO]:
   de la salida (`CoffeeBatch.sold_editable?`: solo fuera de una solicitud
   o dentro de una tarea de Mantenimiento de datos, `Current.maintenance`,
   que pone `Maintenance::Runner`; políticas de lotes, facturas del lote y
-  lotes de la salida). Valor y comisión salen de las netas que
+  lotes de la salida). **Un lote que salió queda cerrado con las libras
+  que lleva, aunque no llene su límite** (cliente, 2026-12-17: «al salir
+  deberían quedar cerrados con las libras ocupadas»): en una salida, vendida
+  o en camino, (o en un proceso) `CoffeeBatch#room` es 0, no sale en
+  «Facturar compras» y no se le agregan ni quitan facturas o procesos
+  (`lot_shipped`; políticas `open? = !taken?`; el usuario 1 sí). Para
+  cambiarlo, primero se quita de la salida. Valor y comisión salen de las netas que
   tomó contra las de la factura (`NET_SHARE_SQL`). Ver sus facturas pide además ver
   Facturas. **Los lotes van en las salidas en vez de las facturas**: cada
   lote completo a una sola salida, una salida con uno o varios lotes, del
@@ -657,6 +688,23 @@ contado/crédito, forma de pago) [CONFIRMADO]:
     cuenta y la forma de pago se eligen en la entrada); esa inversión no se
     edita ni se borra aparte (`ExpensePolicy#from_supply_entry?`): se quita
     la entrada y se va con ella, solo si lo que trajo no se entregó ya.
+  - **Al crédito** (Fernando, 2026-12-17: cuentas por pagar completas):
+    casilla «Al crédito» en la entrada (`supply_credit_controller.js`):
+    no pide forma de pago, cuenta ni factura, **no registra inversión ni
+    mueve dinero** (`expense_id` vacío); guarda la categoría de la
+    inversión en la entrada (`finance_category_id`). El interés se elige
+    en la entrada: **sin intereses, mensual, anual o una sola vez**
+    (`credit_interest`, `interest_rate`). `SupplyCreditBalance`: interés
+    simple por día sobre el capital que se debe, mensual ÷ 30 y **anual ÷
+    360** (Fernando, 2026-12-17: «por ahora»); una sola
+    vez = total × tasa, desde la entrada. **Cada pago al proveedor**
+    (`SupplyCreditPayment`, `sales/supply_credit_payments`, desde el
+    detalle) va primero al interés y luego al capital, nunca más de lo que
+    se debe, en orden de fecha, y **registra su propia inversión** desde la
+    cuenta elegida (no se edita ni borra aparte); solo se quita el último,
+    con su inversión. Pagada completa: `paid_off_on`. Una entrada con pagos
+    no se quita. El Inicio suma lo que se debe en «Lo que debes»
+    («Insumos al crédito por pagar», `SupplyEntry.credit_owed`).
   - **Los préstamos pueden prestar aunque no haya** (Fernando, 2026-11-13):
     cada insumo del préstamo queda **«Por entregar»** hasta que **un
     administrador lo marca entregado** (`LoanSupply#delivered_on`,

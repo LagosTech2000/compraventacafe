@@ -41,7 +41,8 @@ module Sales
 
     def reopen
       authorize @conversion, :reopen?
-      @conversion.reopen!
+      @conversion.result_mates.each { authorize it, :reopen? }
+      @conversion.reopen_with_mates!
       redirect_back_or_to sales_coffee_conversion_path(@conversion), notice: t(".success")
     end
 

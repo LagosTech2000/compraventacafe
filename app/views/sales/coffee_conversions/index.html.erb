@@ -13,6 +13,9 @@
     <% if policy(ProcessingSite).index? %>
       <%= link_to t(".sites"), sales_processing_sites_path, class: "btn" %>
     <% end %>
+    <% if policy(CoffeeConversion).finish? %>
+      <%= modal_link_to t(".together"), new_sales_conversion_group_result_path, class: "btn" %>
+    <% end %>
     <% if policy(CoffeeConversion).create? %>
       <%= modal_link_to t(".new"), new_sales_coffee_conversion_path, class: "btn btn-primary" %>
     <% end %>

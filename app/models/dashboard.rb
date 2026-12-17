@@ -67,7 +67,9 @@ class Dashboard
       (Debt.new(:haulers, haulers_to_pay.sum(&:balance), [ :trading_haulers_path ]) if can?("trading.haulers")),
       (Debt.new(:payrolls, periods_to_pay.sum { |payroll, period| payroll.calculation(period).gross_total }, [ :farms_root_path ]) if can?("farms.payrolls")),
       (Debt.new(:staff, StaffOverview.new(today:).due_amount, [ :finance_staff_sheet_path ]) if can?("finance.staff")),
-      (Debt.new(:buyer_advances, buyer_advances_balance, [ :sales_buyers_path ]) if can?("sales.buyers"))
+      (Debt.new(:buyer_advances, buyer_advances_balance, [ :sales_buyers_path ]) if can?("sales.buyers")),
+      # Supplies bought on credit (Fernando, 2026-12-17).
+      (Debt.new(:supply_credits, SupplyEntry.visible_to(user).credit_owed(today), [ :sales_supply_stock_path ]) if can?("sales.supplies"))
     ].compact.select { it.amount.positive? }
   end
 

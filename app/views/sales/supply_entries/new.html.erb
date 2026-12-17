@@ -34,7 +34,28 @@
     <p class="text-sm"><%= t(".total") %>: <strong class="text-lg tabular-nums" data-supply-entry-target="total">L 0.00</strong></p>
   </section>
 
-  <div class="grid gap-5 sm:grid-cols-2">
+  <div class="grid gap-5 sm:grid-cols-2" data-controller="supply-credit">
+    <%# On credit (Fernando, 2026-12-17): nothing is paid now; owed to the supplier. %>
+    <div class="sm:col-span-2">
+      <label class="inline-flex items-center gap-2 font-medium">
+        <%= form.check_box :on_credit, data: { supply_credit_target: "checkbox", action: "supply-credit#update" } %>
+        <%= SupplyEntry.human_attribute_name(:on_credit) %>
+      </label>
+      <p class="mt-1 text-xs text-ink-muted"><%= t("sales.supply_entries.credit_fields.on_credit_help") %></p>
+    </div>
+    <div data-supply-credit-target="credit" hidden>
+      <%= form.label :credit_interest, class: "field-label" %>
+      <%= form.select :credit_interest, SupplyEntry::CREDIT_INTERESTS.map { [ SupplyEntry.human_attribute_name("credit_interest/#{it}"), it ] },
+            { selected: @entry.credit_interest || "none" }, class: "field-input",
+            data: { supply_credit_target: "interest", action: "supply-credit#update" } %>
+    </div>
+    <div data-supply-credit-target="rate" hidden>
+      <%= form.label :interest_rate, class: "field-label" %>
+      <%= form.number_field :interest_rate, min: 0.001, max: 99.999, step: 0.001, inputmode: "decimal", required: true, class: "field-input",
+            data: { missing_message: "#{SupplyEntry.human_attribute_name(:interest_rate)} #{t("errors.messages.blank")}" } %>
+      <p class="mt-1 text-xs text-ink-muted" data-supply-credit-target="rateHelp"
+         <% t("sales.supply_entries.credit_fields.rate_help").each do |kind, text| %>data-<%= kind %>="<%= text %>" <% end %>></p>
+    </div>
     <div>
       <%= form.label :received_on, class: "field-label" %>
       <%= form.date_field :received_on, required: true, class: "field-input" %>
@@ -55,7 +76,7 @@
       <%= form.label :receipt_number, class: "field-label" %>
       <%= form.text_field :receipt_number, maxlength: 120, class: "field-input" %>
     </div>
-    <div class="grid gap-5 sm:col-span-2 sm:grid-cols-2" data-controller="money-account"
+    <div class="grid gap-5 sm:col-span-2 sm:grid-cols-2" data-controller="money-account" data-supply-credit-target="cash"
          data-money-account-defaults-value="<%= MoneyAccount.defaults_by_method.to_json %>">
       <div>
         <%= form.label :payment_method, class: "field-label" %>
@@ -64,7 +85,8 @@
       </div>
       <%= render "shared/money_account_field", form:, required: true %>
     </div>
-    <div class="sm:col-span-2">
+    <p class="text-xs text-ink-muted sm:col-span-2" data-supply-credit-target="credit" hidden><%= t("sales.supply_entries.credit_fields.receipt_on_credit") %></p>
+    <div class="sm:col-span-2" data-supply-credit-target="cash">
       <%= form.label :receipt_upload, class: "field-label" %>
       <%= form.file_field :receipt_upload, accept: ExpenseReceipt::SIGNATURES.keys.join(","), class: "field-input py-2",
             data: receipt_input_data %>

@@ -143,8 +143,11 @@ class CoffeeBatch < ApplicationRecord
   def net_weight = totals.net
   def value = totals.value
   def hauler_commission = totals.hauler_commission
-  # Gross pounds still under its limit.
-  def room = gross_limit.to_d - gross_weight
+  # Gross pounds still under its limit. Once it left on a shipment (or went
+  # to a process) it is closed with the pounds it carries, even under its
+  # limit (client, 2026-12-17: «al salir deberían quedar cerrados con las
+  # libras ocupadas aunque el límite no se haya cumplido»).
+  def room = taken? ? 0.to_d : gross_limit.to_d - gross_weight
 
   # Gross pounds its invoices and processes took, without one share (being saved).
   def taken_gross(except: nil)

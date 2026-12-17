@@ -126,7 +126,14 @@
                 <tr id="<%= dom_id(entry) %>">
                   <td class="whitespace-nowrap"><%= l(entry.received_on) %></td>
                   <td><%= entry.summary %></td>
-                  <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(entry.amount) %></td>
+                  <td class="whitespace-nowrap text-right tabular-nums">
+                    <%= format_money(entry.amount) %>
+                    <% if entry.on_credit? %>
+                      <span class="badge <%= entry.credit_paid? ? "badge-success" : "badge-danger" %> block w-fit ml-auto mt-1">
+                        <%= t(entry.credit_paid? ? "sales.supply_entries.credit.list_paid" : "sales.supply_entries.credit.list_owed") %>
+                      </span>
+                    <% end %>
+                  </td>
                   <td><%= entry.payee || "—" %></td>
                   <td><%= entry.receipt_number || "—" %></td>
                   <td class="cell-actions"><%= detail_button sales_supply_entry_path(entry) %></td>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -319,6 +319,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_130000) do
     t.bigint "driver_id"
     t.string "driver_name"
     t.bigint "vehicle_id"
+    t.string "result_group"
     t.index ["created_by_id"], name: "index_coffee_conversions_on_created_by_id"
     t.index ["driver_id"], name: "index_coffee_conversions_on_driver_id"
     t.index ["finished_at"], name: "index_coffee_conversions_on_finished_at"
@@ -326,6 +327,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_130000) do
     t.index ["number"], name: "index_coffee_conversions_on_number", unique: true
     t.index ["output_warehouse_id"], name: "index_coffee_conversions_on_output_warehouse_id"
     t.index ["processing_site_id"], name: "index_coffee_conversions_on_processing_site_id"
+    t.index ["result_group"], name: "index_coffee_conversions_on_result_group"
     t.index ["vehicle_id"], name: "index_coffee_conversions_on_vehicle_id"
     t.index ["voided_by_id"], name: "index_coffee_conversions_on_voided_by_id"
     t.index ["warehouse_id"], name: "index_coffee_conversions_on_warehouse_id"
@@ -1462,18 +1464,42 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_130000) do
     t.index "lower((name)::text)", name: "index_supplies_on_lower_name", unique: true
   end
 
+  create_table "supply_credit_payments", force: :cascade do |t|
+    t.bigint "supply_entry_id", null: false
+    t.date "paid_on", null: false
+    t.decimal "amount", precision: 14, scale: 2, null: false
+    t.decimal "interest_amount", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "principal_amount", precision: 14, scale: 2, default: "0.0", null: false
+    t.string "payment_method", null: false
+    t.bigint "expense_id", null: false
+    t.bigint "created_by_id", null: false
+    t.text "observations"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_supply_credit_payments_on_created_by_id"
+    t.index ["expense_id"], name: "index_supply_credit_payments_on_expense_id", unique: true
+    t.index ["paid_on"], name: "index_supply_credit_payments_on_paid_on"
+    t.index ["supply_entry_id"], name: "index_supply_credit_payments_on_supply_entry_id"
+  end
+
   create_table "supply_entries", force: :cascade do |t|
     t.decimal "amount", precision: 14, scale: 2, null: false
     t.date "received_on", null: false
     t.string "payee"
     t.string "receipt_number"
     t.text "observations"
-    t.bigint "expense_id", null: false
+    t.bigint "expense_id"
     t.bigint "created_by_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "on_credit", default: false, null: false
+    t.string "credit_interest"
+    t.decimal "interest_rate", precision: 7, scale: 3
+    t.bigint "finance_category_id"
+    t.date "paid_off_on"
     t.index ["created_by_id"], name: "index_supply_entries_on_created_by_id"
     t.index ["expense_id"], name: "index_supply_entries_on_expense_id", unique: true
+    t.index ["finance_category_id"], name: "index_supply_entries_on_finance_category_id"
     t.index ["received_on"], name: "index_supply_entries_on_received_on"
   end
 
@@ -1802,7 +1828,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_130000) do
   add_foreign_key "stock_counts", "users", column: "created_by_id"
   add_foreign_key "stock_counts", "users", column: "voided_by_id"
   add_foreign_key "stock_counts", "warehouses"
+  add_foreign_key "supply_credit_payments", "expenses"
+  add_foreign_key "supply_credit_payments", "supply_entries"
+  add_foreign_key "supply_credit_payments", "users", column: "created_by_id"
   add_foreign_key "supply_entries", "expenses"
+  add_foreign_key "supply_entries", "finance_categories"
   add_foreign_key "supply_entries", "users", column: "created_by_id"
   add_foreign_key "supply_entry_lines", "supplies"
   add_foreign_key "supply_entry_lines", "supply_entries"

@@ -203,7 +203,10 @@ Rails.application.routes.draw do
     # what is still to deliver and the catalog (from Préstamos).
     scope "supplies" do
       get "/", to: "supply_stocks#show", as: :supply_stock
-      resources :supply_entries, path: "entries", only: %i[ new create show destroy ]
+      resources :supply_entries, path: "entries", only: %i[ new create show destroy ] do
+        # Payments to the supplier of an entry on credit (Fernando, 2026-12-17).
+        resources :credit_payments, only: %i[ new create destroy ], controller: "supply_credit_payments"
+      end
       resources :supply_deliveries, path: "deliveries", only: %i[ index update destroy ]
       resources :supply_exits, path: "exits", only: %i[ index new create show destroy ]
       resources :supplies, path: "catalog", only: %i[ index new create edit update ]
@@ -216,6 +219,8 @@ Rails.application.routes.draw do
     # Why its net pounds and sacks are not the expected ones (administrators).
     get "stock/:coffee_state/check", to: "stock_checks#show", as: :stock_check,
                                      constraints: { coffee_state: /cherry|wet_parchment|dry_parchment/ }
+    # One result for several processes of the same kind and place (client, 2026-12-17).
+    resource :conversion_group_result, only: %i[ new create ], path: "conversions/together"
     # Coffee converted to the next state: weighed first, its result later.
     resources :coffee_conversions, path: "conversions", only: %i[ index show new create ] do
       member do

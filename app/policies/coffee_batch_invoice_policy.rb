@@ -14,6 +14,8 @@ class CoffeeBatchInvoicePolicy < ApplicationPolicy
   private
     def reads_invoices? = user.can?("trading.invoices", :read)
     def batch = record.is_a?(CoffeeBatchInvoice) ? record.coffee_batch : nil
-    # A lot that went to be processed keeps its invoices (Fernando, 2026-11-16).
-    def open? = unlocked? || !batch&.processed? && !batch&.shipment&.sold?
+    # A lot that went to be processed keeps its invoices (Fernando,
+    # 2026-11-16); one on a shipment too, sold or not (client, 2026-12-17:
+    # it is closed with the pounds it carries).
+    def open? = unlocked? || !batch&.taken?
 end

@@ -22,7 +22,7 @@ class CoffeeConversion < ApplicationRecord
   include OwnedRecord
   include LiveUpdates
   include DayLock
-  locks_day :weighed_at, free: %w[finished_at finished_by_id output_gross_weight output_net_weight output_ratio output_ratio_source output_sacks output_tare output_humidity_percent output_damage_percent output_warehouse_id]
+  locks_day :weighed_at, free: %w[finished_at finished_by_id output_gross_weight output_net_weight output_ratio output_ratio_source output_sacks output_tare output_humidity_percent output_damage_percent output_warehouse_id result_group]
   locks_day :finished_at
   live_updates :sales
 
@@ -207,6 +207,31 @@ class CoffeeConversion < ApplicationRecord
 
   def costs_total = processing_costs.sum(:amount)
 
+  # What the coffee being processed cost (David, 2026-12-17: «el costo
+  # total del café que se está procesando»; Fernando: «lo que se invirtió
+  # de dinero más los gastos»): what was paid to the producers for the
+  # coffee that went in, what that coffee already carried (haulers'
+  # commission, costs of earlier processes) and its processing costs.
+  Cost = Data.define(:coffee, :carried, :processing, :pounds) do
+    def total = coffee + carried + processing
+    # Per net pound: of what came out once finished, else of what went in.
+    def per_pound = pounds.to_d.positive? ? (total / pounds).round(2) : nil
+  end
+
+  # { conversion id => Cost }, replaying the lots once.
+  def self.costs_for(conversions, lots: CoffeeLots.new)
+    conversions = conversions.to_a
+    processing = ProcessingCost.where(coffee_conversion_id: conversions.map(&:id)).group(:coffee_conversion_id).sum(:amount)
+    conversions.reject(&:voided?).to_h do |conversion|
+      taken = lots.portions_for(conversion)
+      [ conversion.id, Cost.new(coffee: taken.sum(0.to_d, &:purchase_value).round(2), carried: taken.sum(0.to_d, &:costs).round(2),
+                                processing: processing.fetch(conversion.id, 0).to_d,
+                                pounds: conversion.finished? ? conversion.output_net_weight : conversion.input_net_weight) ]
+    end
+  end
+
+  def cost = self.class.costs_for([ self ])[id]
+
   # Lempiras of processing per net pound that came out.
   def cost_per_output_pound = output_net_weight.to_d.positive? && costs_total.positive? ? (costs_total / output_net_weight).round(2) : nil
 
@@ -240,6 +265,16 @@ class CoffeeConversion < ApplicationRecord
     @batch_ids = Array(ids).compact_blank.map(&:to_i).uniq
   end
 
+  # The processes whose result was registered together with this one
+  # (ConversionGroupResult), itself included; just itself otherwise.
+  def result_mates = result_group ? self.class.where(result_group:).order(:number).to_a : [ self ]
+
+  # Takes the result off: back to in process. One registered together with
+  # others takes theirs off too (they were weighed as one).
+  def reopen_with_mates!
+    transaction { result_mates.each(&:reopen!) }
+  end
+
   # Takes the result off: back to in process.
   def reopen!
     raise ActiveRecord::RecordInvalid, tap { errors.add(:base, :not_finished) } unless finished?
@@ -248,7 +283,7 @@ class CoffeeConversion < ApplicationRecord
 
     self.finishing = false
     update!(finished_at: nil, finished_by: nil, output_warehouse: nil, output_gross_weight: nil, output_net_weight: nil, output_ratio: nil, output_ratio_source: nil,
-            output_sacks: nil, output_tare: nil, output_humidity_percent: nil, output_damage_percent: nil)
+            output_sacks: nil, output_tare: nil, output_humidity_percent: nil, output_damage_percent: nil, result_group: nil)
   end
 
   private

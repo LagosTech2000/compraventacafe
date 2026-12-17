@@ -47,7 +47,7 @@ module Trading
 
     private
       # The lots an invoice can go in from here (Fernando, 2026-11-13): the
-      # user's, with room under their limit, neither sold nor processed;
+      # user's, with room under their limit, on no shipment or process;
       # nothing when they can't add invoices to lots.
       def load_batches
         @batches = []
@@ -57,7 +57,7 @@ module Trading
         return unless policy(CoffeeBatchInvoice.new).create?
 
         lots = policy_scope(CoffeeBatch).includes(:warehouse, :shipment).newest_first.to_a
-        lots.reject! { it.shipment&.sold? || it.processed? || it.closed? }
+        lots.reject! { it.taken? || it.closed? }
         totals = CoffeeBatch::Totals.by_batch(lots.map(&:id))
         @batches = lots.filter_map do |lot|
           room = lot.gross_limit.to_d - totals.fetch(lot.id, CoffeeBatch::Totals.zero).gross

@@ -97,6 +97,8 @@ class CoffeeBatchConversion < ApplicationRecord
 
     def lot_open
       errors.add(:base, :lot_sold) if coffee_batch&.shipment&.sold? && !CoffeeBatch.sold_editable?
+      # On a shipment it is closed with the pounds it carries (client, 2026-12-17).
+      errors.add(:base, :lot_shipped) if coffee_batch&.shipment && !coffee_batch.shipment.sold? && !Current.unlocked?
       # Its coffee went to be processed with these pounds (Fernando, 2026-11-16).
       errors.add(:base, :lot_processed) if coffee_batch&.processed?
       # Its shipment or process is of a closed day (BusinessDayClose).

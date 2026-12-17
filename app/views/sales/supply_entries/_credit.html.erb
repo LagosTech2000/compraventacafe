@@ -1,0 +1,72 @@
+<%# An entry on credit (Fernando, 2026-12-17): what is owed to the supplier
+    today, its interest, and the payments, each with its investment. %>
+<% balance = entry.credit_balance %>
+<section class="mt-4 panel p-4 space-y-4" aria-labelledby="supply-entry-credit" data-supply-entry-credit>
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2 id="supply-entry-credit" class="text-lg font-semibold"><%= t(".title") %></h2>
+      <p class="text-sm text-ink-muted">
+        <%= t(".interest") %>:
+        <%= entry.charges_interest? ? t(".interest_value", kind: entry.human_credit_interest, rate: number_with_precision(entry.interest_rate, precision: 3, strip_insignificant_zeros: true)) : t(".no_interest") %>
+        · <%= SupplyEntry.human_attribute_name(:finance_category_id) %>: <%= entry.finance_category&.full_name || "—" %>
+      </p>
+    </div>
+    <% if !entry.credit_paid? && policy(SupplyCreditPayment).create? %>
+      <%= modal_link_to t(".new_payment"), new_sales_supply_entry_credit_payment_path(entry), class: "btn btn-primary" %>
+    <% end %>
+  </div>
+
+  <% if entry.credit_paid? %>
+    <p class="flash-notice"><%= t(".paid_off", date: l(entry.paid_off_on, format: :long)) %></p>
+  <% end %>
+
+  <dl class="grid gap-3 sm:grid-cols-4">
+    <% { principal_owed: balance.principal_owed, interest_owed: balance.interest_owed,
+         total_owed: balance.total_owed, paid: balance.principal_paid + balance.interest_paid }.each do |key, amount| %>
+      <div class="stat"><dt class="text-xs text-ink-muted"><%= t(".#{key}") %></dt><dd class="text-lg font-semibold tabular-nums"><%= format_money(amount) %></dd></div>
+    <% end %>
+  </dl>
+
+  <h3 class="font-semibold"><%= t(".payments") %></h3>
+  <% if entry.credit_payments.any? %>
+    <div class="overflow-x-auto">
+      <table class="data-table data-table-compact" data-controller="table-sort" data-supply-credit-payments>
+        <thead>
+          <tr>
+            <th><%= SupplyCreditPayment.human_attribute_name(:paid_on) %></th>
+            <th class="text-right"><%= SupplyCreditPayment.human_attribute_name(:amount) %></th>
+            <th class="text-right"><%= SupplyCreditPayment.human_attribute_name(:interest_amount) %></th>
+            <th class="text-right"><%= SupplyCreditPayment.human_attribute_name(:principal_amount) %></th>
+            <th><%= SupplyCreditPayment.human_attribute_name(:money_account) %></th>
+            <th class="cell-actions" data-sort="false"><span class="sr-only"><%= t("sales.shipments.table.actions") %></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% last = entry.credit_payments.last %>
+          <% entry.credit_payments.each do |payment| %>
+            <tr id="<%= dom_id(payment) %>">
+              <td class="whitespace-nowrap"><%= l(payment.paid_on) %></td>
+              <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(payment.amount) %></td>
+              <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(payment.interest_amount) %></td>
+              <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(payment.principal_amount) %></td>
+              <td><%= payment.expense.money_account&.name || "—" %> · <%= payment.human_payment_method %></td>
+              <td class="cell-actions">
+                <div class="flex flex-wrap justify-end gap-2">
+                  <% if policy(payment.expense).show? %>
+                    <%= page_link_to t(".see_investment"), finance_investment_path(payment.expense), class: "btn btn-sm" %>
+                  <% end %>
+                  <% if payment == last && policy(payment).destroy? %>
+                    <%= button_to t(".remove"), sales_supply_entry_credit_payment_path(entry, payment), method: :delete, class: "btn btn-sm",
+                          form: { data: { turbo_confirm: t(".confirm_remove") } } %>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="empty-state"><%= t(".no_payments") %></p>
+  <% end %>
+</section>

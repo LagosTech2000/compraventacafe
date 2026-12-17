@@ -43,6 +43,7 @@ El único lugar donde vive el español es `config/locales/es.yml`.
 | Cierre del día (todo el negocio, con candado) / día cerrado | `BusinessDayClose` (`administration/day_closes`) / `DayLock` (`locks_day`) |
 | Préstamo / abono | `Loan` / `LoanPayment` |
 | Insumo / insumo del préstamo / entrada de insumos (con sus líneas) / inventario de insumos | `Supply` / `LoanSupply` / `SupplyEntry` + `SupplyEntryLine` / `SupplyStock` |
+| Entrada de insumos al crédito / pago al proveedor / lo que se debe | `SupplyEntry#on_credit` (`credit_interest`: `none` / `monthly` / `annual` / `once`, `interest_rate`) / `SupplyCreditPayment` / `SupplyCreditBalance` |
 | Insumo entregado / por entregar (del préstamo) | `LoanSupply#delivered_on`, `delivered_by` (`sales/supply_deliveries`) |
 | Salida de insumos (venta por aparte / uso del negocio) y sus líneas | `SupplyExit` (`kind`: `sale` / `business_use`, `sales/supply_exits`) + `SupplyExitLine`; en el libro, `supply_sales` |
 | Insumo de la empresa (combustible, aceite: no se presta) / despacho a un vehículo / pantalla «Combustible» | `Supply#business_use` / `SupplyExit` «Uso del negocio» con `vehicle_id` (y `purchase_id` opcional; `SupplyExit.dispatches`) / `sales/fuel_dispatches#show` (`FuelDispatchFilter`) |
@@ -132,6 +133,7 @@ El único lugar donde vive el español es `config/locales/es.yml`.
 | Arqueo de caja | `CashCount` (`finance/cash_counts`) |
 | Lo que debes y lo que te deben (Inicio) | `Dashboard#owed_by_business` / `#owed_to_business` |
 | Proceso de café («Procesar café»: uva → húmedo, húmedo → seco; antes «conversión») / en proceso / resultado | `CoffeeConversion` (`sales/coffee_conversions`, `ConversionResultsController`) / `in_process` / `output_*` |
+| Resultado de varios procesos juntos / grupo / costo del proceso | `ConversionGroupResult` (`sales/conversion_group_results`) / `CoffeeConversion#result_group` / `CoffeeConversion#cost` (`Cost`) |
 | Lugar de procesamiento / rendimiento estimado / merma | `ProcessingSite` (`sales/processing_sites`) / `CoffeeConversion#estimated_yield_percent` / `#shrink_weight` |
 | Gasto de procesamiento (monto total / por libra / por quintal) | `ProcessingCost` (`pricing`: `total` / `per_pound` / `per_quintal`; `weight_side`, `weight_kind`, `quintal_pounds`) |
 | Cierre de comercialización | `SalesDailyClose` |

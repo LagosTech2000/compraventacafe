@@ -1,5 +1,6 @@
 <%# Processes (coffee conversions): the list, and a site's processes.
     `sorting` (filter + frame) sorts on the server. %>
+<% costs = CoffeeConversion.costs_for(conversions) %>
 <div class="mt-6 @container">
   <ul class="space-y-3 @3xl:hidden">
     <% conversions.each do |conversion| %>
@@ -22,6 +23,9 @@
             <%= t("sales.coffee_conversions.index.card_difference", pounds: signed_pounds(conversion.net_difference)) %>
           </p>
         <% end %>
+        <% if (cost = costs[conversion.id]) %>
+          <p class="text-xs tabular-nums text-ink-muted"><%= t("sales.coffee_conversions.index.card_cost", amount: format_money(cost.total)) %></p>
+        <% end %>
         <div class="mt-3 flex justify-end"><%= detail_button sales_coffee_conversion_path(conversion) %></div>
       </li>
     <% end %>
@@ -38,6 +42,7 @@
           <%= sort_th t("sales.coffee_conversions.index.columns.output_gross"), :output_gross, sorting, class: "text-right" %>
           <%= sort_th t("sales.coffee_conversions.index.columns.yield"), :yield, sorting, class: "text-right" %>
           <%= sort_th t("sales.coffee_conversions.index.columns.net_difference"), :net_difference, sorting, class: "text-right" %>
+          <th class="text-right"><%= t("sales.coffee_conversions.index.columns.cost") %></th>
           <%= sort_th CoffeeConversion.human_attribute_name(:status), :status, sorting %>
           <th class="cell-actions"><span class="sr-only"><%= t("sales.shipments.table.actions") %></span></th>
         </tr>
@@ -56,6 +61,7 @@
             <td class="whitespace-nowrap text-right tabular-nums"><%= conversion.output_gross_weight ? format_pounds(conversion.output_gross_weight) : "—" %></td>
             <td class="whitespace-nowrap text-right tabular-nums"><%= conversion.output_yield_percent ? format_percent(conversion.output_yield_percent) : "—" %></td>
             <td class="whitespace-nowrap text-right tabular-nums <%= "text-danger" if conversion.net_difference&.negative? %>"><%= conversion.net_difference ? signed_pounds(conversion.net_difference) : "—" %></td>
+            <td class="whitespace-nowrap text-right tabular-nums"><%= (cost = costs[conversion.id]) ? format_money(cost.total) : "—" %></td>
             <td><%= render "sales/coffee_conversions/status", conversion: %></td>
             <td class="cell-actions"><%= detail_button sales_coffee_conversion_path(conversion) %></td>
           </tr>

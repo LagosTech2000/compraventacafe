@@ -23,7 +23,7 @@ class ExpensePolicy < ApplicationPolicy
   end
 
   private
-    def from_supply_entry? = record.is_a?(Expense) && record.supply_entry.present?
+    def from_supply_entry? = record.is_a?(Expense) && (record.supply_entry.present? || record.supply_credit_payment.present?)
 
     def permission_key
       record.is_a?(Expense) ? self.class.permission_key_for(record.kind) : super
