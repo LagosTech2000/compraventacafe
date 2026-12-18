@@ -1669,6 +1669,7 @@ a.bank-card:focus-visible {
 .assistant-body { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .assistant-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;

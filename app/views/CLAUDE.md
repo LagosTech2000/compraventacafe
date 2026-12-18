@@ -122,6 +122,12 @@ a "el español solo vive en `es.yml`".
 - **Filtros en celular**: se pliegan si no hay ninguno activo
   (`collapsible_filters_controller.js`); "activo" = distinto del valor por
   defecto.
+- **Nada se sale del ancho en celular** (Fernando, 2026-12-18): una
+  rejilla lleva `grid-cols-1` en angosto (sin él, la columna crece con un
+  nombre largo y `truncate` no corta); una fila de botones lleva
+  `flex-wrap`; un monto no se parte (`whitespace-nowrap`); una tabla va en
+  una caja con `overflow-x-auto`. `spec/system/mobile_width_spec.rb` abre
+  cada pantalla a 390 px y falla si alguna es más ancha.
 - **Orden**: toda lista muestra primero lo más reciente (`newest_first`,
   definido en `ApplicationRecord`; compras por fecha y hora de compra, facturas por
   número). Las listas desplegables y el buscador de productor, que sirven para

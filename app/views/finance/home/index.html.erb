@@ -95,7 +95,7 @@
     </div>
   </dl>
 
-  <div class="mt-4 grid gap-4 lg:grid-cols-2">
+  <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
     <section class="panel p-4" aria-labelledby="finance-by-source">
       <h3 id="finance-by-source" class="font-semibold"><%= t(".by_source") %></h3>
       <p class="text-xs text-ink-muted"><%= t(".by_source_help") %></p>
@@ -115,7 +115,7 @@
 </section>
 <% end %>
 
-<div class="grid gap-4 lg:grid-cols-2">
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
   <% if budget %>
   <section class="panel p-4" aria-labelledby="finance-budget">
     <div class="flex flex-wrap items-baseline justify-between gap-3">

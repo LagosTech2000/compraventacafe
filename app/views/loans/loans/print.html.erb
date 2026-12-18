@@ -26,7 +26,8 @@
     <p class="mt-3 text-sm text-ink-muted"><%= t(".truncated", count: Loans::LoansController::PRINT_LIMIT) %></p>
   <% end %>
 
-  <table class="data-table data-table-compact mt-4 w-full" data-print-loans>
+  <div class="mt-4 overflow-x-auto print:overflow-visible">
+  <table class="data-table data-table-compact w-full" data-print-loans>
     <thead>
       <tr>
         <th><%= t("loans.loans.table.number") %></th>
@@ -68,4 +69,5 @@
       </tr>
     </tfoot>
   </table>
+  </div>
 </article>
