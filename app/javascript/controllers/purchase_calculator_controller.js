@@ -114,7 +114,8 @@ export default class extends Controller {
     const money = (value) => price > 0 ? `L ${this.pounds.format(Math.round(value * price * 100) / 100)}` : "—"
 
     this.show(this.pounds.format(sacks), this.pounds.format(tare), this.pounds.format(damage), money(damage),
-              this.pounds.format(net), this.pounds.format(quintals), money(net), net)
+              this.pounds.format(net), this.pounds.format(quintals), money(net), net,
+              price > 0 ? (Math.round(net * price * 100) / 100).toFixed(2) : "")
   }
 
   // Share of the weight after tare that counts, or null while incomplete.
@@ -180,7 +181,8 @@ export default class extends Controller {
 
   // `netWeight` (a number, or null while incomplete) goes out in a
   // "purchase-calculator:calculated" event: the hauler's commission follows it.
-  show(sacks, tare, damage, damageAmount, net, quintals, total, netWeight = null) {
+  // amount: the total as a number, for «Revisar antes de guardar» (payment_review_controller.js).
+  show(sacks, tare, damage, damageAmount, net, quintals, total, netWeight = null, amount = "") {
     this.dispatch("calculated", { detail: { netWeight } })
     this.sacksTarget.textContent = sacks
     this.tareTarget.textContent = tare
@@ -189,5 +191,6 @@ export default class extends Controller {
     this.netWeightTarget.textContent = net
     this.quintalsTarget.textContent = quintals
     this.totalTarget.textContent = total
+    this.totalTarget.dataset.amount = amount
   }
 }

@@ -6,6 +6,7 @@
     <div>
       <h2 id="supply-entry-credit" class="text-lg font-semibold"><%= t(".title") %></h2>
       <p class="text-sm text-ink-muted">
+        <% if entry.credit_supplier %><%= entry.credit_supplier.name %> · <% end %>
         <%= t(".interest") %>:
         <%= entry.charges_interest? ? t(".interest_value", kind: entry.human_credit_interest, rate: number_with_precision(entry.interest_rate, precision: 3, strip_insignificant_zeros: true)) : t(".no_interest") %>
         · <%= SupplyEntry.human_attribute_name(:finance_category_id) %>: <%= entry.finance_category&.full_name || "—" %>
@@ -20,7 +21,7 @@
     <p class="flash-notice"><%= t(".paid_off", date: l(entry.paid_off_on, format: :long)) %></p>
   <% end %>
 
-  <dl class="grid gap-3 sm:grid-cols-4">
+  <dl class="grid grid-cols-1 gap-3 sm:grid-cols-4">
     <% { principal_owed: balance.principal_owed, interest_owed: balance.interest_owed,
          total_owed: balance.total_owed, paid: balance.principal_paid + balance.interest_paid }.each do |key, amount| %>
       <div class="stat"><dt class="text-xs text-ink-muted"><%= t(".#{key}") %></dt><dd class="text-lg font-semibold tabular-nums"><%= format_money(amount) %></dd></div>

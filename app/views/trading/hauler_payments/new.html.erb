@@ -15,14 +15,16 @@
 </dl>
 
 <%= form_with model: @payment, url: trading_hauler_payments_path(@hauler), class: form_surface_class("mt-6 space-y-6"),
-      data: { controller: "form-validation" } do |form| %>
+      data: { controller: "form-validation payment-review", action: "submit->payment-review#review",
+              payment_review_balances_value: account_balances_for_review.to_json,
+              payment_review_document_balance_value: @hauler.balance.to_f } do |form| %>
   <%= render "shared/form_errors", record: @payment %>
 
   <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-controller="money-account" data-money-account-defaults-value="<%= MoneyAccount.defaults_by_method.to_json %>">
     <div>
       <%= form.label :amount, class: "field-label" %>
       <%= form.number_field :amount, required: true, min: 0.01, max: ([ @hauler.balance, 0.01 ].max), step: 0.01, inputmode: "decimal",
-            autofocus: true, class: "field-input text-lg" %>
+            autofocus: true, class: "field-input text-lg", data: { payment_review_target: "amount" } %>
       <p class="mt-1 text-xs text-ink-muted"><%= t(".amount_help") %></p>
     </div>
     <div>
@@ -47,4 +49,5 @@
     <%= form.submit t(".submit"), class: "btn btn-primary" %>
     <%= cancel_button trading_hauler_path(@hauler) %>
   </div>
+  <%= render "shared/payment_review", document: t(".review_document", hauler: @hauler.full_name) %>
 <% end %>

@@ -46,8 +46,12 @@ RSpec.configure do |config|
 end
 
 module SystemHelpers
+  # The satisfaction survey (from SatisfactionResponse::STARTS_ON) opens on
+  # its own over an administrator's lists: it is postponed for the day, so
+  # it does not cover the screen under test.
   def sign_in_as(user)
     SpecOwner.user = user
+    user.update_columns(survey_postponed_on: Time.zone.today)
     visit new_session_path
     fill_in "email_address", with: user.email_address
     fill_in "password", with: AuthenticationHelpers::PASSWORD

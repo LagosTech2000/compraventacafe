@@ -25,6 +25,7 @@ RSpec.describe "Invoice payments", type: :system do
     fill_in "invoice_amount", with: "1000"
     select "Efectivo", from: "invoice_payment_method"
     click_button "Crear factura"
+    within("[data-payment-review-dialog]") { click_button "Confirmar y guardar" }
 
     expect(page).to have_text("Factura creada.")
     expect(page).to have_css("article", text: "Pago parcial")
@@ -45,6 +46,7 @@ RSpec.describe "Invoice payments", type: :system do
       expect(page).to have_css("h1", text: "Abono a la factura de compra de café #{invoice.display_number}")
       select "Transferencia", from: "invoice_payment_payment_method"
       click_button "Registrar abono"
+      within("[data-payment-review-dialog]") { click_button "Confirmar y guardar" }
     end
 
     expect(page).to have_text("Abono registrado.")
@@ -53,6 +55,7 @@ RSpec.describe "Invoice payments", type: :system do
     visit new_trading_invoice_payment_path(invoice)
     select "Efectivo", from: "invoice_payment_payment_method"
     click_button "Registrar pago"
+    within("[data-payment-review-dialog]") { click_button "Confirmar y guardar" }
     expect(page).to have_text("Pago registrado: la factura quedó cancelada.")
     expect(page).to have_text("Recibo de pago", wait: 5)
     expect(invoice.reload.payment_status).to eq("paid")

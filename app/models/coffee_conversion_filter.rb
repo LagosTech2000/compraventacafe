@@ -16,7 +16,9 @@ class CoffeeConversionFilter < ListFilter
         net_difference: "(coffee_conversions.output_net_weight - coffee_conversions.input_net_weight)",
         processing_site: { sql: text("processing_sites.name"), joins: :processing_site },
         yield: "(coffee_conversions.output_gross_weight / NULLIF(coffee_conversions.input_gross_weight, 0))",
-        status: %w[coffee_conversions.voided_at coffee_conversions.finished_at]
+        status: %w[coffee_conversions.voided_at coffee_conversions.finished_at],
+        # Computed (Fernando, 2026-12-17): the filtered processes' costs at once, then sorted in Ruby.
+        cost: { ruby: ->(conversion) { conversion.listed_cost } }
 
   def apply(scope)
     scope = scope.where(weighed_at: from.in_time_zone.beginning_of_day..) if from
@@ -30,4 +32,14 @@ class CoffeeConversionFilter < ListFilter
     end
     scope.includes(:created_by, :processing_site).newest_first
   end
+
+  private
+    def sorted(scope)
+      return super unless sort == "cost"
+
+      records = scope.to_a
+      costs = CoffeeConversion.costs_for(records)
+      records.each { it.listed_cost = costs[it.id]&.total }
+      super(records)
+    end
 end

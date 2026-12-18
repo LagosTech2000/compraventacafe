@@ -30,8 +30,8 @@
         <dl class="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
           <div><dt class="text-xs text-ink-muted"><%= t("trading.purchases.table.net") %></dt><dd class="tabular-nums"><%= format_pounds(purchase.net_weight) %></dd></div>
           <div><dt class="text-xs text-ink-muted"><%= t("trading.purchases.table.quintals") %></dt><dd class="tabular-nums"><%= format_pounds(purchase.quintals) %></dd></div>
-          <div><dt class="text-xs text-ink-muted"><%= t("trading.purchases.table.price") %></dt><dd class="tabular-nums"><%= format_money(purchase.price_per_pound) %></dd></div>
-          <div><dt class="text-xs text-ink-muted"><%= Purchase.human_attribute_name(:total) %></dt><dd class="font-semibold tabular-nums"><%= format_money(purchase.total) %></dd></div>
+          <div><dt class="text-xs text-ink-muted"><%= t("trading.purchases.table.price") %></dt><dd class="tabular-nums"><%= purchase_price(purchase) %></dd></div>
+          <div><dt class="text-xs text-ink-muted"><%= Purchase.human_attribute_name(:total) %></dt><dd class="font-semibold tabular-nums"><%= purchase_total(purchase) %></dd></div>
         </dl>
         <p class="mt-2 text-sm"><%= render "trading/purchases/invoice_state", purchase: purchase %></p>
       </li>
@@ -73,8 +73,8 @@
             <td class="hidden whitespace-nowrap text-right tabular-nums @5xl:table-cell"><%= purchase.cherry? ? "—" : format_pounds(purchase.humidity_percent) %></td>
             <td class="whitespace-nowrap text-right tabular-nums"><%= format_pounds(purchase.net_weight) %></td>
             <td class="whitespace-nowrap text-right tabular-nums"><%= format_pounds(purchase.quintals) %></td>
-            <td class="hidden whitespace-nowrap text-right tabular-nums @5xl:table-cell"><%= format_money(purchase.price_per_pound) %></td>
-            <td class="whitespace-nowrap text-right font-medium tabular-nums"><%= format_money(purchase.total) %></td>
+            <td class="hidden whitespace-nowrap text-right tabular-nums @5xl:table-cell"><%= purchase_price(purchase) %></td>
+            <td class="whitespace-nowrap text-right font-medium tabular-nums"><%= purchase_total(purchase) %></td>
             <td><%= render "trading/purchases/invoice_state", purchase: purchase %></td>
             <td class="cell-actions">
               <div class="flex justify-end gap-2">

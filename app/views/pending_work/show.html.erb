@@ -37,6 +37,9 @@
               <span class="block text-xs text-ink-muted">
                 <%= t(".groups.uninvoiced.detail", count: group.purchases_count, since: l(group.since.to_date, format: :short)) %>
               </span>
+              <% if group.unpriced.positive? %>
+                <span class="block text-xs font-medium text-warning" data-unpriced><%= t(".groups.uninvoiced.unpriced", count: group.unpriced) %></span>
+              <% end %>
             </span>
             <span class="flex items-center gap-3">
               <span class="font-semibold tabular-nums"><%= format_money(group.total) %></span>

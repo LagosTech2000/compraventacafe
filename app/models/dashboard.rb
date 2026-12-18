@@ -94,20 +94,23 @@ class Dashboard
     shipments_in_transit: "sales.shipments", unsold_shipments: "sales.shipments", unpaid_sales: "sales.sales",
     cherry_waiting: "sales.stock", open_conversions: "sales.coffee_conversions", negative_stock: "sales.stock",
     overdue_loans: "loans.loans", due_soon_loans: "loans.loans",
-    periods_to_pay: "farms.payrolls", members_without_wage: "farms.payrolls", over_budget: "finance.budget"
+    periods_to_pay: "farms.payrolls", members_without_wage: "farms.payrolls"
   }.freeze
+  # «Presupuesto» is hidden (client, 2026-12-18): «over_budget» no longer
+  # counts as pending work.
 
   def pending_kinds = PENDING.select { |_, permission_key| can?(permission_key) }.keys
 
   def uninvoiced = @uninvoiced ||= PurchaseSummary.new(Purchase.visible_to(user).uninvoiced)
   # Purchases waiting for an invoice, per producer (an invoice groups one
   # producer's purchases): the one waiting longest first.
-  UninvoicedGroup = Data.define(:producer, :purchases_count, :total, :since)
+  # unpriced: those still without a price (client, 2026-12-18), set when invoicing.
+  UninvoicedGroup = Data.define(:producer, :purchases_count, :total, :since, :unpriced)
 
   def uninvoiced_by_producer
     @uninvoiced_by_producer ||= Purchase.visible_to(user).uninvoiced.includes(producer: :person).group_by(&:producer).map do |producer, purchases|
       UninvoicedGroup.new(producer:, purchases_count: purchases.size, total: purchases.sum(&:total),
-                          since: purchases.map(&:purchased_at).min)
+                          since: purchases.map(&:purchased_at).min, unpriced: purchases.count { !it.priced? })
     end.sort_by(&:since)
   end
 

@@ -1,0 +1,125 @@
+<% content_for :title, t(".title") %>
+<%= render "sales/nav" %>
+
+<h1 class="text-2xl font-bold"><%= t(".title") %></h1>
+<p class="mt-1 text-sm text-ink-muted"><%= t(".help") %></p>
+
+<%# «Despachar combustible» (Fernando, 2026-12-18): in the order it happens,
+    1. the vehicle, 2. how much of each fuel or oil of the business, 3. the
+    day and, if that vehicle went for coffee that day, the purchase. It saves
+    a «Uso del negocio» exit; fuel_dispatch_controller.js starts on the
+    vehicle's last supply, warns past what is in the warehouse and says the
+    cost. %>
+<% number = ->(value) { number_with_delimiter(value.to_d.round(2).to_s("F").sub(/\.0\z/, "")) } %>
+<% vehicles = Vehicle.active.or(Vehicle.where(id: @exit.vehicle_id)).includes(:vehicle_type).order(own: :desc, plate: :asc).to_a %>
+<% last = SupplyExit.last_dispatches(vehicles.map(&:id)) %>
+<% supplies = Supply.of_the_business.active.or(Supply.of_the_business.where(id: @exit.lines.map(&:supply_id))).ordered.to_a %>
+<% costs = Supply.average_costs(supplies.map(&:id)) %>
+<% purchases = Purchase.active.owned.where.not(vehicle_id: nil).where(purchased_at: 15.days.ago.beginning_of_day..)
+                       .or(Purchase.where(id: @exit.purchase_id)).includes(producer: :person).order(purchased_at: :desc).limit(300) %>
+<%= form_with model: @exit, url: sales_fuel_dispatches_path, class: form_surface_class("mt-6 space-y-7"),
+      data: { controller: "form-validation unsaved-changes fuel-dispatch", action: unsaved_changes_actions,
+              fuel_dispatch_over_text_value: t(".over", quantity: "%{quantity}"),
+              fuel_dispatch_none_text_value: t(".none_typed") } do |form| %>
+  <%= render "shared/form_errors", record: @exit %>
+
+  <%# 1. The vehicle: one tap; the business's own first. %>
+  <fieldset data-fuel-dispatch-vehicles>
+    <legend class="text-lg font-semibold"><%= t(".step_vehicle") %></legend>
+    <% if vehicles.empty? %>
+      <p class="mt-2 empty-state"><%= t(".no_vehicles") %></p>
+    <% else %>
+      <div class="mt-3 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 lg:grid-cols-3">
+        <% vehicles.each do |vehicle| %>
+          <% previous = last[vehicle.id] %>
+          <label class="data-card flex min-w-0 cursor-pointer items-start gap-3 has-[:checked]:ring-2 has-[:checked]:ring-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/60"
+                 data-fuel-vehicle="<%= vehicle.id %>">
+            <%= form.radio_button :vehicle_id, vehicle.id, required: true, class: "mt-1 size-4 shrink-0 accent-primary",
+                  data: { fuel_dispatch_target: "vehicle", last_supply: previous&.lines&.first&.supply_id, action: "fuel-dispatch#pickVehicle",
+                          missing_message: t(".vehicle_missing") } %>
+            <span class="min-w-0">
+              <span class="block truncate font-semibold"><%= vehicle.plate %></span>
+              <span class="block truncate text-xs text-ink-muted"><%= [ vehicle.vehicle_type&.name, vehicle.brand_model, vehicle.color ].compact_blank.join(" · ") %></span>
+              <span class="block truncate text-xs text-ink-muted">
+                <%= previous ? t(".last", what: previous.lines.map { t(".amount", quantity: number.(it.quantity), unit: it.supply.unit, supply: it.supply.name) }.to_sentence,
+                                          date: l(previous.exited_on, format: :short)) : t(".never") %>
+              </span>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <%# 2. How much of each supply of the business: the ones left empty did not go. %>
+  <fieldset>
+    <legend class="text-lg font-semibold"><%= t(".step_quantity") %></legend>
+    <p class="mt-1 text-sm text-ink-muted"><%= t(".quantity_help") %></p>
+    <% if supplies.empty? %>
+      <p class="mt-2 empty-state"><%= t(".no_supplies") %></p>
+    <% else %>
+      <div class="mt-3 space-y-2">
+        <% supplies.each_with_index do |supply, index| %>
+          <% stock = SupplyStock.in_warehouse(supply.id) %>
+          <% sent = @exit.lines.find { it.supply_id == supply.id } %>
+          <% field_id = "fuel_quantity_#{supply.id}" %>
+          <div class="data-card grid grid-cols-1 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_12rem]" data-fuel-supply="<%= supply.id %>">
+            <div class="min-w-0">
+              <label for="<%= field_id %>" class="font-semibold"><%= supply.name %></label>
+              <p class="text-xs <%= stock.positive? ? "text-ink-muted" : "font-semibold text-danger" %>">
+                <%= stock.positive? ? t(".in_warehouse", quantity: number.(stock), unit: supply.unit) : t(".empty_warehouse") %>
+                <% if !stock.positive? && policy(SupplyEntry).create? %>
+                  · <%= page_link_to t(".register_entry"), new_sales_supply_entry_path(supply_id: supply.id), class: "link" %>
+                <% end %>
+              </p>
+              <p class="text-xs font-semibold text-danger" data-line-field="over" hidden></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <%= hidden_field_tag "supply_exit[lines_attributes][#{index}][supply_id]", supply.id, id: nil %>
+              <%= number_field_tag "supply_exit[lines_attributes][#{index}][quantity]", sent&.quantity, id: field_id,
+                    min: 0.01, max: [ stock, 0.01 ].max, step: 0.01, inputmode: "decimal", disabled: !stock.positive?, placeholder: "0",
+                    class: "field-input text-right text-lg tabular-nums", "aria-describedby": "#{field_id}_unit",
+                    data: { fuel_dispatch_target: "quantity", supply_id: supply.id, stock: stock.to_s, unit: supply.unit,
+                            cost: costs[supply.id].to_d.round(4).to_s, action: "input->fuel-dispatch#update",
+                            invalid_message: t(".over", quantity: t(".unit_amount", quantity: number.(stock), unit: supply.unit)) } %>
+              <span id="<%= field_id %>_unit" class="w-14 shrink-0 text-sm text-ink-muted"><%= supply.unit %></span>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      <p class="mt-3 text-sm">
+        <span class="text-ink-muted"><%= t(".cost") %></span>
+        <span class="ml-1 text-lg font-bold tabular-nums" data-fuel-dispatch-target="cost">L 0.00</span>
+      </p>
+      <p class="text-xs text-ink-muted"><%= t(".cost_help") %></p>
+    <% end %>
+  </fieldset>
+
+  <%# 3. The day and, only when that vehicle went for coffee that day, the purchase. %>
+  <fieldset class="grid gap-5 sm:grid-cols-2">
+    <legend class="mb-3 text-lg font-semibold"><%= t(".step_day") %></legend>
+    <div>
+      <%= form.label :exited_on, t(".day"), class: "field-label" %>
+      <%= form.date_field :exited_on, required: true, max: Time.zone.today, class: "field-input",
+            data: { fuel_dispatch_target: "day", action: "fuel-dispatch#filterPurchases" } %>
+    </div>
+    <div data-fuel-dispatch-target="purchaseField" hidden>
+      <%= form.label :purchase_id, t(".purchase"), class: "field-label" %>
+      <%= form.select :purchase_id, purchases.map { |purchase|
+            [ t(".purchase_option", producer: purchase.producer.full_name, time: l(purchase.purchased_at, format: :hour)),
+              purchase.id, { data: { vehicle_id: purchase.vehicle_id, day: purchase.purchased_at.to_date.iso8601 } } ] },
+            { include_blank: t(".no_purchase") }, class: "field-input", data: { fuel_dispatch_target: "purchase" } %>
+      <p class="mt-1 text-xs text-ink-muted"><%= t(".purchase_help") %></p>
+    </div>
+  </fieldset>
+
+  <details <%= "open" if @exit.observations.present? %>>
+    <summary class="cursor-pointer text-sm font-medium"><%= t(".observations") %></summary>
+    <%= form.text_area :observations, rows: 2, maxlength: 500, class: "field-input mt-2", "aria-label": SupplyExit.human_attribute_name(:observations) %>
+  </details>
+
+  <div class="flex flex-wrap gap-3">
+    <%= form.submit t(".submit"), class: "btn btn-primary" %>
+    <%= cancel_button sales_fuel_dispatches_path %>
+  </div>
+<% end %>

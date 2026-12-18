@@ -9,7 +9,8 @@
 <%# Each part only for who reads its tab. %>
 <% accounts = can_read?("finance.accounts") %>
 <% movements = can_read?("finance.movements") %>
-<% budget = can_read?("finance.budget") %>
+<%# «Presupuesto» is hidden (client, 2026-12-18). %>
+<% budget = false %>
 <% over_budget = budget ? @budget_lines.select(&:over?) : [] %>
 <% no_accounts = accounts && @accounts.empty? %>
 <% without_account = can_read?("finance.consolidation") && @without_account.positive? %>

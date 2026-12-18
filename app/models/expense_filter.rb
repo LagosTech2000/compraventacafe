@@ -27,6 +27,6 @@ class ExpenseFilter < ListFilter
     end
     scope = scope.where(money_account_id:) if money_account_id
     scope = scope.where(payment_method:) if payment_method
-    scope.includes(:money_account, :receipt_info, category: :parent).newest_first
+    scope.includes(:money_account, :receipt_info, :supply_credit_payment, category: :parent).newest_first
   end
 end

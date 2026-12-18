@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -356,6 +356,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_130000) do
     t.boolean "assistant_on", default: true, null: false
     t.decimal "assistant_monthly_cap", precision: 10, scale: 2, default: "10.0", null: false
     t.datetime "assistant_spend_reset_at"
+  end
+
+  create_table "credit_suppliers", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "credit_interest"
+    t.decimal "interest_rate", precision: 7, scale: 3
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_credit_suppliers_on_LOWER_name", unique: true
   end
 
   create_table "daily_close_confirmations", force: :cascade do |t|
@@ -1068,7 +1078,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_130000) do
     t.string "coffee_state", null: false
     t.decimal "gross_weight", precision: 10, scale: 2, null: false
     t.decimal "humidity_percent", precision: 5, scale: 2
-    t.decimal "price_per_pound", precision: 10, scale: 2, null: false
+    t.decimal "price_per_pound", precision: 10, scale: 2
     t.decimal "sacks", precision: 10, scale: 4, null: false
     t.decimal "tare", precision: 10, scale: 2, null: false
     t.decimal "net_weight", precision: 12, scale: 2, null: false
@@ -1497,7 +1507,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_130000) do
     t.decimal "interest_rate", precision: 7, scale: 3
     t.bigint "finance_category_id"
     t.date "paid_off_on"
+    t.bigint "credit_supplier_id"
     t.index ["created_by_id"], name: "index_supply_entries_on_created_by_id"
+    t.index ["credit_supplier_id"], name: "index_supply_entries_on_credit_supplier_id"
     t.index ["expense_id"], name: "index_supply_entries_on_expense_id", unique: true
     t.index ["finance_category_id"], name: "index_supply_entries_on_finance_category_id"
     t.index ["received_on"], name: "index_supply_entries_on_received_on"
@@ -1831,6 +1843,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_130000) do
   add_foreign_key "supply_credit_payments", "expenses"
   add_foreign_key "supply_credit_payments", "supply_entries"
   add_foreign_key "supply_credit_payments", "users", column: "created_by_id"
+  add_foreign_key "supply_entries", "credit_suppliers"
   add_foreign_key "supply_entries", "expenses"
   add_foreign_key "supply_entries", "finance_categories"
   add_foreign_key "supply_entries", "users", column: "created_by_id"

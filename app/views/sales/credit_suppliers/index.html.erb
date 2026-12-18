@@ -1,0 +1,71 @@
+<% content_for :title, t(".title") %>
+<% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-cache") %>
+<%= live_updates_from :sales %>
+<%= render "sales/nav" %>
+
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold"><%= t(".title") %></h1>
+    <p class="mt-1 text-sm text-ink-muted"><%= t(".help") %></p>
+  </div>
+  <% if policy(CreditSupplier).create? %>
+    <%= modal_link_to t(".new"), new_sales_credit_supplier_path, class: "btn btn-primary" %>
+  <% end %>
+</div>
+<%= render "sales/supply_stocks/tabs" %>
+
+<% statuses = CreditSupplierFilter::STATUSES.map { [ t("sales.buyers.index.statuses.#{it}"), it ] } %>
+<div data-controller="live-filter">
+<%= render layout: "shared/filters", locals: { filter: @filter, url: sales_credit_suppliers_path, frame: "credit-suppliers-list", live: true } do |form| %>
+  <%= filter_text_field form, :q, t("shared.filters.search"), value: @filter.q, placeholder: CreditSupplier.human_attribute_name(:name) %>
+  <%= filter_select form, :status, t("sales.buyers.index.status"), statuses, selected: @filter.status %>
+<% end %>
+
+<%= list_frame "credit-suppliers-list" do %>
+<%= live_list_status @filter, status: statuses %>
+<% sorting = { filter: @filter, frame: "credit-suppliers-list" } %>
+<% if @credit_suppliers.any? %>
+  <div class="mt-6 overflow-x-auto panel">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <%= sort_th CreditSupplier.human_attribute_name(:name), :name, sorting %>
+          <%= sort_th t(".interest"), :interest, sorting %>
+          <%= sort_th t(".entries"), :entries, sorting, class: "text-right" %>
+          <th class="cell-actions"><span class="sr-only"><%= t("sales.shipments.table.actions") %></span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @credit_suppliers.each do |supplier| %>
+          <tr id="<%= dom_id(supplier) %>">
+            <td class="font-medium">
+              <%= supplier.name %>
+              <% unless supplier.active? %><span class="badge badge-neutral ml-1"><%= t("sales.buyers.index.statuses.inactive") %></span><% end %>
+            </td>
+            <td>
+              <% if supplier.charges_interest? %>
+                <%= t(".interest_value", kind: SupplyEntry.human_attribute_name("credit_interest/#{supplier.credit_interest}"),
+                                         rate: number_with_precision(supplier.interest_rate, precision: 3, strip_insignificant_zeros: true)) %>
+              <% elsif supplier.credit_interest == "none" %>
+                <%= SupplyEntry.human_attribute_name("credit_interest/none") %>
+              <% else %>
+                <span class="text-ink-muted"><%= t(".interest_unknown") %></span>
+              <% end %>
+            </td>
+            <td class="text-right tabular-nums"><%= supplier.entries_count %></td>
+            <td class="cell-actions">
+              <% if policy(supplier).update? %>
+                <%= modal_link_to t(".edit"), edit_sales_credit_supplier_path(supplier), class: "btn btn-sm" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <%= render "shared/pagination", filter: @filter, next_page: @next_page, frame: "credit-suppliers-list" %>
+<% else %>
+  <p class="empty-state mt-6"><%= t(".empty") %></p>
+<% end %>
+<% end %>
+</div>

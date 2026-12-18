@@ -705,6 +705,17 @@ contado/crédito, forma de pago) [CONFIRMADO]:
     con su inversión. Pagada completa: `paid_off_on`. Una entrada con pagos
     no se quita. El Inicio suma lo que se debe en «Lo que debes»
     («Insumos al crédito por pagar», `SupplyEntry.credit_owed`).
+  - **Proveedores de crédito** (cliente, 2026-12-18: «un catálogo
+    específico para ese tipo de créditos», Agrocomercial Gaitán y
+    Agrocomercial Santa Fe, sembrados por la migración sin interés):
+    Insumos → «Proveedores de crédito» (`CreditSupplier`,
+    `sales/credit_suppliers`, permiso de Insumos; se desactiva, no se
+    borra). Cada uno guarda el interés que cobra de costumbre (opcional,
+    «Sin definir»). La entrada al crédito elige uno (opcional,
+    `credit_supplier_id`) y **propone su interés**, que se puede cambiar
+    (`supply_credit_controller.js#applySupplier`); pagada al contado se
+    borra. **Por confirmar**: «por insumo» del cliente: si el interés
+    cambia según el insumo, no solo según el proveedor.
   - **Los préstamos pueden prestar aunque no haya** (Fernando, 2026-11-13):
     cada insumo del préstamo queda **«Por entregar»** hasta que **un
     administrador lo marca entregado** (`LoanSupply#delivered_on`,
@@ -754,6 +765,20 @@ contado/crédito, forma de pago) [CONFIRMADO]:
     por defecto), su costo y tablas por día y por vehículo. **El costo es lo
     despachado al costo promedio de todo lo que ha entrado de ese insumo**
     (`Supply.average_costs`; CONFIRMADO por Fernando el 2026-11-22).
+    **«Despachar combustible»** (Fernando, 2026-12-18: «mejorar el proceso
+    de despacho de combustible para que sea más intuitivo»):
+    `sales/fuel_dispatches#new/create`, su propio formulario en tres pasos
+    (1. el vehículo, tarjetas con su último despacho; 2. una cantidad por
+    insumo «De la empresa» con lo que hay en bodega, apagada si no hay, y
+    el costo; 3. el día y, solo si ese vehículo fue por café ese día, la
+    compra). Guarda la misma salida «Uso del negocio» (`SupplyExit`): las
+    reglas son las del modelo; las cantidades vacías no se guardan.
+    `fuel_dispatch_controller.js` lleva el cursor a la cantidad del insumo
+    del último despacho del vehículo (`SupplyExit.last_dispatches`). Se abre
+    desde «Combustible», «Combustible del día» (con su día), el detalle de
+    una compra con vehículo (con su vehículo, día y compra) y un aviso en
+    «Registrar salida de insumos». «Combustible» lista cada despacho del
+    período con «Abrir»; su detalle se titula «Despacho de combustible».
   - Solo cuentan los préstamos desde el día en que empezó el inventario
     (`SiteSetting#supply_stock_starts_on`, `SupplyStock.starts_on`); los
     de antes quedaron entregados con su préstamo (migración) y uno nuevo

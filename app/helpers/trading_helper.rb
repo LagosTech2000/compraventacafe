@@ -42,6 +42,14 @@ module TradingHelper
     number_to_percentage(value, precision: 2, strip_insignificant_zeros: true, format: "%n %") if value
   end
 
+  # A purchase's price and total, or «Por definir» while it has no price
+  # (client, 2026-12-18): a 0 would read as if the coffee were free.
+  def purchase_price(purchase) = purchase.priced? ? format_money(purchase.price_per_pound) : price_pending_tag
+
+  def purchase_total(purchase) = purchase.priced? ? format_money(purchase.total) : price_pending_tag
+
+  def price_pending_tag = tag.span(t("shared.price_pending"), class: "font-medium text-warning", data: { price_pending: true })
+
   # "L 0.30", "L 0.3025": a price per pound, with up to 4 decimals.
   def format_price_per_pound(value)
     return unless value

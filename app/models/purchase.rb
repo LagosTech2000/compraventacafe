@@ -56,7 +56,10 @@ class Purchase < ApplicationRecord
   validates :weight_mode, inclusion: { in: WEIGHT_MODES }
   validate :weighings_present, if: :by_weighings?
   validates :gross_weight, numericality: { greater_than: 0, less_than: 100_000 }
-  validates :price_per_pound, numericality: { greater_than: 0, less_than: 100_000 }
+  # Optional until it is invoiced (client, 2026-12-18: «que se pueda poner
+  # por definir la nueva compra»): without a price its total is 0.
+  validates :price_per_pound, numericality: { greater_than: 0, less_than: 100_000 }, allow_nil: true
+  validate :total_covers_loan_payments, if: -> { persisted? && will_save_change_to_total? }
   with_options if: :recalculate? do
     with_options unless: :cherry? do
       validates :humidity_percent, numericality: { greater_than_or_equal_to: 0, less_than: 100 }
@@ -108,10 +111,13 @@ class Purchase < ApplicationRecord
   # The day's average price per net pound of each coffee state, of active
   # purchases: {"wet_parchment" => 60.1, ...}. What the form compares against.
   def self.average_prices_on(date)
-    active.on(date).group(:coffee_state).having("SUM(net_weight) > 0")
+    active.priced.on(date).group(:coffee_state).having("SUM(net_weight) > 0")
           .pluck(:coffee_state, Arel.sql("SUM(total) / SUM(net_weight)")).to_h { |state, price| [ state, price.round(2).to_f ] }
   end
   scope :active, -> { where(voided_at: nil) }
+  # «Precio por definir» (client, 2026-12-18): saved without a price yet.
+  scope :unpriced, -> { where(price_per_pound: nil) }
+  scope :priced, -> { where.not(price_per_pound: nil) }
   scope :voided, -> { where.not(voided_at: nil) }
   # Waiting to be invoiced: neither invoiced nor voided.
   scope :uninvoiced, -> { active.where(invoice_id: nil) }
@@ -153,6 +159,8 @@ class Purchase < ApplicationRecord
   def invoiced?
     invoice_id.present?
   end
+
+  def priced? = price_per_pound.present?
 
   def voided?
     voided_at.present?
@@ -294,16 +302,17 @@ class Purchase < ApplicationRecord
 
     def calculate
       inputs = cherry? ? [ yield_factor ] : [ humidity_percent, damage_percent ]
-      return unless gross_weight.present? && price_per_pound.present? && inputs.all?(&:present?)
+      return unless gross_weight.present? && inputs.all?(&:present?)
 
-      calculation = PurchaseCalculation.new(coffee_state:, gross_weight:, price_per_pound:,
+      # Without a price yet, the weights are known and the money is 0.
+      calculation = PurchaseCalculation.new(coffee_state:, gross_weight:, price_per_pound: price_per_pound || 0,
                                             humidity_percent:, damage_percent:, yield_factor:,
                                             counted_sacks: (sacks if by_weighings?))
       self.sacks = calculation.sacks
       self.tare = calculation.tare
       self.net_weight = calculation.net_weight
       self.damage_weight = calculation.damage_weight
-      self.damage_amount = calculation.damage_amount
+      self.damage_amount = (calculation.damage_amount if priced?)
       self.total = calculation.total
     end
 
@@ -418,6 +427,12 @@ class Purchase < ApplicationRecord
 
         errors.add(:purchased_at, :after_its_lot_left, batch: batch.label, left: I18n.l(batch.taken_at.in_time_zone))
       end
+    end
+
+    # A new price cannot leave it below what already went to loans.
+    def total_covers_loan_payments
+      paid = loan_payments.sum(:amount)
+      errors.add(:price_per_pound, :below_loan_payments, amount: ActiveSupport::NumberHelper.number_to_currency(paid)) if total.to_d < paid
     end
 
     # Invoiced, it stays as it was printed: to correct it, its invoice is voided.

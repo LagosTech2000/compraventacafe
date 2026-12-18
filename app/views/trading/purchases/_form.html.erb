@@ -15,8 +15,10 @@
 <%# Wide (page or modal): the calculation and the buttons stay in a column on
     the right while typing; narrow: they follow the fields. %>
 <%= form_with model: [ :trading, purchase ], class: form_surface_class("@container max-w-none"),
-      data: { controller: "form-validation hauler-commission purchase-calculator unusual-values unsaved-changes",
-              action: "purchase-calculator:calculated->hauler-commission#calculated #{unsaved_changes_actions}",
+      data: { controller: "form-validation hauler-commission purchase-calculator unusual-values payment-review unsaved-changes",
+              action: "submit->payment-review#review purchase-calculator:calculated->hauler-commission#calculated #{unsaved_changes_actions}",
+              payment_review_only_value: "settle_now",
+              payment_review_balances_value: (account_balances_for_review.to_json if purchase.new_record? && policy(Invoice).create?),
               unsaved_changes_message_value: t("shared.unsaved_changes.leave"),
               hauler_commission_terms_label_value: t(".hauler_terms"),
               purchase_calculator_sack_weight_value: PurchaseCalculation::SACK_WEIGHT,
@@ -259,10 +261,13 @@
     </div>
     <div>
       <%= form.label :price_per_pound, class: "field-label" %>
-      <%= form.number_field :price_per_pound, required: true, min: 0.01, max: 99_999.99, step: 0.01, inputmode: "decimal",
+      <%# Optional (client, 2026-12-18): empty, it is set when invoicing. An invoiced purchase always has it. %>
+      <%= form.number_field :price_per_pound, required: purchase.invoiced?, min: 0.01, max: 99_999.99, step: 0.01, inputmode: "decimal",
+            placeholder: (t(".price_pending") unless purchase.invoiced?),
             class: "field-input text-lg", data: { purchase_calculator_target: "price", unusual_values_target: "price",
                                                   action: "purchase-calculator#update unusual-values#check" } %>
       <p class="mt-1 text-xs font-medium text-warning" data-unusual-values-target="priceWarning" role="status" hidden></p>
+      <% unless purchase.invoiced? %><p class="mt-1 text-xs text-ink-muted"><%= t(".price_help") %></p><% end %>
     </div>
 
   </section>
@@ -287,7 +292,8 @@
           <div <%= tag.attributes(hidden: parchment_only && purchase.cherry?, data: { purchase_calculator_target: ("parchmentField" if parchment_only) },
                                   class: ("col-span-2 border-t border-line pt-3 @xl:col-span-4 @5xl:col-span-2" if total)) %>>
             <dt class="text-xs text-ink-muted"><%= Purchase.human_attribute_name(attribute) %></dt>
-            <dd class="<%= total ? "text-3xl" : "text-xl" %> font-bold tabular-nums" data-purchase-calculator-target="<%= attribute.to_s.camelize(:lower) %>">—</dd>
+            <dd class="<%= total ? "text-3xl" : "text-xl" %> font-bold tabular-nums" data-purchase-calculator-target="<%= attribute.to_s.camelize(:lower) %>"
+                <%= tag.attributes(data: { payment_review_target: ("amountSource" if total) }) %>>—</dd>
           </div>
         <% end %>
       </dl>
@@ -319,7 +325,7 @@
           <%= label_tag "settle_money_account_id", MoneyAccount.model_name.human, class: "field-label" %>
           <%= select_tag "settle[money_account_id]", options_from_collection_for_select(MoneyAccount.active.alphabetical, :id, :name, params.dig(:settle, :money_account_id)),
                 id: "settle_money_account_id", include_blank: t("shared.select.no_account"), class: "field-input",
-                data: { money_account_target: "account", action: "money-account#pick" } %>
+                data: { money_account_target: "account", payment_review_target: "account", action: "money-account#pick" } %>
         </div>
         <p class="text-xs text-ink-muted"><%= t(".settle_help") %></p>
       </fieldset>
@@ -343,4 +349,5 @@
     <% end %>
   </aside>
   </div>
+<% if purchase.new_record? && policy(Invoice).create? %><%= render "shared/payment_review" %><% end %>
 <% end %>

@@ -2,7 +2,8 @@
 class PurchasesReport < Report
   INVOICE_STATUSES = %w[uninvoiced pending partial paid].freeze
   QUINTALS = "SUM(purchases.net_weight) / #{PurchaseCalculation::QUINTAL_WEIGHT}".freeze
-  AVERAGE_PRICE = "SUM(purchases.total) / NULLIF(SUM(purchases.net_weight), 0)".freeze
+  # Over the priced pounds: one «por definir» weighs nothing yet.
+  AVERAGE_PRICE = "SUM(purchases.total) / NULLIF(SUM(purchases.net_weight) FILTER (WHERE purchases.price_per_pound IS NOT NULL), 0)".freeze
   INVOICE_STATUS = <<~SQL.squish.freeze
     CASE WHEN purchases.invoice_id IS NULL THEN 'uninvoiced' ELSE invoices.payment_status END
   SQL
@@ -141,7 +142,7 @@ class PurchasesReport < Report
     # latest 400), one series per state.
     def humidity_price(relation)
       %w[wet_parchment dry_parchment].map do |state|
-        points = relation.where(coffee_state: state).where.not(humidity_percent: nil).reorder(purchased_at: :desc).limit(400)
+        points = relation.where(coffee_state: state).where.not(humidity_percent: nil).where.not(price_per_pound: nil).reorder(purchased_at: :desc).limit(400)
                          .pluck(:humidity_percent, :price_per_pound).map { |x, y| { x: number(x), y: number(y) } }
         { label: Purchase.human_attribute_name("coffee_state/#{state}"), data: points, format: :money, x_format: :percent }
       end

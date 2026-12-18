@@ -107,4 +107,91 @@ RSpec.describe "Fuel of the business dispatched to the vehicles" do
     get sales_supply_exit_path(SupplyExit.last)
     expect(response.body).to include("Costo del despacho", "L 1,100.00")
   end
+
+  # «Despachar combustible» (Fernando, 2026-12-18): its own form, vehicle
+  # first, one quantity per supply of the business; empty ones did not go.
+  describe "«Despachar combustible»" do
+    let(:oil) { create(:supply, name: "Aceite", unit: "galón", business_use: true) }
+
+    def despachar(vehicle:, quantities:, on: Time.zone.today, purchase: nil)
+      lines = quantities.each_with_index.to_h { |(supply, quantity), index| [ index.to_s, { supply_id: supply.id, quantity: } ] }
+      post sales_fuel_dispatches_path, params: { supply_exit: { vehicle_id: vehicle&.id, exited_on: on, purchase_id: purchase&.id, lines_attributes: lines } }
+    end
+
+    it "shows the vehicles with their last dispatch, each supply with what is in the warehouse, and saves only what was typed" do
+      oil
+      create(:supply) # lent, not of the business
+      dispatch(quantity: 15, vehicle: truck, on: Time.zone.today - 2)
+      pickup
+
+      get new_sales_fuel_dispatches_path
+      expect(response).to have_http_status(:ok)
+      expect(page.at_css("[data-fuel-vehicle='#{truck.id}']").text.squish).to include("HAA 1234", "Último: 15 litro de Gasolina")
+      expect(page.at_css("[data-fuel-vehicle='#{pickup.id}']").text).to include("Todavía sin despachos")
+      expect(page.at_css("#supply_exit_vehicle_id_#{truck.id}")["data-last-supply"]).to eq(gas.id.to_s)
+      expect(page.css("[data-fuel-supply]").map { it["data-fuel-supply"].to_i }).to eq([ oil.id, gas.id ])
+      expect(page.at_css("[data-fuel-supply='#{gas.id}']").text).to include("En bodega: 185 litro")
+      expect(page.at_css("#fuel_quantity_#{oil.id}")["disabled"]).to be_present
+      expect(page.at_css("[data-fuel-supply='#{oil.id}']").text).to include("No hay en bodega", "Registrar entrada")
+
+      expect { despachar(vehicle: pickup, quantities: { gas => "25", oil => "" }) }.to change(SupplyExit, :count).by(1)
+      exit = SupplyExit.last
+      expect(exit).to have_attributes(kind: "business_use", vehicle: pickup, exited_on: Time.zone.today)
+      expect(exit.lines.map { [ it.supply, it.quantity ] }).to eq([ [ gas, 25 ] ])
+      expect(flash[:notice]).to eq("Despacho registrado: Gasolina × 25 litro a HBB 5678.")
+    end
+
+    it "asks the vehicle and a quantity, and never more than is in the warehouse" do
+      expect { despachar(vehicle: nil, quantities: { gas => "10" }) }.not_to change(SupplyExit, :count)
+      expect(response.body).to include("el combustible o el aceite de la empresa va a un vehículo")
+      expect { despachar(vehicle: truck, quantities: { gas => "" }) }.not_to change(SupplyExit, :count)
+      expect(response.body).to include("debe tener al menos un insumo")
+      expect { despachar(vehicle: truck, quantities: { gas => "500" }) }.not_to change(SupplyExit, :count)
+      expect(response.body).to include("pasa de lo que hay en bodega")
+      lent = create(:supply)
+      create(:supply_entry, supply: lent, quantity: 10)
+      expect { despachar(vehicle: truck, quantities: { lent => "1" }) }.not_to change(SupplyExitLine, :count)
+    end
+
+    it "comes from a purchase with its vehicle, day and purchase, and from a daily close with its day" do
+      purchase = create(:purchase, vehicle: pickup, purchased_at: 1.day.ago.change(hour: 9))
+      get trading_purchase_path(purchase)
+      expect(page.at_css("[data-purchase-vehicle] a")["href"]).to eq(new_sales_fuel_dispatches_path(purchase_id: purchase.id))
+
+      get new_sales_fuel_dispatches_path(purchase_id: purchase.id)
+      expect(page.at_css("#supply_exit_vehicle_id_#{pickup.id}")["checked"]).to be_present
+      expect(page.at_css("#supply_exit_exited_on")["value"]).to eq(purchase.purchased_at.to_date.iso8601)
+      expect(page.at_css("#supply_exit_purchase_id option[selected]")["value"]).to eq(purchase.id.to_s)
+
+      despachar(vehicle: pickup, quantities: { gas => "12" }, on: purchase.purchased_at.to_date, purchase:)
+      expect(SupplyExit.last).to have_attributes(purchase:, vehicle: pickup)
+
+      get new_sales_fuel_dispatches_path(exited_on: (Time.zone.today - 3).iso8601)
+      expect(page.at_css("#supply_exit_exited_on")["value"]).to eq((Time.zone.today - 3).iso8601)
+      get new_sales_fuel_dispatches_path(exited_on: (Time.zone.today + 3).iso8601)
+      expect(page.at_css("#supply_exit_exited_on")["value"]).to eq(Time.zone.today.iso8601)
+    end
+
+    it "lists each dispatch of the period on «Combustible», to open it" do
+      dispatch(quantity: 35, vehicle: truck)
+      dispatch(quantity: 10, vehicle: pickup, on: Time.zone.today - 1)
+      get sales_fuel_dispatches_path(from: Time.zone.today - 5)
+      rows = page.css("[data-fuel-dispatches] tbody tr")
+      expect(rows.map { it.css("td")[1].text.strip }).to eq([ "HAA 1234", "HBB 5678" ])
+      expect(rows.first.text).to include("Gasolina × 35 litro", "L 3,850.00")
+      expect(rows.first.at_css("a")["href"]).to eq(sales_supply_exit_path(SupplyExit.dispatches.find_by(vehicle: truck)))
+      expect(page.css("a").find { it.text.strip == "Despachar combustible" }["href"]).to eq(new_sales_fuel_dispatches_path)
+
+      get sales_supply_exit_path(SupplyExit.dispatches.find_by(vehicle: truck))
+      expect(page.at_css("h1").text).to start_with("Despacho de combustible")
+    end
+
+    it "is only for who registers in Insumos", :all_records do
+      viewer = create(:user).tap { create(:permission, user: it, module_key: "sales", submodule_key: "supplies", can_read: true) }
+      sign_in viewer
+      get new_sales_fuel_dispatches_path
+      expect(response).to redirect_to(root_path)
+      expect { despachar(vehicle: truck, quantities: { gas => "1" }) }.not_to change(SupplyExit, :count)
+    end
+  end
 end

@@ -12,7 +12,7 @@
     <h2 id="fuel-day-title" class="text-lg font-semibold"><%= t("shared.fuel_day.title") %></h2>
     <div class="flex flex-wrap items-center gap-2 print:hidden">
       <% if !close && date <= Time.zone.today && policy(SupplyExit).create? %>
-        <%= modal_link_to t("shared.fuel_day.add"), new_sales_supply_exit_path(kind: "business_use", exited_on: date), class: "btn btn-sm" %>
+        <%= modal_link_to t("shared.fuel_day.add"), new_sales_fuel_dispatches_path(exited_on: date), class: "btn btn-sm" %>
       <% end %>
       <% if close %>
         <span class="badge badge-success"><%= t("shared.fuel_day.closed", name: close.closed_by.name, at: l(close.created_at, format: :short)) %></span>
@@ -20,6 +20,8 @@
           <%= button_to t("shared.fuel_day.reopen"), fuel_day_close_path(close), method: :delete, class: "btn btn-sm",
                 form: { data: { turbo_confirm: t("shared.fuel_day.confirm_reopen") } } %>
         <% end %>
+      <% elsif date <= Time.zone.today && !ClosingHour.open?(date) && policy(FuelDayClose.new).create? %>
+        <span class="text-xs text-ink-muted" data-closing-hour-wait><%= t("shared.closing_hour_wait", hour: ClosingHour.label) %></span>
       <% elsif date <= Time.zone.today && policy(FuelDayClose.new).create? %>
         <%= button_to t("shared.fuel_day.close"), fuel_day_closes_path(day: date), class: "btn btn-primary",
               form: { data: { turbo_confirm: t("shared.fuel_day.confirm_close", date: l(date, format: :long)) } } %>
@@ -38,6 +40,7 @@
             <th class="text-right"><%= t("shared.fuel_day.quantity") %></th>
             <th class="text-right"><%= t("shared.fuel_day.cost") %></th>
             <th><%= t("shared.fuel_day.purchase") %></th>
+            <th class="cell-actions"><span class="sr-only"><%= t("shared.fuel_day.actions") %></span></th>
           </tr>
         </thead>
         <tbody>
@@ -49,6 +52,7 @@
                 <td class="whitespace-nowrap text-right tabular-nums"><%= t("shared.fuel_day.amount", quantity: number.(line.quantity), unit: line.supply.unit) %></td>
                 <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(cost_of.(line)) %></td>
                 <td><%= dispatch.purchase_id ? t("shared.fuel_day.purchase_number", number: dispatch.purchase_id) : "—" %></td>
+                <td class="cell-actions"><%= modal_link_to t("shared.fuel_day.open"), sales_supply_exit_path(dispatch), class: "btn btn-sm" if policy(dispatch).show? %></td>
               </tr>
             <% end %>
           <% end %>
@@ -60,6 +64,7 @@
               <td><%= supply.name %></td>
               <td class="whitespace-nowrap text-right tabular-nums"><%= t("shared.fuel_day.amount", quantity: number.(lines.sum { it.quantity.to_d }), unit: supply.unit) %></td>
               <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(lines.sum { cost_of.(it) }) %></td>
+              <td></td>
               <td></td>
             </tr>
           <% end %>

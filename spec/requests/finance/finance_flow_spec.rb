@@ -76,8 +76,10 @@ RSpec.describe "Finance flow" do
 
     get finance_budget_path
     expect(response.body).to include("Gastado L 1,500.00 · 150.0 %")
+    # «Presupuesto» is hidden (client, 2026-12-18): neither the menu nor the summary shows it.
     get finance_root_path
-    expect(response.body).to include("Transporte pasó su presupuesto del mes")
+    expect(response.body).not_to include("Transporte pasó su presupuesto del mes")
+    expect(Nokogiri::HTML(response.body).at_css("nav a[href='#{finance_budget_path}']")).to be_nil
 
     patch finance_budget_path, params: { budgets: { transport.id => { month.iso8601 => "" } } }
     expect(Budget.count).to eq(0)

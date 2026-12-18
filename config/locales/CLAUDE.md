@@ -46,7 +46,7 @@ El único lugar donde vive el español es `config/locales/es.yml`.
 | Entrada de insumos al crédito / pago al proveedor / lo que se debe | `SupplyEntry#on_credit` (`credit_interest`: `none` / `monthly` / `annual` / `once`, `interest_rate`) / `SupplyCreditPayment` / `SupplyCreditBalance` |
 | Insumo entregado / por entregar (del préstamo) | `LoanSupply#delivered_on`, `delivered_by` (`sales/supply_deliveries`) |
 | Salida de insumos (venta por aparte / uso del negocio) y sus líneas | `SupplyExit` (`kind`: `sale` / `business_use`, `sales/supply_exits`) + `SupplyExitLine`; en el libro, `supply_sales` |
-| Insumo de la empresa (combustible, aceite: no se presta) / despacho a un vehículo / pantalla «Combustible» | `Supply#business_use` / `SupplyExit` «Uso del negocio» con `vehicle_id` (y `purchase_id` opcional; `SupplyExit.dispatches`) / `sales/fuel_dispatches#show` (`FuelDispatchFilter`) |
+| Insumo de la empresa (combustible, aceite: no se presta) / despacho a un vehículo / pantalla «Combustible» | `Supply#business_use` / `SupplyExit` «Uso del negocio» con `vehicle_id` (y `purchase_id` opcional; `SupplyExit.dispatches`; formulario «Despachar combustible»: `sales/fuel_dispatches#new`) / `sales/fuel_dispatches#show` (`FuelDispatchFilter`) |
 | Vehículo que fue por el café | `Purchase#vehicle` |
 | En bodega / disponible (insumos) | `SupplyStock::Row#in_warehouse` (entró − entregado − salió) / `#available` (entró − prestado − salió, puede ser negativo) |
 | Lo propio (cada usuario ve lo que registró) | `OwnedRecord` (`owned`, `visible_to`, `OwnedRecord.visible?`), `Current.owner` |

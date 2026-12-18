@@ -8,6 +8,8 @@
       <%= button_to t("shared.daily_close_confirmation.undo"), daily_close_confirmation_path(confirmation), method: :delete, class: "btn btn-sm print:hidden",
             form: { data: { turbo_confirm: t("shared.daily_close_confirmation.confirm_undo") } } %>
     <% end %>
+  <% elsif date <= Time.zone.today && !ClosingHour.open?(date) && policy(DailyCloseConfirmation.new(module_key: module_key.to_s)).create? %>
+    <span class="text-xs text-ink-muted" data-closing-hour-wait><%= t("shared.closing_hour_wait", hour: ClosingHour.label) %></span>
   <% elsif date <= Time.zone.today && policy(DailyCloseConfirmation.new(module_key: module_key.to_s)).create? %>
     <%= button_to t("shared.daily_close_confirmation.confirm"), daily_close_confirmations_path(module_key:, day: date), class: "btn btn-primary print:hidden",
           form: { data: { turbo_confirm: t("shared.daily_close_confirmation.confirm_question", date: l(date, format: :long)) } } %>

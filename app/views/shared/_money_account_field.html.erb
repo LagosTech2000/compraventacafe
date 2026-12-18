@@ -12,7 +12,7 @@
   <%= form.label field, MoneyAccount.model_name.human, class: "field-label" %>
   <%= form.collection_select field, accounts, :id, :name,
         { include_blank: required ? t("shared.select.pick_account") : t("shared.select.no_account") },
-        required:, class: "field-input", data: { money_account_target: "account", action: "money-account#pick" } %>
+        required:, class: "field-input", data: { money_account_target: "account", payment_review_target: "account", action: "money-account#pick" } %>
   <% if accounts.none? %>
     <p class="mt-1 text-xs text-ink-muted"><%= t("shared.money_account_field.none") %></p>
   <% end %>

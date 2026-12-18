@@ -39,6 +39,11 @@ class FuelDispatchFilter < ListFilter
 
   def total_cost = lines.sum { cost_of(it) }
 
+  # Each dispatch of the period with its lines (filtered), the latest first.
+  def dispatches = lines.group_by(&:supply_exit).sort_by { |dispatch, _| [ -dispatch.exited_on.jd, -dispatch.id ] }
+
+  def cost_of_lines(dispatch_lines) = dispatch_lines.sum { cost_of(it) }
+
   # What is left in the warehouse of each supply of the business.
   def stock
     Supply.of_the_business.active.or(Supply.of_the_business.where(id: lines.map(&:supply_id))).ordered

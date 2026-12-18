@@ -149,6 +149,13 @@ navegador puede revisar:
   último día cerrado, con motivo**; todo queda en la auditoría. Una tarea
   de Mantenimiento de datos pasa por encima (`Current.maintenance`). El
   Inicio («¿Cuadra hoy?») lleva «Cerrar el día».
+- **Hora del cierre** (cliente, 2026-12-18: cierran entre las 10 y las 11
+  de la noche, «desde las 8»): **el día de hoy se cierra desde las 8:00
+  p. m.** (`ClosingHour::TODAY_FROM`, `validates_closing_hour`), en
+  «Cerrar el día», la confirmación del cierre de cada módulo y el cierre
+  de combustible; antes, la pantalla dice desde qué hora. Los días de
+  antes se cierran a cualquier hora. Quién confirma el cierre de un
+  módulo no cambió.
 - Decisiones de implementación, **pendientes de confirmar**: el cierre no
   exige que la lista esté completa (basta marcar que se revisó); lo
   registrado después sobre algo de un día cerrado (pago, llegada, cobro)

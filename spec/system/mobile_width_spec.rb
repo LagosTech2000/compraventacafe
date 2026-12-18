@@ -42,6 +42,9 @@ RSpec.describe "Pages on a phone" do
     # Last: from a count on, nothing takes more than there is.
     create(:stock_count, created_by: admin, reason: "initial_count")
     create(:purchase, producer: create(:producer, person: create(:person, first_names: "María Fernanda Guadalupe", last_names: "Hernández Rodríguez de la Cruz")), purchased_at: 40.days.ago)
+    gas = create(:supply, name: "Gasolina", unit: "litro", business_use: true)
+    create(:supply_entry, supply: gas, quantity: 100, amount: 11_000)
+    create(:supply_exit, kind: "business_use", vehicle: Vehicle.first, supply: gas, quantity: 20) # «Combustible» with its tables
     sign_in_as admin
     page.current_window.resize_to(390, 900)
     paths = Rails.application.routes.routes.filter_map do |route|
@@ -60,7 +63,9 @@ RSpec.describe "Pages on a phone" do
                helpers.trading_hauler_path(hauler), helpers.finance_expense_path(Expense.first), helpers.loans_loan_path(Loan.last),
                helpers.farms_payroll_path(daily, tab: "members"), helpers.farms_payroll_path(daily, tab: "advances"),
                helpers.farms_payroll_path(daily, tab: "expenses"), helpers.trading_producer_path(producer, tab: "loans"),
-               helpers.new_trading_purchase_path, helpers.new_sales_shipment_path, helpers.new_loans_loan_path ]
+               helpers.new_trading_purchase_path, helpers.new_sales_shipment_path, helpers.new_loans_loan_path,
+               helpers.sales_fuel_dispatches_path(from: Time.zone.today - 30), helpers.new_sales_fuel_dispatches_path,
+               helpers.sales_supply_exit_path(SupplyExit.dispatches.first) ]
     report = []
     paths.each do |path|
       visit path

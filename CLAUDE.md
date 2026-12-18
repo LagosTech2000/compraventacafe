@@ -133,7 +133,9 @@ El primer administrador se crea con `db:seed` leyendo `ADMIN_NAME`,
 | Reportes por temporada (qué muestran) | El reporte de temporada que pida el cliente; los reportes generales ya filtran por temporada | Cliente |
 | Planillas: séptimo día, décimo, IHSS u otras deducciones o bonos | Cálculo legal de planillas | Cliente |
 | Si la factura siempre agrupa hasta 4 compras | Hoy no hay límite | Cliente |
-| Cómo calcula el dueño la ganancia | Reporte de ganancias | Cliente |
+| Cómo calcula el dueño la ganancia (2026-12-18: nunca la calcularon; la quieren por semana, mes y temporada, todo es costo y cuenta el café sin vender; falta: ¿un préstamo es costo o solo cuentan sus intereses?, ¿semana de lunes a domingo?) | Reporte de utilidad neta | Cliente |
+| Varios procesos juntos: «120 libras cada saco» (2026-12-18): ¿calcula los sacos (lb ÷ 120) o solo los reparte? | Ajustes a procesos | Cliente |
+| Proveedores de crédito: ¿el interés cambia por insumo o solo por proveedor? (2026-12-18) | Interés por insumo | Cliente |
 | Combustible, personal y mantenimiento del vehículo en el valor del café: ¿por lote o repartidos por libra? (pregunta 23) | Sumarlos a los costos acumulados del inventario | Cliente |
 | Decisiones de implementación de inventario por lotes y bodegas (2026-10-26): libras netas, reparto en proporción, lotes recalculados, cuándo se desactiva una bodega; un lugar de procesamiento puede hacer los dos procesos; gastos de procesamiento: forma de cobrar del último gasto del lugar, procesos con gastos no se anulan | Ajustes a lotes, bodegas y gastos | Fernando / Cliente |
 | Calidad por bodega | Depende de las categorías de calidad | Cliente |

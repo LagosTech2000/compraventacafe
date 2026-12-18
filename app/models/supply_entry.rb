@@ -26,6 +26,8 @@ class SupplyEntry < ApplicationRecord
   belongs_to :expense, autosave: true, optional: true
   # The category of the investments its payments register (on credit).
   belongs_to :finance_category, optional: true
+  # Who gave it on credit (client, 2026-12-18): its interest is proposed.
+  belongs_to :credit_supplier, optional: true
   has_many :credit_payments, -> { chronological }, class_name: "SupplyCreditPayment", dependent: :restrict_with_error, inverse_of: :supply_entry
   belongs_to :created_by, class_name: "User"
   has_many :lines, -> { order(:id) }, class_name: "SupplyEntryLine", dependent: :destroy, inverse_of: :supply_entry
@@ -106,6 +108,7 @@ class SupplyEntry < ApplicationRecord
       else
         self.credit_interest = nil
         self.interest_rate = nil
+        self.credit_supplier = nil
       end
     end
 

@@ -22,7 +22,9 @@
 <% else %>
   <%# Wide: the payment and the button stay in a column on the right of the purchases. %>
   <%= form_with model: @invoice, url: trading_invoices_path, class: form_surface_class("@container max-w-none"),
-        data: { controller: "form-validation unsaved-changes invoice-batch", action: unsaved_changes_actions,
+        data: { controller: "form-validation unsaved-changes invoice-batch invoice-prices payment-review",
+                action: "submit->payment-review#review #{unsaved_changes_actions}",
+                payment_review_balances_value: account_balances_for_review.to_json,
                 unsaved_changes_message_value: t("shared.unsaved_changes.leave") } do |form| %>
     <%= hidden_field_tag :producer_id, @producer.id %>
     <%= render "shared/form_errors", record: @invoice %>
@@ -35,6 +37,15 @@
           <%= modal_link_to t(".new_purchase"), new_trading_purchase_path(producer_id: @producer.id), class: "btn btn-sm" %>
         <% end %>
       </div>
+      <%# Without DNI: a notice only, it never stops the invoice (client, 2026-12-18). %>
+      <% if @producer.person.dni.blank? %>
+        <p class="mb-3 flash-alert flex flex-wrap items-center gap-x-3 gap-y-2" role="status" data-missing-dni>
+          <span><%= t(".missing_dni", producer: @producer.full_name) %></span>
+          <% if policy(@producer).edit? %>
+            <%= modal_link_to t(".complete_dni"), edit_trading_producer_path(@producer), class: "btn btn-sm" %>
+          <% end %>
+        </p>
+      <% end %>
       <% owes = @settlement && policy(Loan).index? && @settlement.open_loans.any?
          can_settle = owes && policy([ :loans, :coffee_collection ]).settle? %>
       <% if owes %>
@@ -44,6 +55,18 @@
         </p>
       <% end %>
       <% if @purchases.any? %>
+        <%# One price for the whole invoice fills every marked purchase; each can still change (client, 2026-12-18). %>
+        <div class="mb-3 clay grid grid-cols-1 items-end gap-3 p-4 sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
+          <div>
+            <%= label_tag "invoice_price", t(".invoice_price"), class: "field-label" %>
+            <%= number_field_tag "invoice_price", nil, min: 0.01, max: 99_999.99, step: 0.01, inputmode: "decimal", class: "field-input text-lg",
+                  form: "", data: { invoice_prices_target: "invoicePrice", action: "input->invoice-prices#applyToAll" } %>
+          </div>
+          <p class="text-sm text-ink-muted"><%= t(".invoice_price_help") %></p>
+        </div>
+        <% if @purchases.any? { !it.priced? } %>
+          <p class="mb-3 flash-alert" role="status" data-unpriced-notice><%= t(".unpriced_notice") %></p>
+        <% end %>
         <div class="overflow-x-auto panel">
           <table class="data-table" data-controller="table-sort">
             <thead>
@@ -62,21 +85,29 @@
             </thead>
             <tbody>
               <% @purchases.each do |purchase| %>
-                <tr data-invoice-batch-target="purchase" data-gross="<%= purchase.gross_weight.to_d %>" data-net="<%= purchase.net_weight.to_d %>"
+                <% price = params.dig(:invoice, :prices, purchase.id.to_s) || purchase.price_per_pound %>
+                <tr data-invoice-batch-target="purchase" data-invoice-prices-target="row" data-gross="<%= purchase.gross_weight.to_d %>" data-net="<%= purchase.net_weight.to_d %>"
+                    data-damage="<%= purchase.damage_weight&.to_d %>" data-loans="<%= purchase.loan_payments_total.to_d %>"
                     data-state="<%= purchase.coffee_state %>" data-warehouse="<%= purchase.warehouse_id %>">
                   <td>
                     <%= check_box_tag "invoice[purchase_ids][]", purchase.id, true, id: dom_id(purchase, :select), class: "size-4 accent-primary",
-                          aria: { label: "#{l(purchase.purchased_at)} #{format_money(purchase.total)}" } %>
+                          aria: { label: l(purchase.purchased_at) }, data: { action: "invoice-prices#update" } %>
                   </td>
                   <td class="whitespace-nowrap"><label for="<%= dom_id(purchase, :select) %>"><%= l(purchase.purchased_at) %></label></td>
                   <td><%= purchase.human_coffee_state %></td>
                   <td class="text-right tabular-nums"><%= purchase.damage_weight ? format_pounds(purchase.damage_weight) : "—" %></td>
-                  <td class="whitespace-nowrap text-right tabular-nums"><%= purchase.damage_amount ? format_money(purchase.damage_amount) : "—" %></td>
+                  <td class="whitespace-nowrap text-right tabular-nums" <%= tag.attributes(data: ({ invoice_prices_cell: "damageAmount", pending: "—" } if purchase.damage_weight)) %>><%= purchase.damage_amount ? format_money(purchase.damage_amount) : "—" %></td>
                   <td class="text-right tabular-nums"><%= format_pounds(purchase.net_weight) %></td>
                   <td class="text-right tabular-nums"><%= format_pounds(purchase.quintals) %></td>
-                  <td class="text-right tabular-nums"><%= format_money(purchase.price_per_pound) %></td>
-                  <td class="text-right font-medium tabular-nums">
-                    <%= format_money(purchase.total) %>
+                  <td class="text-right">
+                    <%= number_field_tag "invoice[prices][#{purchase.id}]", price, id: dom_id(purchase, :price), min: 0.01, max: 99_999.99, step: 0.01,
+                          inputmode: "decimal", class: "field-input w-28 text-right tabular-nums",
+                          aria: { label: t(".price_of", purchase: l(purchase.purchased_at)) },
+                          data: { invoice_prices_price: true, action: "invoice-prices#update",
+                                  missing_message: t(".price_missing") } %>
+                  </td>
+                  <td class="whitespace-nowrap text-right font-medium tabular-nums">
+                    <span data-invoice-prices-cell="amount" data-pending="<%= t(".price_pending") %>"><%= purchase.priced? ? format_money(purchase.total) : t(".price_pending") %></span>
                     <% if purchase.loan_payments.any? %>
                       <span class="block text-xs font-normal text-ink-muted">
                         <%= t(".to_loans", amount: format_money(purchase.loan_payments_total)) %>
@@ -114,12 +145,12 @@
       <div>
         <%= form.label :payment_status, class: "field-label" %>
         <%= form.select :payment_status, enum_options(Invoice, :payment_status, InvoiceIssuer::PAYMENT_CHOICES), {}, required: true, class: "field-input",
-              data: { invoice_payment_choice_target: "status", action: "invoice-payment-choice#update" } %>
+              data: { invoice_payment_choice_target: "status", payment_review_target: "status", action: "invoice-payment-choice#update" } %>
       </div>
       <div data-invoice-payment-choice-target="partialField">
         <%= label_tag "invoice_amount", t(".amount"), class: "field-label" %>
         <%= number_field_tag "invoice[amount]", params.dig(:invoice, :amount), id: "invoice_amount", min: 0.01, step: 0.01, inputmode: "decimal",
-              class: "field-input", data: { missing_message: "#{t(".amount")} #{t("errors.messages.blank")}" } %>
+              class: "field-input", data: { payment_review_target: "amount", missing_message: "#{t(".amount")} #{t("errors.messages.blank")}" } %>
         <p class="mt-1 text-xs text-ink-muted"><%= t(".amount_help") %></p>
       </div>
       <div data-invoice-payment-choice-target="paidField">
@@ -133,7 +164,7 @@
         <%= label_tag "invoice_money_account_id", MoneyAccount.model_name.human, class: "field-label" %>
         <%= select_tag "invoice[money_account_id]", options_from_collection_for_select(MoneyAccount.active.alphabetical, :id, :name, params.dig(:invoice, :money_account_id)),
               id: "invoice_money_account_id", include_blank: t("shared.select.no_account"), class: "field-input",
-              data: { money_account_target: "account", action: "money-account#pick" } %>
+              data: { money_account_target: "account", payment_review_target: "account", action: "money-account#pick" } %>
       </div>
       <div data-invoice-payment-choice-target="paidField">
         <%= form.label :paid_on, class: "field-label" %>
@@ -141,10 +172,18 @@
       </div>
     </fieldset>
 
+    <% if @purchases.any? %>
+      <div class="clay p-4">
+        <p class="text-xs text-ink-muted"><%= t(".total") %></p>
+        <p class="whitespace-nowrap text-3xl font-bold tabular-nums" data-invoice-prices-target="total" data-payment-review-target="amountSource documentSource" data-invoice-total>—</p>
+        <p class="mt-1 text-xs text-ink-muted"><%= t(".total_help") %></p>
+      </div>
+    <% end %>
     <div class="flex flex-wrap gap-3">
       <%= form.submit t(".submit"), class: "btn btn-primary" %>
       <%= cancel_button new_trading_invoice_path %>
     </div>
+    <%= render "shared/payment_review", document: t(".review_document") %>
     </aside>
     </div>
   <% end %>

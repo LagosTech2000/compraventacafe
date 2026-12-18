@@ -165,6 +165,26 @@ textos; la clave y el código siguen siendo `trading`.
     con el estado «Anulada» (`Invoice::LIST_STATUSES`).
   - Las editadas antes pueden salir con el aviso **«Pagado de más»**
     (`Invoice#overpaid_amount`).
+- **Precio al facturar** (cliente, 2026-12-18, encuesta del Centro de
+  control): una compra se guarda **sin precio** («Por definir»,
+  `price_per_pound` vacío, total 0; `Purchase.unpriced`/`priced`,
+  `price_pending_tag`). En «Facturar compras» un **precio por libra de la
+  factura** se pone en todas las marcadas y cada una se puede cambiar
+  (`invoice_prices_controller.js`, `invoice[prices][id]`,
+  `InvoiceIssuer#price`); **ninguna se factura sin precio** (todo o
+  nada). Un precio nuevo no deja el total por debajo de lo abonado con
+  café (`below_loan_payments`). Los promedios de precio cuentan solo las
+  libras con precio. Tareas pendientes dice cuántas sin facturar están
+  «con precio por definir». Una compra con precio sigue igual.
+- **Revisar antes de pagar** (cliente, 2026-12-18: ver la cuenta antes y
+  después): al guardar un abono a factura, un pago a carrero, «Facturar
+  compras» con pago o «Guardar, facturar y pagar», una ventana dice la
+  cuenta, su saldo ahora y después, y lo que queda del documento;
+  «Confirmar y guardar» guarda (`payment_review_controller.js`,
+  `shared/_payment_review`). Anular facturas ya era solo de
+  administradores.
+- **Productor sin DNI** (cliente, 2026-12-18: solo aviso): «Facturar
+  compras» avisa y ofrece «Poner el DNI»; no bloquea.
 - **«Guardar, facturar y pagar»** (Fernando, 2026-11-18: compran, facturan
   y pagan al instante): en «Nueva compra», junto a «Crear Compra» (que va
   primero: Enter nunca paga), para quien puede facturar. Con la forma de
@@ -220,6 +240,9 @@ textos; la clave y el código siguen siendo `trading`.
   en el detalle de compra, el de factura y al facturar. El Resumen del módulo
   tiene el panel "Qué sigue" con el trabajo pendiente de cada paso. La
   retención de fin de temporada no es un paso todavía (punto abierto).
+- **Pago a carreros en efectivo** (cliente, 2026-12-18: al final de la
+  temporada o en abonos, en efectivo): «Pagar al carrero» empieza en
+  efectivo con su cuenta por defecto.
 - **Carreros** (`Hauler`, Fernando, 2026-10-16): gente que conoce
   productores con café listo, lo trae con los carros del negocio y lo pesa
   a cuenta del productor. Es un **rol de `Person`** (casilla «Carrero» en

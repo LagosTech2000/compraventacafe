@@ -2,8 +2,11 @@
 # paid on the spot: in full ("paid") or in part ("partial", with the amount
 # paid now), as a first payment (InvoicePayment), and go in a lot with a
 # percent (Fernando, 2026-11-13: «que se pueda asignar el lote desde
-# facturar o el porcentaje»; CoffeeBatchInvoice's rules). All of it is
-# saved or none.
+# facturar o el porcentaje»; CoffeeBatchInvoice's rules). The price per
+# pound of each purchase can be given here (client, 2026-12-18: «en el paso
+# de pagar que se pueda poner el precio por factura… pero que también se
+# pueda cambiar alguna»); none is invoiced without one. All of it is saved
+# or none.
 class InvoiceIssuer
   Result = Data.define(:invoice) do
     # After a rollback the record can still look saved: its errors tell.
@@ -13,8 +16,9 @@ class InvoiceIssuer
   PAYMENT_CHOICES = Invoice::PAYMENT_STATUSES
 
   def initialize(producer:, purchase_ids:, user:, payment_status:, payment_method: nil, paid_on: nil, amount: nil, money_account_id: nil,
-                 coffee_batch: nil, batch_percent: nil)
+                 coffee_batch: nil, batch_percent: nil, prices: {})
     @producer = producer
+    @prices = prices.to_h.transform_keys(&:to_s).compact_blank
     @coffee_batch = coffee_batch
     @batch_percent = batch_percent
     @purchase_ids = Array(purchase_ids).compact_blank
@@ -32,10 +36,12 @@ class InvoiceIssuer
     Invoice.transaction(requires_new: true) do
       # Locking the rows keeps two people from invoicing the same purchase.
       # Only the user's own when they see only theirs (OwnedRecord).
-      purchases = @producer.purchases.owned.uninvoiced.where(id: @purchase_ids).lock.includes(:hauler, :farm).to_a
+      purchases = @producer.purchases.owned.uninvoiced.where(id: @purchase_ids).lock.includes(:hauler, :farm, :invoice).to_a
 
       if purchases.size != @purchase_ids.uniq.size
         invoice.errors.add(:purchases, :unavailable)
+      elsif !price(purchases, invoice)
+        raise ActiveRecord::Rollback
       elsif invoice.update(purchases:) && !(batch(invoice) && pay(invoice))
         raise ActiveRecord::Rollback
       end
@@ -45,6 +51,20 @@ class InvoiceIssuer
   end
 
   private
+    # The prices given here, then: every purchase has one. Its errors go on
+    # the invoice.
+    def price(purchases, invoice)
+      purchases.each do |purchase|
+        given = @prices[purchase.id.to_s]
+        next if given.nil? || (purchase.price_per_pound && BigDecimal(given.to_s, exception: false) == purchase.price_per_pound)
+        next if purchase.update(price_per_pound: given)
+
+        purchase.errors.each { |error| invoice.errors.add(:base, I18n.t("trading.invoices.new.price_error", purchase: I18n.l(purchase.purchased_at), message: error.full_message)) }
+      end
+      invoice.errors.add(:base, :unpriced) if invoice.errors.none? && purchases.any? { !it.priced? }
+      invoice.errors.none?
+    end
+
     # Its share in the lot, if one was chosen. Its errors go on the invoice.
     def batch(invoice)
       return true unless @coffee_batch

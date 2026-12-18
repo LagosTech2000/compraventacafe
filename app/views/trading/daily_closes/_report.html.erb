@@ -75,8 +75,8 @@
             <td class="whitespace-nowrap py-0.5 pl-1 text-right tabular-nums"><%= format_pounds(purchase.gross_weight) %></td>
             <td class="whitespace-nowrap py-0.5 pl-1 text-right tabular-nums"><%= format_pounds(purchase.humidity_percent) %></td>
             <td class="whitespace-nowrap py-0.5 pl-1 text-right tabular-nums"><%= format_pounds(purchase.net_weight) %></td>
-            <td class="whitespace-nowrap py-0.5 pl-1 text-right tabular-nums"><%= format_money(purchase.price_per_pound) %></td>
-            <td class="whitespace-nowrap py-0.5 pl-1 text-right tabular-nums"><%= format_money(purchase.total) %></td>
+            <td class="whitespace-nowrap py-0.5 pl-1 text-right tabular-nums"><%= purchase_price(purchase) %></td>
+            <td class="whitespace-nowrap py-0.5 pl-1 text-right tabular-nums"><%= purchase_total(purchase) %></td>
             <td class="py-0.5 pl-3 tabular-nums"><%= purchase.invoice&.display_number %></td>
           </tr>
         <% end %>

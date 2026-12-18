@@ -2,6 +2,8 @@
 # close of a day as reviewed, and when. It does not lock anything (the
 # business's lock is BusinessDayClose); one per module and day.
 class DailyCloseConfirmation < ApplicationRecord
+  include ClosingHour::Validation
+  validates_closing_hour :day
   include Auditable
 
   MODULES = %w[trading sales loans].freeze

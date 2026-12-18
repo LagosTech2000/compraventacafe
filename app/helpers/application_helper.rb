@@ -1,4 +1,8 @@
 module ApplicationHelper
+  # { account id => balance today } for «Revisar antes de guardar» a payment
+  # (payment_review_controller.js).
+  def account_balances_for_review = AccountBalance.new.balances.transform_values { it.to_d.round(2).to_f }
+
   def readable_module_keys
     return [] unless Current.user
 

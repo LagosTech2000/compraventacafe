@@ -9,7 +9,7 @@
     <p class="mt-1 max-w-3xl text-sm text-ink-muted"><%= t(".help") %></p>
   </div>
   <% if policy(SupplyExit).create? %>
-    <%= page_link_to t(".new"), new_sales_supply_exit_path(kind: "business_use"), class: "btn btn-primary" %>
+    <%= modal_link_to t(".new"), new_sales_fuel_dispatches_path, class: "btn btn-primary" %>
   <% end %>
 </div>
 <%= render "sales/supply_stocks/tabs" %>
@@ -65,7 +65,7 @@
     <% if @filter.lines.empty? %>
       <p class="mt-5 empty-state"><%= t(".empty") %></p>
     <% else %>
-      <div class="mt-5 grid gap-5 xl:grid-cols-2">
+      <div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
         <% { by_day: @filter.by_day, by_vehicle: @filter.by_vehicle }.each do |table, rows| %>
           <section aria-labelledby="fuel-<%= table %>">
             <h2 id="fuel-<%= table %>" class="mb-2 text-lg font-semibold"><%= t(".tables.#{table}") %></h2>
@@ -96,6 +96,37 @@
           </section>
         <% end %>
       </div>
+
+      <%# Each dispatch of the period (Fernando, 2026-12-18): what was registered, to open it or take it off. %>
+      <section class="mt-6" aria-labelledby="fuel-dispatches-list">
+        <h2 id="fuel-dispatches-list" class="text-lg font-semibold"><%= t(".dispatches") %></h2>
+        <p class="mb-2 text-sm text-ink-muted"><%= t(".dispatches_help") %></p>
+        <div class="overflow-x-auto panel">
+          <table class="data-table data-table-compact" data-controller="table-sort" data-fuel-dispatches>
+            <thead>
+              <tr>
+                <% %i[day vehicle what].each do |column| %><th><%= t(".dispatch_columns.#{column}") %></th><% end %>
+                <th class="text-right"><%= t(".dispatch_columns.cost") %></th>
+                <th><%= t(".dispatch_columns.purchase") %></th>
+                <th class="cell-actions"><span class="sr-only"><%= t(".dispatch_columns.actions") %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @filter.dispatches.each do |dispatch, lines| %>
+                <tr data-fuel-dispatch="<%= dispatch.id %>">
+                  <td class="whitespace-nowrap" data-sort-value="<%= dispatch.exited_on.iso8601 %>"><%= l(dispatch.exited_on, format: :short) %></td>
+                  <td class="whitespace-nowrap"><%= dispatch.vehicle.plate %></td>
+                  <td><%= lines.map(&:summary).join(", ") %></td>
+                  <% cost = @filter.cost_of_lines(lines) %>
+                  <td class="whitespace-nowrap text-right tabular-nums" data-sort-value="<%= cost %>"><%= format_money(cost) %></td>
+                  <td><%= dispatch.purchase_id ? t("shared.fuel_day.purchase_number", number: dispatch.purchase_id) : "—" %></td>
+                  <td class="cell-actions"><%= modal_link_to t(".open"), sales_supply_exit_path(dispatch), class: "btn btn-sm" %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </section>
     <% end %>
   <% end %>
 </div>

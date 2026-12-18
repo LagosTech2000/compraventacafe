@@ -21,7 +21,7 @@ class FarmProfile
   def quintals = PurchaseCalculation.quintals(net_weight)
   def sales_total = @sales_total ||= purchases.sum(:total)
   # Total ÷ net pounds, as in the producer's page: an average, not a rule.
-  def average_price = (sales_total / net_weight if net_weight.positive?)
+  def average_price = purchases.priced.sum(:net_weight).then { |priced| (sales_total / priced if priced.positive?) }
   def season_quintals = PurchaseCalculation.quintals(purchases.in_season(Season.current).sum(:net_weight))
 
   # --- Harvest ----------------------------------------------------------------

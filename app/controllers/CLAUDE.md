@@ -237,7 +237,7 @@ Fernando, 2026-11-23): flechas al día anterior y siguiente junto a la fecha
 candado**; lo confirma quien ve ese cierre y solo un administrador lo
 quita); y en los de Compra de café y Comercialización, **«Combustible del
 día»** (`shared/_fuel_day`): los despachos de combustible de la empresa a
-los vehículos ese día, «Registrar despacho» y **«Cerrar combustible del
+los vehículos ese día (cada uno con «Abrir»), «Despachar combustible» y **«Cerrar combustible del
 día»** (`FuelDayClose`, **uno por día para todo el negocio**: hecho en un
 cierre sale hecho en el otro y no se hace dos veces; un administrador lo
 reabre).

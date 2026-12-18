@@ -5,6 +5,8 @@
 # close of Compra de café or of Comercialización, it shows in both, and it
 # is not made twice. It does not lock the dispatches.
 class FuelDayClose < ApplicationRecord
+  include ClosingHour::Validation
+  validates_closing_hour :day
   include Auditable
 
   belongs_to :closed_by, class_name: "User"

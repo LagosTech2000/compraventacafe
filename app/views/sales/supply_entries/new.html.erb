@@ -43,6 +43,21 @@
       </label>
       <p class="mt-1 text-xs text-ink-muted"><%= t("sales.supply_entries.credit_fields.on_credit_help") %></p>
     </div>
+    <%# Who gives it on credit (client, 2026-12-18): choosing one proposes its interest. %>
+    <div class="sm:col-span-2" data-supply-credit-target="credit" hidden>
+      <%= form.label :credit_supplier_id, class: "field-label" %>
+      <%= form.select :credit_supplier_id,
+            CreditSupplier.active.or(CreditSupplier.where(id: @entry.credit_supplier_id)).alphabetical.map { |supplier|
+              [ supplier.name, supplier.id, { data: { interest: supplier.credit_interest, rate: supplier.interest_rate&.to_s } } ] },
+            { include_blank: t("sales.supply_entries.credit_fields.no_supplier") }, class: "field-input",
+            data: { supply_credit_target: "supplier", action: "supply-credit#applySupplier" } %>
+      <p class="mt-1 text-xs text-ink-muted">
+        <%= t("sales.supply_entries.credit_fields.supplier_help") %>
+        <% if policy(CreditSupplier).index? %>
+          <%= link_to t("sales.supply_entries.credit_fields.suppliers_link"), sales_credit_suppliers_path, class: "link" %>
+        <% end %>
+      </p>
+    </div>
     <div data-supply-credit-target="credit" hidden>
       <%= form.label :credit_interest, class: "field-label" %>
       <%= form.select :credit_interest, SupplyEntry::CREDIT_INTERESTS.map { [ SupplyEntry.human_attribute_name("credit_interest/#{it}"), it ] },

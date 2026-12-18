@@ -7,6 +7,7 @@ RSpec.describe "Modal frame" do
   before { sign_in admin }
 
   it "is in every page, empty until a link opens it" do
+    admin.update_columns(survey_postponed_on: Time.zone.today) # the satisfaction survey would open on its own
     get root_path
     frame = Nokogiri::HTML(response.body).at_css("dialog[data-controller='modal'] turbo-frame#modal")
     expect(frame).to be_present

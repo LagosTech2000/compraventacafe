@@ -34,7 +34,7 @@
 <% if close.empty? %>
   <p class="empty-state mt-6"><%= t(".empty") %></p>
 <% else %>
-  <div class="mt-6 grid gap-6 xl:grid-cols-2">
+  <div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
     <section aria-labelledby="close-methods">
       <h2 id="close-methods" class="mb-2 text-lg font-semibold"><%= t(".by_method") %></h2>
       <% if close.by_method.any? %>

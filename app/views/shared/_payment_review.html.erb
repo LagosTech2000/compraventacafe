@@ -1,0 +1,41 @@
+<%# «Revisar antes de guardar» a payment (payment_review_controller.js):
+    the account's balance now and after, and what is paid now and after.
+      render "shared/payment_review", document: t("...") %>
+<% document = local_assigns[:document] %>
+<dialog class="modal max-w-md" data-payment-review-target="dialog" aria-labelledby="payment-review-title" data-payment-review-dialog>
+  <div class="p-5 sm:p-6">
+    <h2 id="payment-review-title" class="text-lg font-bold"><%= t("shared.payment_review.title") %></h2>
+    <p class="mt-1 text-sm text-ink-muted"><%= t("shared.payment_review.help") %></p>
+    <p class="mt-4 text-sm"><%= t("shared.payment_review.amount") %>
+      <strong class="whitespace-nowrap text-lg tabular-nums" data-payment-review-target="amountText"></strong></p>
+
+    <dl class="mt-4 space-y-3 text-sm">
+      <div class="clay p-3" data-payment-review-target="accountRow" data-review-account>
+        <dt class="font-semibold" data-payment-review-target="accountName"></dt>
+        <dd class="mt-1 grid grid-cols-1 gap-1 min-[360px]:grid-cols-2">
+          <span><span class="block text-xs text-ink-muted"><%= t("shared.payment_review.now") %></span>
+            <span class="whitespace-nowrap font-medium tabular-nums" data-payment-review-target="accountNow"></span></span>
+          <span><span class="block text-xs text-ink-muted"><%= t("shared.payment_review.after") %></span>
+            <span class="whitespace-nowrap font-bold tabular-nums" data-payment-review-target="accountAfter" data-review-account-after></span></span>
+        </dd>
+      </div>
+      <p class="text-ink-muted" data-payment-review-target="noAccount" hidden><%= t("shared.payment_review.no_account") %></p>
+      <% if document %>
+        <div class="clay p-3" data-payment-review-target="documentRow" data-review-document>
+          <dt class="font-semibold"><%= document %></dt>
+          <dd class="mt-1 grid grid-cols-1 gap-1 min-[360px]:grid-cols-2">
+            <span><span class="block text-xs text-ink-muted"><%= t("shared.payment_review.now") %></span>
+              <span class="whitespace-nowrap font-medium tabular-nums" data-payment-review-target="documentNow"></span></span>
+            <span><span class="block text-xs text-ink-muted"><%= t("shared.payment_review.after") %></span>
+              <span class="whitespace-nowrap font-bold tabular-nums" data-payment-review-target="documentAfter" data-review-document-after></span></span>
+          </dd>
+        </div>
+      <% end %>
+    </dl>
+
+    <div class="mt-5 flex flex-wrap gap-3">
+      <button type="button" class="btn btn-primary" data-action="payment-review#confirm"><%= t("shared.payment_review.confirm") %></button>
+      <button type="button" class="btn" data-action="payment-review#cancel"><%= t("shared.payment_review.back") %></button>
+    </div>
+  </div>
+</dialog>

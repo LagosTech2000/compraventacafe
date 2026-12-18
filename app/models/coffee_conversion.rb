@@ -232,6 +232,11 @@ class CoffeeConversion < ApplicationRecord
 
   def cost = self.class.costs_for([ self ])[id]
 
+  # Its total cost, as a list sorts it (CoffeeConversionFilter): set for
+  # the whole list at once; a voided one has none.
+  attr_writer :listed_cost
+  def listed_cost = defined?(@listed_cost) ? @listed_cost : cost&.total
+
   # Lempiras of processing per net pound that came out.
   def cost_per_output_pound = output_net_weight.to_d.positive? && costs_total.positive? ? (costs_total / output_net_weight).round(2) : nil
 

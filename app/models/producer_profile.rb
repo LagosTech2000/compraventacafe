@@ -10,11 +10,13 @@ class ProducerProfile
 
   # net_weight: without café corriente (the season's quintals); common_net:
   # the café corriente apart.
-  SeasonRow = Data.define(:season, :purchases_count, :net_weight, :common_net, :total) do
+  # priced_net: the pounds with a price (one «por definir» weighs nothing in
+  # the average yet).
+  SeasonRow = Data.define(:season, :purchases_count, :net_weight, :common_net, :total, :priced_net) do
     def quintals = PurchaseCalculation.quintals(net_weight)
     def common_quintals = PurchaseCalculation.quintals(common_net)
     # Weighted by every pound bought: what a pound cost on average that season.
-    def average_price = (net_weight + common_net).positive? ? (total / (net_weight + common_net)).round(2) : nil
+    def average_price = priced_net.to_d.positive? ? (total / priced_net).round(2) : nil
   end
 
   StateRow = Data.define(:coffee_state, :purchases_count, :net_weight) do
@@ -47,8 +49,9 @@ class ProducerProfile
   def seasons
     @seasons ||= @purchases.group(:season_year).order(season_year: :desc).limit(SEASONS_SHOWN)
       .pluck(:season_year, Arel.sql("COUNT(*)"), Arel.sql("COALESCE(SUM(net_weight) FILTER (WHERE NOT common_coffee), 0)"),
-             Arel.sql("COALESCE(SUM(net_weight) FILTER (WHERE common_coffee), 0)"), Arel.sql("SUM(total)"))
-      .map { |year, count, net, common, total| SeasonRow.new(season: Season.new(year), purchases_count: count, net_weight: net, common_net: common, total:) }
+             Arel.sql("COALESCE(SUM(net_weight) FILTER (WHERE common_coffee), 0)"), Arel.sql("SUM(total)"),
+             Arel.sql("COALESCE(SUM(net_weight) FILTER (WHERE price_per_pound IS NOT NULL), 0)"))
+      .map { |year, count, net, common, total, priced| SeasonRow.new(season: Season.new(year), purchases_count: count, net_weight: net, common_net: common, total:, priced_net: priced) }
   end
 
   def states

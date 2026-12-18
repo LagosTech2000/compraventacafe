@@ -122,6 +122,10 @@ salidas de dinero (gastos, inversiones y similares). Reglas [CONFIRMADO]:
   sistema, en `AccountBalance` y en Movimientos como «Ajuste por arqueo»;
   tras el arqueo la cuenta dice lo contado y el siguiente parte de ahí.
   Los de antes quedaron en 0. Solo se quita el último de cada cuenta.
+- **Presupuesto oculto** (cliente, 2026-12-18: «ocultar»): sin enlace en
+  el menú ni tarjeta en el Inicio de Control financiero, y «Sobre el
+  presupuesto» ya no sale en Tareas pendientes. La pantalla y su permiso
+  siguen (por URL), para volver a mostrarlo.
 - **Presupuesto** (`Budget`, `BudgetSheet`): por categoría de primer nivel
   y mes de la temporada, contra los gastos e inversiones de esa categoría
   y sus subcategorías. Resaltado al pasarse; en el Inicio y en Tareas

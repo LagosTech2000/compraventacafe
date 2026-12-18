@@ -1,0 +1,34 @@
+<%# A credit supplier: its name and the interest it usually charges, if known. %>
+<%= form_with model: [ :sales, credit_supplier ], class: form_surface_class("max-w-md space-y-5"),
+      data: { controller: "form-validation supply-credit" } do |form| %>
+  <%= render "shared/form_errors", record: credit_supplier %>
+  <div>
+    <%= form.label :name, class: "field-label" %>
+    <%= form.text_field :name, autofocus: true, required: true, maxlength: 120, class: "field-input", placeholder: t("sales.credit_suppliers.form.name_placeholder"),
+          data: { missing_message: "#{CreditSupplier.human_attribute_name(:name)} #{t("errors.messages.blank")}" } %>
+  </div>
+  <%# The interest it usually charges (optional): an entry on credit starts with it. %>
+  <input type="checkbox" checked hidden data-supply-credit-target="checkbox" aria-hidden="true" tabindex="-1" form="">
+  <div>
+    <%= form.label :credit_interest, class: "field-label" %>
+    <%= form.select :credit_interest, SupplyEntry::CREDIT_INTERESTS.map { [ SupplyEntry.human_attribute_name("credit_interest/#{it}"), it ] },
+          { include_blank: t("sales.credit_suppliers.form.interest_unknown") }, class: "field-input",
+          data: { supply_credit_target: "interest", action: "supply-credit#update" } %>
+    <p class="mt-1 text-xs text-ink-muted"><%= t("sales.credit_suppliers.form.interest_help") %></p>
+  </div>
+  <div data-supply-credit-target="rate" hidden>
+    <%= form.label :interest_rate, class: "field-label" %>
+    <%= form.number_field :interest_rate, min: 0.001, max: 99.999, step: 0.001, inputmode: "decimal", required: true, class: "field-input",
+          data: { missing_message: "#{CreditSupplier.human_attribute_name(:interest_rate)} #{t("errors.messages.blank")}" } %>
+  </div>
+  <% if credit_supplier.persisted? %>
+    <label class="flex items-center gap-2 text-sm font-medium">
+      <%= form.check_box :active, class: "size-4 accent-primary" %> <%= CreditSupplier.human_attribute_name(:active) %>
+    </label>
+    <p class="text-xs text-ink-muted"><%= t("sales.credit_suppliers.form.active_help") %></p>
+  <% end %>
+  <div class="flex flex-wrap gap-3">
+    <%= form.submit class: "btn btn-primary" %>
+    <%= cancel_button sales_credit_suppliers_path %>
+  </div>
+<% end %>

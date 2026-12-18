@@ -43,9 +43,13 @@
         <span><%= t(".reviewed") %></span>
       </label>
     <% end %>
-    <div>
-      <%= form.submit t(".submit", date: l(@close.closed_on || Time.zone.today)), class: "btn btn-primary",
+    <div class="flex flex-wrap items-center gap-3">
+      <% waits = !ClosingHour.open?(@close.closed_on || Time.zone.today) %>
+      <%= form.submit t(".submit", date: l(@close.closed_on || Time.zone.today)), class: "btn btn-primary", disabled: waits,
             data: { turbo_confirm: t(".confirm", date: l(@close.closed_on || Time.zone.today)) } %>
+      <% if waits %>
+        <span class="text-sm text-ink-muted" data-closing-hour-wait><%= t("shared.closing_hour_wait", hour: ClosingHour.label) %></span>
+      <% end %>
     </div>
   <% end %>
 </section>

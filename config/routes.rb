@@ -210,8 +210,10 @@ Rails.application.routes.draw do
       resources :supply_deliveries, path: "deliveries", only: %i[ index update destroy ]
       resources :supply_exits, path: "exits", only: %i[ index new create show destroy ]
       resources :supplies, path: "catalog", only: %i[ index new create edit update ]
+      resources :credit_suppliers, path: "suppliers", only: %i[ index new create edit update ]
       # Fuel and oil of the business dispatched to the vehicles (Fernando, 2026-11-22).
-      resource :fuel_dispatches, path: "fuel", only: :show
+      # «Despachar combustible» (Fernando, 2026-12-18): its own form, a use of the business.
+      resource :fuel_dispatches, path: "fuel", only: %i[ show new create ]
     end
     # One coffee state of the stock (or all: "total"), lot by lot.
     get "stock/:coffee_state", to: "stock_states#show", as: :stock_state,

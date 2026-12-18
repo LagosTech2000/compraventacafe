@@ -57,8 +57,8 @@ class ProducersReport < Report
   # Café corriente apart: it does not add to the producer's quintals (Fernando, 2026-11-12).
   column(:common_quintals, :quintals, sort: "stats.common_net", priority: 2) { |producer| producer.common_net.to_d / QUINTAL }
   column(:total, :money, sort: "stats.total", priority: 2) { |producer| producer.total.to_d }
-  column(:average_price, :money, sort: "stats.total / NULLIF(stats.net_weight + stats.common_net, 0)", priority: 3) do |producer|
-    pounds = producer.net_weight.to_d + producer.common_net.to_d
+  column(:average_price, :money, sort: "stats.total / NULLIF(stats.priced_net, 0)", priority: 3) do |producer|
+    pounds = producer.priced_net.to_d
     producer.total.to_d / pounds if pounds.positive?
   end
   column(:last_purchase_on, :date, sort: LAST_DATE, priority: 2, &:last_purchase_on)
@@ -95,7 +95,8 @@ class ProducersReport < Report
                                               .select(:producer_id, "COUNT(*) AS purchases_count",
                                                       "COALESCE(SUM(purchases.net_weight) FILTER (WHERE NOT purchases.common_coffee), 0) AS net_weight",
                                                       "COALESCE(SUM(purchases.net_weight) FILTER (WHERE purchases.common_coffee), 0) AS common_net",
-                                                      "SUM(purchases.total) AS total")
+                                                      "SUM(purchases.total) AS total",
+                                                      "COALESCE(SUM(purchases.net_weight) FILTER (WHERE purchases.price_per_pound IS NOT NULL), 0) AS priced_net")
     apply_filters(Producer.joins(:person).joins("LEFT JOIN zones ON zones.id = people.zone_id").joins(PENDING)
                           .joins("LEFT JOIN (#{stats.to_sql}) stats ON stats.producer_id = producers.id"))
   end
@@ -134,7 +135,7 @@ class ProducersReport < Report
   private
     def preload(relation)
       relation.includes(:zone, person: :zone)
-              .select("producers.*", "stats.purchases_count", "stats.net_weight", "stats.common_net", "stats.total",
+              .select("producers.*", "stats.purchases_count", "stats.net_weight", "stats.common_net", "stats.total", "stats.priced_net",
                       "pending.amount AS pending_amount", "#{LAST_DATE} AS last_purchase_on")
     end
 

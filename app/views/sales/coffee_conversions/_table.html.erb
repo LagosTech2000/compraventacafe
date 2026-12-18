@@ -42,7 +42,7 @@
           <%= sort_th t("sales.coffee_conversions.index.columns.output_gross"), :output_gross, sorting, class: "text-right" %>
           <%= sort_th t("sales.coffee_conversions.index.columns.yield"), :yield, sorting, class: "text-right" %>
           <%= sort_th t("sales.coffee_conversions.index.columns.net_difference"), :net_difference, sorting, class: "text-right" %>
-          <th class="text-right"><%= t("sales.coffee_conversions.index.columns.cost") %></th>
+          <%= sort_th t("sales.coffee_conversions.index.columns.cost"), :cost, sorting, class: "text-right" %>
           <%= sort_th CoffeeConversion.human_attribute_name(:status), :status, sorting %>
           <th class="cell-actions"><span class="sr-only"><%= t("sales.shipments.table.actions") %></span></th>
         </tr>

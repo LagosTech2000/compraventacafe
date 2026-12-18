@@ -6,7 +6,9 @@ module Trading
     before_action :set_hauler
 
     def new
-      @payment = authorize @hauler.payments.build(paid_on: Time.zone.today, amount: (@hauler.balance if @hauler.balance.positive?))
+      # In cash, as they pay haulers (client, 2026-12-18: «efectivo»); it can change.
+      @payment = authorize @hauler.payments.build(paid_on: Time.zone.today, amount: (@hauler.balance if @hauler.balance.positive?),
+                                                  payment_method: "cash", money_account_id: MoneyAccount.default_for("cash")&.id)
     end
 
     # Its receipt: original and copy, each printed on its own sheet.

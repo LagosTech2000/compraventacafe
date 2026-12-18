@@ -63,6 +63,10 @@
                          .includes(:vehicle, producer: :person).order(purchased_at: :desc).limit(300) %>
   <fieldset class="grid gap-5 sm:grid-cols-2" data-supply-exit-target="use">
     <legend class="sr-only"><%= t(".use") %></legend>
+    <%# Fuel to a vehicle has its own, simpler form (Fernando, 2026-12-18). %>
+    <p class="sm:col-span-2 rounded-xl bg-surface-2 px-3 py-2 text-sm" data-fuel-hint>
+      <%= t(".fuel_hint") %> <%= modal_link_to t(".fuel_link"), new_sales_fuel_dispatches_path, class: "link font-medium" %>
+    </p>
     <div>
       <%= form.label :vehicle_id, class: "field-label" %>
       <%= form.select :vehicle_id, vehicles.map { [ it.label, it.id ] }, { include_blank: t("shared.select.no_vehicle") }, class: "field-input",

@@ -15,7 +15,7 @@ module Sales
 
     def create
       authorize @shipment, :create?, policy_class: ShipmentExpensePolicy
-      expenses = free_expenses.where(id: Array(params[:expense_ids])).includes(:supply_entry).to_a
+      expenses = free_expenses.where(id: Array(params[:expense_ids])).includes(:supply_entry, :supply_credit_payment).to_a
       return redirect_to(new_sales_shipment_expense_path(@shipment), alert: t(".none")) if expenses.empty?
 
       # The receipt of each, when one was chosen (Fernando, 2026-11-16), to

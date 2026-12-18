@@ -4,6 +4,8 @@
 # reopens the latest one, with a reason. Both stay in the audit.
 class BusinessDayClose < ApplicationRecord
   include Auditable
+  include ClosingHour::Validation
+  validates_closing_hour :closed_on
 
   belongs_to :closed_by, class_name: "User"
   belongs_to :reopened_by, class_name: "User", optional: true

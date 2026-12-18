@@ -151,6 +151,18 @@ es:
     "on": "En vivo"
     "off": "Conectando…"
   shared:
+    price_pending: "Por definir"
+    closing_hour: "%{hour}:00 p. m."
+    closing_hour_wait: "El día de hoy se cierra desde las %{hour}."
+    payment_review:
+      title: "Revisa antes de guardar"
+      help: "Así quedan las cuentas con este movimiento."
+      amount: "Sale:"
+      now: "Ahora"
+      after: "Después"
+      no_account: "Sin cuenta: no cambia el saldo de ninguna cuenta."
+      confirm: "Confirmar y guardar"
+      back: "Revisar"
     # Gross pounds first, net beside (Fernando, 2026-11-13).
     pounds:
       gross: "%{pounds} lb brutas"
@@ -235,7 +247,9 @@ es:
       confirm_undo: "¿Quitar la confirmación de este cierre?"
     fuel_day:
       title: "Combustible del día"
-      add: "Registrar despacho"
+      add: "Despachar combustible"
+      open: "Abrir"
+      actions: "Acciones"
       close: "Cerrar combustible del día"
       confirm_close: "¿Cerrar el combustible del %{date}? Es uno por día para todo el negocio: también sale cerrado en el otro cierre diario."
       closed: "✓ Combustible cerrado por %{name} · %{at}"
@@ -438,6 +452,9 @@ es:
           detail:
             one: "1 compra · desde el %{since}"
             other: "%{count} compras · desde el %{since}"
+          unpriced:
+            one: "1 con precio por definir"
+            other: "%{count} con precio por definir"
           action: "Facturar"
         unpaid_invoices:
           title: "Facturas sin cancelar"
@@ -1485,6 +1502,7 @@ es:
         vehicle_fuel: "Se le despachó para esta compra: %{fuel}."
         vehicle_fuel_item: "%{quantity} %{unit} de %{supply}"
         vehicle_no_fuel: "Todavía no se le despacha combustible para esta compra."
+        dispatch_fuel: "Despachar combustible"
         hauler_commission: "Comisión: %{terms} ="
         hauler_paid_apart: "La paga el negocio aparte: no cambia lo que se le paga al productor."
         view_hauler: "Ver carrero"
@@ -1498,6 +1516,8 @@ es:
       edit:
         title: "Editar compra"
       form:
+        price_pending: "Por definir"
+        price_help: "Si todavía no se sabe, déjalo vacío: se pone al facturar."
         producer_placeholder: "Escribe 3 letras del nombre, el DNI o la clave IHCAFE"
         producer_missing: "Selecciona un productor de la lista"
         new_producer: "¿No está? Registrar productor"
@@ -1636,6 +1656,18 @@ es:
         payment: "Pago"
         amount: "Monto pagado ahora"
         amount_help: "Menos que el total a pagar: el resto queda pendiente."
+        invoice_price: "Precio por libra de la factura"
+        invoice_price_help: "Se pone en todas las compras marcadas. Después puedes cambiar el de alguna en su fila."
+        unpriced_notice: "Hay compras con el precio por definir: ponles precio para facturarlas."
+        price_of: "Precio por libra de la compra del %{purchase}"
+        price_missing: "Pon el precio por libra de esta compra."
+        price_pending: "Por definir"
+        price_error: "Compra del %{purchase}: %{message}"
+        total: "Total a pagar de la factura"
+        review_document: "Saldo de la factura nueva"
+        missing_dni: "%{producer} no tiene DNI. Pídeselo si lo anda; igual se puede facturar."
+        complete_dni: "Poner el DNI"
+        total_help: "Con los precios de arriba, menos lo que sus compras ya abonaron a préstamos."
         submit: "Crear factura"
         cancel: "Cancelar"
       show:
@@ -1697,6 +1729,7 @@ es:
         success: "Factura %{number} anulada."
     invoice_payments:
       new:
+        review_document: "Saldo de la factura %{number}"
         title: "Registrar pago/abono"
         # «Abono» while it leaves a balance; «Pago» when it cancels the invoice (Fernando, 2026-11-15).
         title_partial: "Abono a la factura de compra de café %{number}"
@@ -1786,6 +1819,7 @@ es:
         success: "Carrero actualizado."
     hauler_payments:
       new:
+        review_document: "Saldo con el carrero %{hauler}"
         title: "Registrar pago al carrero"
         amount_help: "Lo que se le debe completo o una parte: lo que falte queda pendiente."
         submit: "Registrar pago"
@@ -1936,6 +1970,30 @@ es:
         success: "Tipo de vehículo registrado."
       update:
         success: "Tipo de vehículo actualizado."
+    credit_suppliers:
+      index:
+        title: "Proveedores de crédito"
+        help: "Los que les dan insumos al crédito, con el interés que cobran de costumbre. Una entrada al crédito elige uno y empieza con su interés."
+        new: "Nuevo proveedor"
+        interest: "Interés"
+        interest_value: "%{kind} · %{rate} %"
+        interest_unknown: "Sin definir"
+        entries: "Entradas"
+        edit: "Editar"
+        empty: "No hay proveedores de crédito con esos filtros."
+      form:
+        name_placeholder: "Por ejemplo: Agrocomercial Gaitán"
+        interest_unknown: "Sin definir"
+        interest_help: "El que cobra de costumbre. En cada entrada se puede cambiar."
+        active_help: "Desactivado ya no sale al registrar una entrada al crédito; las de antes lo conservan."
+      new:
+        title: "Nuevo proveedor de crédito"
+      edit:
+        title: "Editar %{name}"
+      create:
+        success: "Proveedor de crédito registrado."
+      update:
+        success: "Proveedor de crédito actualizado."
     departures:
       new:
         title: "Nueva salida"
@@ -2653,6 +2711,7 @@ es:
         exits: "Salidas"
         fuel: "Combustible"
         catalog: "Catálogo de insumos"
+        credit_suppliers: "Proveedores de crédito"
       show:
         title: "Insumos"
         help: "Lo que entra de cada insumo (cada entrada registra su inversión en Control financiero), lo que se presta y lo que ya se entregó. Cuentan los préstamos desde el %{date}."
@@ -2702,6 +2761,8 @@ es:
         person_missing: "Elige a quién se le vende."
         new_person: "Nueva persona"
         use: "A qué vehículo"
+        fuel_hint: "¿Combustible o aceite a un vehículo?"
+        fuel_link: "Usa «Despachar combustible»"
         vehicle_help: "Obligatorio para el combustible y el aceite de la empresa: el vehículo al que se le despachó."
         vehicle_missing: "Elige el vehículo al que se le despachó."
         purchase_help: "Opcional: la compra de ese día a la que fue el vehículo. Toma su vehículo."
@@ -2718,6 +2779,7 @@ es:
           business_use: "Salida registrada: %{supply}."
       show:
         title: "Salida de insumos %{number}"
+        dispatch_title: "Despacho de combustible %{number}"
         destroy: "Quitar salida"
         confirm_destroy: "¿Quitar esta salida? Lo que salió vuelve a la bodega y, si fue venta, su dinero sale de la cuenta."
         income: "Su dinero entró a «%{account}»: sale en Ingresos y en Movimientos."
@@ -2751,10 +2813,51 @@ es:
       reopen_reason: "Se reabrió el %{batch}"
     # Fuel and oil of the business to the vehicles (Fernando, 2026-11-22).
     fuel_dispatches:
+      # «Despachar combustible» (Fernando, 2026-12-18): its own form.
+      new:
+        title: "Despachar combustible"
+        help: "El combustible o el aceite de la empresa que se le pone a un vehículo. Baja la bodega; no mueve dinero."
+        step_vehicle: "1. ¿A qué vehículo?"
+        vehicle_missing: "Elige el vehículo al que se le despachó."
+        no_vehicles: "No hay vehículos activos: regístralos en Comercialización → Vehículos."
+        last: "Último: %{what} · %{date}"
+        never: "Todavía sin despachos"
+        amount: "%{quantity} %{unit} de %{supply}"
+        step_quantity: "2. ¿Qué y cuánto?"
+        quantity_help: "Escribe solo lo que se le puso; lo que dejes vacío no se despachó."
+        no_supplies: "No hay insumos «De la empresa»: márcalos en el Catálogo de insumos."
+        in_warehouse: "En bodega: %{quantity} %{unit}"
+        empty_warehouse: "No hay en bodega"
+        register_entry: "Registrar entrada"
+        over: "No hay tanto en bodega: hay %{quantity}."
+        unit_amount: "%{quantity} %{unit}"
+        none_typed: "Escribe cuánto se despachó."
+        cost: "Costo del despacho:"
+        cost_help: "Al costo promedio de lo que ha entrado de cada insumo."
+        step_day: "3. ¿Cuándo?"
+        day: "Día"
+        purchase: "¿Fue por café? La compra"
+        purchase_option: "%{producer} · %{time}"
+        no_purchase: "No fue por una compra"
+        purchase_help: "Opcional. Sale solo cuando este vehículo fue por café ese día."
+        observations: "Observaciones (opcional)"
+        submit: "Despachar"
+      create:
+        success: "Despacho registrado: %{what} a %{vehicle}."
       show:
         title: "Combustible de la empresa"
         help: "Lo que se despacha a los vehículos de los insumos «De la empresa» (gasolina, aceite…): por día y por vehículo, en su unidad y en lempiras, y lo que queda en bodega. Cada despacho es una salida «Uso del negocio» con su vehículo."
-        new: "Registrar despacho"
+        new: "Despachar combustible"
+        dispatches: "Despachos del período"
+        dispatches_help: "Uno por fila; «Abrir» lo muestra y, si fue un error, lo quita."
+        dispatch_columns:
+          day: "Día"
+          vehicle: "Vehículo"
+          what: "Qué se despachó"
+          cost: "Costo"
+          purchase: "Compra"
+          actions: "Acciones"
+        open: "Abrir"
         stock: "Queda en bodega (hoy)"
         no_supplies: "No hay insumos «De la empresa»: márcalos en el Catálogo de insumos."
         totals: "Despachado en el período"
@@ -2836,6 +2939,9 @@ es:
       destroy:
         success: "Entrada quitada, con su inversión."
       credit_fields:
+        no_supplier: "Sin proveedor de crédito"
+        supplier_help: "Al elegirlo se pone el interés que cobra de costumbre; se puede cambiar."
+        suppliers_link: "Ver proveedores de crédito"
         on_credit_help: "Marca si el proveedor te los dio al crédito: no sale dinero de ninguna cuenta ahora; queda como deuda con el proveedor y cada pago que le hagas registra su inversión."
         rate_help:
           monthly: "Por cada mes (30 días) sobre lo que todavía se debe, como los préstamos."
@@ -8222,14 +8328,35 @@ es:
             effects:
               - "Cada fila escrita es un conteo de bodega: el mismo efecto que «Contar bodega» (inventario, lotes, kárdex, cuadre del día y «¿Cuadra hoy?»)."
         fuel_dispatches:
+          form:
+            title: "Despachar combustible"
+            summary: "Lo que se le pone a un vehículo de la gasolina, el diésel, el aceite y lo demás «De la empresa», en tres pasos."
+            formulas:
+              - "Costo del despacho = cantidad × costo promedio de lo que ha entrado de ese insumo (suma de lo pagado en sus entradas ÷ suma de sus cantidades), sumando cada insumo."
+            steps:
+              - "1. Toca el vehículo. Debajo de cada uno ves su último despacho; al tocarlo, el cursor va a la cantidad del insumo que llevó la última vez."
+              - "2. Escribe la cantidad solo de lo que se le puso (litros, galones: la unidad del catálogo). Lo que dejes vacío no se despachó."
+              - "3. Revisa el día (hoy, si no lo cambias). Si ese vehículo fue por café ese día, puedes elegir la compra."
+              - "Toca «Despachar»."
+            tips:
+              - "Al lado de cada insumo dice cuánto hay en bodega; si escribes más, avisa en rojo y no deja guardar."
+              - "Si un insumo no tiene nada en bodega, su casilla queda apagada: «Registrar entrada» registra lo que entró."
+              - "También se abre desde el detalle de una compra con vehículo (ya trae el vehículo, el día y la compra) y desde «Combustible del día» del cierre diario."
+              - "Un despacho con error se abre en la lista de «Combustible» o en «Combustible del día» y se quita con «Quitar salida»."
+            effects:
+              - "Insumos: baja «En bodega» del insumo; no mueve dinero de ninguna cuenta."
+              - "Combustible: suma al día, al vehículo y al costo del período, y sale en la lista de despachos."
+              - "Cierres diarios: sale en «Combustible del día» de Compra de café y de Comercialización."
+              - "Compra: si eliges una, su detalle dice lo despachado para ella."
           show:
             title: "Combustible de la empresa"
-            summary: "La gasolina, el aceite y lo demás «De la empresa» que se despacha a los vehículos: por día, por vehículo, su costo y lo que queda en bodega."
+            summary: "La gasolina, el aceite y lo demás «De la empresa» que se despacha a los vehículos: por día, por vehículo, su costo, cada despacho y lo que queda en bodega."
             steps:
               - "Marca el insumo como «De la empresa» en el Catálogo de insumos (no se presta)."
               - "Registra lo que entra con «Registrar entrada», como cualquier insumo."
-              - "Cada despacho: «Registrar despacho», el insumo, los litros, el vehículo y, opcional, la compra de ese día a la que fue."
+              - "Cada despacho: «Despachar combustible»: el vehículo, cuánto de cada insumo y el día."
               - "Filtra por fechas (este mes, si no las cambias), vehículo o insumo para ver lo despachado, por día y por vehículo."
+              - "En «Despachos del período», «Abrir» muestra un despacho y, si fue un error, lo quita."
             tips:
               - "El costo es lo despachado al costo promedio de todo lo que ha entrado de ese insumo."
               - "En «Nueva compra» se elige el vehículo que fue por el café."
@@ -8277,7 +8404,7 @@ es:
               - "Si el insumo no existe, toca «Nuevo insumo»: se crea y queda elegido."
               - "Sube, si quieres, la foto o el PDF de la factura."
               - "Elige la categoría de la inversión, el proveedor, la forma de pago y la cuenta de donde salió el dinero."
-              - "Si el proveedor te los dio al crédito, marca «Al crédito»: ya no pide forma de pago, cuenta ni factura. Elige el interés: «Sin intereses», «Mensual», «Anual» o «Una sola vez», y escribe su tasa (%)."
+              - "Si el proveedor te los dio al crédito, marca «Al crédito»: ya no pide forma de pago, cuenta ni factura. Elige el proveedor de crédito (pone el interés que cobra de costumbre, si lo tiene) o deja «Sin proveedor de crédito». Elige el interés: «Sin intereses», «Mensual», «Anual» o «Una sola vez», y escribe su tasa (%)."
               - "Toca «Registrar entrada»."
             formulas:
               - "Total de la factura = suma de lo que costó cada insumo. Costo por unidad = lo que costó ÷ cantidad."
@@ -8607,6 +8734,24 @@ es:
             tips:
               - "Uno con salidas no se borra: se desactiva y deja de salir en las salidas y compras nuevas."
               - "Tipo, marca, color y placa salen en la remisión."
+        credit_suppliers:
+          index:
+            title: "Proveedores de crédito"
+            summary: "Los proveedores que les dan insumos al crédito, con el interés que cobran de costumbre."
+            steps:
+              - "Toca «Nuevo proveedor» para agregar uno."
+              - "«Editar» cambia su nombre o su interés, o lo desactiva."
+            tips:
+              - "Un proveedor no se borra: desactivado deja de salir al registrar una entrada al crédito."
+          form:
+            title: "Registrar o editar un proveedor de crédito"
+            summary: "Su nombre y el interés que cobra de costumbre, si se sabe."
+            steps:
+              - "Escribe el nombre; no se repite."
+              - "Elige el interés que cobra («Sin definir» si todavía no se sabe) y, si cobra, su tasa."
+            effects:
+              - "Una entrada al crédito que lo elige empieza con ese interés; en la entrada se puede cambiar."
+              - "Cambiar el interés aquí no cambia las entradas de antes."
         vehicle_types:
           index:
             title: "Tipos de vehículo"
@@ -10509,6 +10654,7 @@ es:
         supply_entry: "la entrada de insumos"
         supply_entry_line: "el insumo de la entrada"
         supply_credit_payment: "el pago al proveedor de insumos"
+        credit_supplier: "el proveedor de crédito"
         supply_exit: "la salida de insumos"
         supply_exit_line: "el insumo de la salida"
         farm_plot: "la parcela"
@@ -10939,6 +11085,9 @@ es:
       supply_entry:
         one: "Entrada de insumos"
         other: "Entradas de insumos"
+      credit_supplier:
+        one: "Proveedor de crédito"
+        other: "Proveedores de crédito"
       supply_credit_payment:
         one: "Pago al proveedor de insumos"
         other: "Pagos al proveedor de insumos"
@@ -11589,8 +11738,15 @@ es:
         interest_rate: "Tasa de interés (%)"
         paid_off_on: "Pagado completo el"
         credit_payments: "Pagos al proveedor"
+        credit_supplier: "Proveedor de crédito"
+        credit_supplier_id: "Proveedor de crédito"
         created_by: "Registró"
         created_by_id: "Registró"
+      credit_supplier:
+        name: "Nombre"
+        credit_interest: "Interés que cobra"
+        interest_rate: "Tasa de interés (%)"
+        active: "Activo"
       supply_credit_payment:
         supply_entry: "Entrada de insumos"
         supply_entry_id: "Entrada de insumos"
@@ -12911,6 +13067,8 @@ es:
           invoiced: "Una compra facturada no se edita: así se le imprimió al productor. Para corregirla, un administrador anula su factura y se registra de nuevo."
           hauler_paid: "No se puede: ya se le pagó al carrero %{hauler} la comisión de esta compra, y con el cambio quedaría debiendo. Quita primero su último pago."
           attributes:
+            price_per_pound:
+              below_loan_payments: "deja la compra en menos de lo que ya abonó a préstamos (%{amount})"
             vehicle:
               inactive: "está desactivado: elige otro"
             hauler:
@@ -12941,6 +13099,7 @@ es:
               lot_taken: "Su café va en el %{batch}, que ya salió en %{taker}: primero quita el lote de ahí."
               lot_closed: "Su café va en el %{batch}, que está cerrado sin salida: primero reábrelo."
               purchase_not_voided: "La compra %{number} no se puede anular: %{message}"
+              unpriced: "Pon el precio por libra de cada compra: ninguna se factura sin precio."
             issued_on:
               after_payments: "no puede ser después del primer abono (%{date})"
             purchases:
@@ -12988,6 +13147,7 @@ es:
             password_challenge:
               invalid: "no es la que tienes ahora"
       messages:
+        before_closing_hour: "es hoy: el día de hoy se cierra desde las %{hour}"
         closed_day: "El día %{day} está cerrado (el negocio está cerrado hasta el %{date}): ya no se registra, cambia ni anula nada de esa fecha o antes. Solo el usuario principal reabre un día, con motivo."
         below_lots: "Sus lotes tomaron de esta factura %{taken_gross} lb brutas y %{taken_net} lb netas, y quedaría con %{gross} lb brutas y %{net} lb netas. Quita la factura de un lote o bájale el porcentaje primero."
         record_invalid: "La validación falló: %{errors}"

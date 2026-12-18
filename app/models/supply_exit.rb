@@ -52,6 +52,13 @@ class SupplyExit < ApplicationRecord
   # What went into the vehicles: uses of the business with a vehicle.
   scope :dispatches, -> { where(kind: "business_use").where.not(vehicle_id: nil) }
 
+  # The last dispatch of each vehicle, with its lines: «Despachar
+  # combustible» says it under each vehicle and starts on its supply.
+  def self.last_dispatches(vehicle_ids)
+    dispatches.where(vehicle_id: vehicle_ids).select("DISTINCT ON (supply_exits.vehicle_id) supply_exits.*")
+              .order(:vehicle_id, exited_on: :desc, id: :desc).includes(lines: :supply).index_by(&:vehicle_id)
+  end
+
   def sale? = kind == "sale"
   def human_kind = self.class.human_attribute_name("kind/#{kind}")
   def human_payment_method = payment_method && Invoice.human_attribute_name("payment_method/#{payment_method}")
