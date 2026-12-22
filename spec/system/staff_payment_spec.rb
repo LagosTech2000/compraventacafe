@@ -29,6 +29,7 @@ RSpec.describe "Planilla interna payment", type: :system do
     fill_in "staff_payment_extra_bonus_reason", with: "Puntual"
 
     click_button "Pagar"
+    confirm_payment
     expect(page).to have_text("Período pagado.")
     expect(page).to have_text("Recibo de pago de planilla")
     expect(StaffPayment.sole).to have_attributes(net_total: 2_500, extra_bonus_reason: "Puntual")

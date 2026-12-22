@@ -28,9 +28,9 @@
       a column on the right that stays in view while scrolling the list. %>
   <%= form_with model: issuer, url: farms_payroll_payments_path(@payroll, period: period.to_param), scope: :payroll_payment_issuer,
         class: form_surface_class("@container mt-6 max-w-none"),
-        data: { controller: "form-validation payroll-payment unsaved-changes", action: unsaved_changes_actions,
-                unsaved_changes_message_value: t("shared.unsaved_changes.leave"),
-                payroll_payment_over_message_value: t(".over_pay") } do |form| %>
+        data: with_payment_review({ controller: "form-validation payroll-payment unsaved-changes", action: unsaved_changes_actions,
+                                    unsaved_changes_message_value: t("shared.unsaved_changes.leave"),
+                                    payroll_payment_over_message_value: t(".over_pay") }) do |form| %>
     <%= render "shared/form_errors", record: issuer %>
 
     <div class="grid items-start gap-6 @5xl:grid-cols-[minmax(0,1fr)_20rem]">
@@ -131,7 +131,7 @@
           </div>
           <div class="@5xl:border-t @5xl:border-line @5xl:pt-3">
             <dt class="text-xs text-ink-muted"><%= t(".summary.net") %></dt>
-            <dd class="text-2xl font-bold tabular-nums text-primary" data-payroll-payment-target="netTotal">—</dd>
+            <dd class="text-2xl font-bold tabular-nums text-primary" data-payroll-payment-target="netTotal" data-payment-review-target="amountSource">—</dd>
           </div>
         </dl>
       </div>
@@ -152,4 +152,5 @@
     </aside>
     </div>
   <% end %>
+  <%= render "shared/payment_review" %>
 <% end %>

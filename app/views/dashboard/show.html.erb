@@ -105,6 +105,8 @@
   <% pending << [ :shipments_in_transit, in_transit.size, nil, sales_shipments_path(status: "in_transit") ] if in_transit.any? %>
   <% unsold = dashboard.unsold_shipments %>
   <% pending << [ :unsold_shipments, unsold.size, nil, (policy(Sale).create? ? new_sales_sale_path : sales_shipments_path(status: "received")) ] if unsold.any? %>
+  <% selling = dashboard.selling_shipments %>
+  <% pending << [ :selling_shipments, selling.size, nil, sales_shipments_path(status: "selling") ] if selling.any? %>
 <% end %>
 <% if pending_kinds.include?(:unpaid_sales) %>
   <% unpaid_sales = dashboard.unpaid_sales %>

@@ -1,0 +1,114 @@
+<%# A shipment sold in parts (Fernando, 2026-12-19): what the truck carried
+    against what each buyer weighed and what came back, its parts with
+    their sales, and what is still to sell. %>
+<% policy = policy(shipment) %>
+<% scope = "sales.shipments.parts" %>
+<% carried = shipment.carried_net.to_d %>
+<% weighed = shipment.weighed_net %>
+<% returned = shipment.returned_net %>
+<% left = shipment.left_to_sell %>
+<% back = shipment.shipment_return %>
+<% percent = ->(pounds) { carried.positive? ? [ (pounds * 100 / carried).round(2), 100 ].min : 0 } %>
+<section class="mt-4 panel p-4" id="shipment-parts" aria-labelledby="shipment-parts-title" data-shipment-parts>
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2 id="shipment-parts-title" class="font-semibold"><%= t("#{scope}.title") %></h2>
+      <p class="text-sm" data-parts-summary>
+        <% if shipment.selling? %>
+          <%= t("#{scope}.selling_summary", count: shipment.part_count) %>
+        <% elsif back %>
+          <%= t("#{scope}.returned_summary", count: shipment.part_count, pounds: format_pounds(returned)) %>
+        <% else %>
+          <%= t("#{scope}.sold_summary", count: shipment.part_count) %>
+        <% end %>
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <% split = policy.split? && policy(Sale).create? %>
+      <% if split %>
+        <%= page_link_to t("#{scope}.add_buyer"), edit_sales_shipment_split_path(shipment), class: "btn btn-sm btn-primary" %>
+      <% end %>
+      <% if policy.sell_parts? %>
+        <%= modal_link_to t("#{scope}.return"), new_sales_shipment_coffee_return_path(shipment), class: "btn btn-sm" %>
+      <% end %>
+      <% if policy.finish_parts? %>
+        <%= button_to t("#{scope}.finish"), finish_sales_shipment_parts_path(shipment), method: :patch, class: "btn btn-sm",
+              form: { data: { turbo_confirm: t("#{scope}.confirm_finish", pounds: format_pounds(left)) } } %>
+      <% end %>
+      <% if policy.reopen_parts? %>
+        <%= button_to t("#{scope}.reopen"), reopen_sales_shipment_parts_path(shipment), method: :patch, class: "btn btn-sm" %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# The bar: green what its buyers weighed, blue what came back, amber what is left. %>
+  <% if carried.positive? %>
+    <div class="mt-3" data-parts-bar>
+      <div class="flex h-4 w-full overflow-hidden rounded-full bg-surface-2" role="img"
+           aria-label="<%= t("#{scope}.bar_label", carried: format_pounds(carried), sold: format_pounds(weighed), left: format_pounds(left)) %>">
+        <span class="h-full bg-success" style="width: <%= percent.call(weighed) %>%"></span>
+        <% if returned.positive? %><span class="h-full bg-primary" style="width: <%= percent.call(returned) %>%"></span><% end %>
+        <% if left.positive? %><span class="h-full bg-warning" style="width: <%= percent.call(left) %>%"></span><% end %>
+      </div>
+      <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        <div class="flex gap-1"><dt class="text-ink-muted"><%= t("#{scope}.carried") %></dt><dd class="whitespace-nowrap font-semibold tabular-nums"><%= format_pounds(carried) %> lb</dd></div>
+        <div class="flex gap-1"><dt class="text-ink-muted"><%= t("#{scope}.sold") %></dt><dd class="whitespace-nowrap font-semibold tabular-nums"><%= format_pounds(weighed) %> lb</dd></div>
+        <% if returned.positive? %>
+          <div class="flex gap-1"><dt class="text-ink-muted"><%= t("#{scope}.returned") %></dt><dd class="whitespace-nowrap font-semibold tabular-nums"><%= format_pounds(returned) %> lb</dd></div>
+        <% end %>
+        <% if shipment.selling? %>
+          <div class="flex gap-1" data-parts-left><dt class="text-ink-muted"><%= t("#{scope}.left") %></dt><dd class="whitespace-nowrap font-semibold tabular-nums"><%= format_pounds(left) %> lb</dd></div>
+        <% end %>
+      </dl>
+    </div>
+  <% end %>
+
+  <%# Its parts: its own buyer's first. %>
+  <div class="mt-4 overflow-x-auto">
+    <table class="data-table data-table-compact" data-controller="table-sort" data-parts-table>
+      <thead>
+        <tr>
+          <th><%= t("#{scope}.part") %></th>
+          <th><%= t("#{scope}.buyer") %></th>
+          <th><%= t("#{scope}.received_on") %></th>
+          <th class="text-right"><%= t("#{scope}.net") %></th>
+          <th><%= t("#{scope}.sale") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows = [ [ 1, shipment.buyer, shipment.received_on, shipment.destination_gross_weight, shipment.destination_net_weight, shipment.sale, shipment.weight_note_number ] ] +
+                  shipment.active_parts.map { |part| [ part.number, part.buyer, part.received_on, part.destination_gross_weight, part.destination_net_weight, part.sale, part.weight_note_number ] } %>
+        <% rows.each do |number, buyer, received_on, gross, net, sale, note| %>
+          <tr data-part="<%= number %>">
+            <td class="whitespace-nowrap"><%= t("#{scope}.number", number:) %></td>
+            <td><%= buyer.name %><% if note %><span class="block text-xs text-ink-muted"><%= t("sales.shipments.show.weight_note", number: note) %></span><% end %></td>
+            <td class="whitespace-nowrap"><%= received_on ? l(received_on) : "—" %></td>
+            <td class="text-right"><%= net ? format_gross_net(gross, net) : "—" %></td>
+            <td class="whitespace-nowrap">
+              <% if sale %>
+                <%= page_link_to t("sales.sales.show.title", number: sale.display_number), sales_sale_path(sale), class: "link" %>
+                <span class="block text-xs text-ink-muted"><%= format_money(sale.total) %> · <%= sale.human_price_unit %></span>
+              <% elsif split %>
+                <%= page_link_to t("#{scope}.sell"), edit_sales_shipment_split_path(shipment), class: "btn btn-sm", data: { sell_part: number } %>
+              <% else %>
+                <span class="text-ink-muted"><%= t("#{scope}.unsold") %></span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if back %>
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-3" data-shipment-return>
+      <p class="text-sm">
+        <%= t("#{scope}.return_line", warehouse: back.warehouse.name, at: l(back.returned_at), gross: format_pounds(back.gross_weight), net: format_pounds(back.net_weight)) %>
+      </p>
+      <% if policy.remove_return? %>
+        <%= button_to t("#{scope}.remove_return"), sales_shipment_coffee_return_path(shipment), method: :delete, class: "btn btn-sm",
+              form: { data: { turbo_confirm: t("#{scope}.confirm_remove_return") } } %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

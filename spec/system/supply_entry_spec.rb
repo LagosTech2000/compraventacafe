@@ -40,6 +40,7 @@ RSpec.describe "Supply entry", type: :system do
     select "Insumos", from: "supply_entry_finance_category_id"
     select "Caja", from: "supply_entry_money_account_id"
     click_button "Registrar entrada"
+    confirm_payment
     expect(page).to have_text("Entrada de Urea y Fungicida registrada, con su inversión.")
     expect(SupplyEntry.last.lines.count).to eq(2)
   end

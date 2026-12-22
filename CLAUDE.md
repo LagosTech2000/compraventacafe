@@ -128,35 +128,27 @@ El primer administrador se crea con `db:seed` leyendo `ADMIN_NAME`,
 
 | Punto | Qué bloquea | Quién decide |
 | --- | --- | --- |
-| Tabla de precios (zona + calidad + bolsa) y categorías de calidad | Precio automático; hoy es manual | Cliente |
-| Retención de fin de temporada (ya decidido: es la suma de los QQ de temporada del productor, sin café corriente) | Qué se hace con ella y su reporte | Cliente |
+| Retención de fin de temporada (2026-12-21: se le imprime al productor el «Comprobante de compra de café», formato por recibir en PDF; a veces los dueños la compran: precio de ellos, pago en efectivo, la pasan a su nombre en el IHCAFE y el banco les paga. Falta: ¿es una compra del sistema o un registro aparte?, ¿sale de los QQ del productor y suma a los de los dueños?, ¿el pago del banco entra a una cuenta?) | Comprobante y compra de la retención | Cliente |
 | Reportes por temporada (qué muestran) | El reporte de temporada que pida el cliente; los reportes generales ya filtran por temporada | Cliente |
-| Planillas: séptimo día, décimo, IHSS u otras deducciones o bonos | Cálculo legal de planillas | Cliente |
 | Si la factura siempre agrupa hasta 4 compras | Hoy no hay límite | Cliente |
 | Cómo calcula el dueño la ganancia (2026-12-18: nunca la calcularon; la quieren por semana, mes y temporada, todo es costo y cuenta el café sin vender; falta: ¿un préstamo es costo o solo cuentan sus intereses?, ¿semana de lunes a domingo?) | Reporte de utilidad neta | Cliente |
 | Varios procesos juntos: «120 libras cada saco» (2026-12-18): ¿calcula los sacos (lb ÷ 120) o solo los reparte? | Ajustes a procesos | Cliente |
 | Proveedores de crédito: ¿el interés cambia por insumo o solo por proveedor? (2026-12-18) | Interés por insumo | Cliente |
-| Combustible, personal y mantenimiento del vehículo en el valor del café: ¿por lote o repartidos por libra? (pregunta 23) | Sumarlos a los costos acumulados del inventario | Cliente |
 | Decisiones de implementación de inventario por lotes y bodegas (2026-10-26): libras netas, reparto en proporción, lotes recalculados, cuándo se desactiva una bodega; un lugar de procesamiento puede hacer los dos procesos; gastos de procesamiento: forma de cobrar del último gasto del lugar, procesos con gastos no se anulan | Ajustes a lotes, bodegas y gastos | Fernando / Cliente |
-| Calidad por bodega | Depende de las categorías de calidad | Cliente |
 | Decisiones de implementación de las pantallas de cobro (2026-11-03): tramos de la cartera (30/60/90 días), «vencen pronto» a 7 días, semanas del calendario de lunes a domingo y 12 hacia adelante | Ajustes a Cartera, Calendario y el Inicio | Fernando |
 | Decisiones nuevas, por confirmar (2026-10-25): la liquidación del comprador pasa a ser lo que se cobra de la venta; los avisos de «Nueva compra» salen cuando la humedad, el rendimiento o el precio se alejan más de 30 % de lo normal (`PurchaseDefaults::UNUSUAL_PERCENT`) | Ajustes a la venta y a los avisos de la compra | Fernando / Cliente |
-| Precio del viaje del transportista: ¿se paga desde una cuenta (movimiento de dinero)? (Ya suma al costo de la salida, Fernando 2026-11-12) | Pago al transportista | Cliente |
 | Huella de personas (2026-11-14): umbral de coincidencia del SDK, 1.5 s entre dedos, el panel lo ve cualquier usuario con sesión, registrar pide un navegador enlazado; firma con huella en recibos, asistencia por huella y huella para entregar préstamos son ideas sin confirmar | Ajustes al lector y al panel | Fernando |
 | Decisiones de implementación, por confirmar (2026-11-13): lotes (factura solo si todas sus compras están en la bodega del lote; anular la factura la saca de sus lotes; lo que falta de una compra sale de lo más viejo); «productores que no venden» deja fuera a los que nunca vendieron; un préstamo con fecha antes del inventario de insumos nace entregado; una fecha de entrega de insumos es la del día en que se marca | Ajustes a lotes, Inicio e insumos | Fernando |
-| Decisión de implementación, por confirmar (2026-12-17): resultado de varios procesos: sacos por residuos mayores con al menos 1 por proceso | Ajustes a procesos | Fernando |
 | Contratos: moneda, cobro, aplicar libras a contratos | Ventas / contratos | Cliente |
-| Reporte exacto que piden el contador y el SAR | Reportería | Cliente |
 | `pg_dump` en Render (versión ≥ 18) | Que el respaldo incluya `base.dump` en producción | Fernando + Render |
 | Numeración inicial de facturas (el Excel va por ~2,800) | Hoy empieza en 0001 | Cliente |
-| Documentos privados: «Pagaré No.», representante del negocio, lugar de pago, finca, forma de entrega, precio y calidad del café y garantía | Se quedan como línea en blanco para llenar a mano | Cliente |
 | Logo y colores (dijeron que tienen) | Pulido visual | Cliente |
 | Servicio de correo | Recuperación de contraseña por correo | Fernando |
 | Transferencia del workspace de Render al cliente | Pasar a Render de pago (etapa 3) | Fernando + Render |
 | Paleta de colores y tipografía | Pulido visual antes de la demo | Fernando |
 | Qué pasa si el cliente rechaza el estilo en la demo | — | Fernando |
 
-Resueltos: confirmadas por Fernando el 2026-10-25 las decisiones de
+Resuelto por Fernando el 2026-12-21: en la salida vendida en partes, el regreso a bodega se pesa con tara local, su lote vale en proporción a su neto y un gasto de una sola parte no va a la parte 1; en varios procesos juntos, los sacos se reparten por residuos mayores con al menos 1 por proceso; el combustible despachado se reparte entre las salidas del día por libras (desde ese día); personal y mantenimiento del vehículo se siguen asignando a mano a la salida («Asignar gastos»). Resueltos con la clienta el 2026-12-21: sin calidades de café (el precio sigue manual), sin séptimo, décimo ni IHSS en planillas, sin reporte para el contador o el SAR, pagarés ya completos, el viaje del transportista se paga desde Caja Principal y la confirmación antes de mover dinero en todas las pantallas de dinero salvo el anticipo de la planilla interna. Confirmadas por Fernando el 2026-10-25 las decisiones de
 implementación de pago con café, abonos a factura, pagos a carreros, horas
 y días extra, Control financiero (cuenta opcional en los otros módulos y
 obligatoria en gastos e ingresos; presupuesto sin gastos de planilla; otros

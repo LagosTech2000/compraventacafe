@@ -32,6 +32,7 @@ RSpec.describe "Amounts and pounds on screen", type: :system do
     fill_in "expense_description", with: "Diésel del camión"
     select "Transporte", from: "expense_finance_category_id"
     click_button "Registrar gasto"
+    confirm_payment
     expect(page).to have_text("Gasto registrado")
     expect(Expense.last).to have_attributes(amount: 12_500.5, money_account: box)
   end

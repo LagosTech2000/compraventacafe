@@ -70,8 +70,10 @@ export default class extends Controller {
       // The same order as the server (Sale.amount_for): ÷ pounds per quintal, then × price.
       const total = byQuintal ? net / quintalPounds * price : net * price
       this.totalTarget.textContent = `L ${this.pounds.format(this.round(total))}`
+      this.totalTarget.dataset.amount = this.round(total).toFixed(2)
     } else {
       this.totalTarget.textContent = "—"
+      this.totalTarget.dataset.amount = ""
     }
     this.showDifferenceMoney(chosen.length && complete ? this.round(net - origin) : 0, pricePerPound)
   }

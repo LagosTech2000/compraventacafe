@@ -33,6 +33,18 @@ class ShipmentPolicy < ApplicationPolicy
   # also once weighed or sold; not voided.
   def explain? = can?(:update) && (!record.is_a?(Shipment) || !record.voided?)
 
+  # Sold in parts (Fernando, 2026-12-19): weighed at destination, with
+  # coffee still to sell (a part, what came back, «Ya no queda más»).
+  def sell_parts? = can?(:update) && (!record.is_a?(Shipment) || (record.received? && !record.voided? && record.parts_finished_at.nil? && record.shipment_return.nil?))
+  def finish_parts? = sell_parts? && (!record.is_a?(Shipment) || record.sold_in_parts?)
+  # «Todavía queda café»: closed without what came back.
+  def reopen_parts? = can?(:update) && (!record.is_a?(Shipment) || (record.sold_in_parts? && record.parts_finished_at.present? && record.shipment_return.nil? && !record.voided?))
+  # «Repartir el camión» (Fernando, 2026-12-21): its buyers in one screen,
+  # before or after it was weighed at destination, while coffee is left.
+  def split? = can?(:update) && (!record.is_a?(Shipment) || (!record.voided? && record.parts_finished_at.nil? && record.shipment_return.nil? &&
+                                                             (record.received? || receive?)))
+  def remove_return? = can?(:update) && (!record.is_a?(Shipment) || (record.shipment_return.present? && !record.voided?))
+
   def destroy?
     false
   end

@@ -23,6 +23,7 @@ export default class extends Controller {
       this.baseTarget.textContent = ""
       const amount = parseFloat(this.amountTarget.value)
       this.resultTarget.textContent = amount > 0 ? `L ${this.money.format(amount)}` : "—"
+      this.resultTarget.dataset.amount = amount > 0 ? amount.toFixed(2) : ""
       return
     }
 
@@ -30,7 +31,9 @@ export default class extends Controller {
     const price = parseFloat(this.unitPriceTarget.value)
     const quantity = pricing === "per_pound" ? pounds : pounds / parseInt(this.quintalsTarget.value, 10)
     this.baseTarget.textContent = pounds > 0 ? `${this.money.format(pounds)} lb` : "—"
-    this.resultTarget.textContent = quantity > 0 && price > 0 ? `L ${this.money.format(Math.round(quantity * price * 100) / 100)}` : "—"
+    const amount = quantity > 0 && price > 0 ? Math.round(quantity * price * 100) / 100 : null
+    this.resultTarget.textContent = amount === null ? "—" : `L ${this.money.format(amount)}`
+    this.resultTarget.dataset.amount = amount === null ? "" : amount.toFixed(2)
   }
 
   checked(radios) {

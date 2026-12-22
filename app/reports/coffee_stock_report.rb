@@ -89,7 +89,18 @@ class CoffeeStockReport < Report
     end
 
     def load(in_period)
-      purchases(in_period) + shipments(in_period) + conversions(in_period) + counts(in_period)
+      purchases(in_period) + shipments(in_period) + conversions(in_period) + counts(in_period) + returns(in_period)
+    end
+
+    # What came back of a shipment sold in parts (Fernando, 2026-12-19).
+    def returns(in_period)
+      within(ShipmentReturn.joins(:warehouse, :shipment).merge(Shipment.active), in_period, column: "shipment_returns.returned_at", type: :datetime)
+        .pluck("shipments.id", "shipments.number", "shipment_returns.id", "shipment_returns.returned_at", "shipments.coffee_state", "shipment_returns.net_weight", "warehouses.name")
+        .map do |shipment_id, number, id, at, state, net, warehouse|
+          Entry.new(id: "shipment_return-#{id}", date: at.in_time_zone.to_date, at:, kind: "shipment_return",
+                    description: I18n.t("reports.types.coffee_stock.shipment_return", number: format("%04d", number), warehouse:),
+                    coffee_state: state, pounds_in: net.to_d, pounds_out: 0.to_d, route: [ :sales_shipment_path, shipment_id ])
+        end
     end
 
     # A count's adjustment: in when it found more, out when less.

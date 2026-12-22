@@ -59,3 +59,38 @@
 <% if @exit.sale? %>
   <p class="mt-4 text-sm text-ink-muted"><%= t(".income", account: @exit.money_account.name) %></p>
 <% end %>
+
+<%# A fuel dispatch goes to the cost of that day's shipments, by net pounds
+    (2026-12-21); a day without shipments, it stays a general expense. %>
+<% if @exit.vehicle && !@exit.sale? && @exit.exited_on >= ShipmentFuel::STARTS_ON %>
+  <% shares = ShipmentFuel.new(days: [ @exit.exited_on ]).of_dispatch(@exit) %>
+  <% ActiveRecord::Associations::Preloader.new(records: shares.map(&:shipment), associations: :buyer).call %>
+  <section class="mt-4 panel p-4" aria-labelledby="fuel-shares" data-fuel-shares>
+    <h2 id="fuel-shares" class="font-semibold"><%= t(".fuel_shares.title") %></h2>
+    <% if shares.any? %>
+      <p class="text-xs text-ink-muted"><%= t(".fuel_shares.help") %></p>
+      <div class="mt-3 overflow-x-auto">
+        <table class="data-table data-table-compact" data-controller="table-sort">
+          <thead>
+            <tr>
+              <th><%= Shipment.model_name.human %></th>
+              <th class="text-right"><%= t(".fuel_shares.net") %></th>
+              <th class="text-right"><%= t(".fuel_shares.amount") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% shares.each do |share| %>
+              <tr id="<%= dom_id(share.shipment, :fuel_share) %>">
+                <td><%= policy(share.shipment).show? ? link_to(t(".fuel_shares.shipment", number: share.shipment.display_number, buyer: share.shipment.buyer.name), sales_shipment_path(share.shipment), class: "link") : t(".fuel_shares.shipment", number: share.shipment.display_number, buyer: share.shipment.buyer.name) %></td>
+                <td class="whitespace-nowrap text-right tabular-nums"><%= format_pounds(share.shipment.stock_net_weight) %></td>
+                <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(share.amount) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="mt-2 text-sm text-ink-muted" data-fuel-general><%= t(".fuel_shares.none") %></p>
+    <% end %>
+  </section>
+<% end %>

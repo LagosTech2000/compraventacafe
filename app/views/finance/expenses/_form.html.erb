@@ -1,11 +1,13 @@
+<% form_data = { controller: "form-validation unsaved-changes expense-kind", action: unsaved_changes_actions,
+              unsaved_changes_message_value: t("shared.unsaved_changes.leave") } %>
+<% form_data = with_payment_review(form_data) if expense.new_record? %>
 <%# An expense or an investment (expense.kind): its category, who was paid,
     the account and method, the receipt number and, optionally, the photo
     or PDF of the receipt. %>
 <% kind = expense.kind %>
 <%= form_with model: expense, url: expense.persisted? ? expense_path(expense) : expenses_path, scope: :expense,
       class: form_surface_class("space-y-6"), multipart: true,
-      data: { controller: "form-validation unsaved-changes expense-kind", action: unsaved_changes_actions,
-              unsaved_changes_message_value: t("shared.unsaved_changes.leave") } do |form| %>
+      data: form_data do |form| %>
   <%= render "shared/form_errors", record: expense %>
   <%= form.hidden_field :lock_version if expense.persisted? %>
   <div class="grid gap-5 sm:grid-cols-2">
@@ -56,7 +58,7 @@
     </div>
     <div>
       <%= form.label :amount, class: "field-label" %>
-      <%= form.number_field :amount, required: true, min: 0.01, max: Expense::MAX_AMOUNT - 0.01, step: 0.01, inputmode: "decimal", class: "field-input text-lg" %>
+      <%= form.number_field :amount, data: { payment_review_target: "amount" }, required: true, min: 0.01, max: Expense::MAX_AMOUNT - 0.01, step: 0.01, inputmode: "decimal", class: "field-input text-lg" %>
     </div>
     <div class="grid gap-5 sm:col-span-2 sm:grid-cols-2" data-controller="money-account"
          data-money-account-defaults-value="<%= MoneyAccount.defaults_by_method.to_json %>">
@@ -91,4 +93,5 @@
     <%= form.submit expense.persisted? ? t("helpers.submit.update") : t("finance.expenses.form.submit.#{kind}"), class: "btn btn-primary" %>
     <%= cancel_button expenses_path %>
   </div>
+  <%= render "shared/payment_review" if expense.new_record? %>
 <% end %>

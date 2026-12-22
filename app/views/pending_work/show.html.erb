@@ -5,7 +5,7 @@
     button that solves each one; only what exists, only what the user reads. %>
 <% present = { uninvoiced: -> { dashboard.uninvoiced_by_producer.any? }, unpaid_invoices: -> { dashboard.unpaid_invoices.any? },
                 haulers_to_pay: -> { dashboard.haulers_to_pay.any? }, shipments_in_transit: -> { dashboard.shipments_in_transit.any? },
-                unsold_shipments: -> { dashboard.unsold_shipments.any? }, unpaid_sales: -> { dashboard.unpaid_sales.any? },
+                unsold_shipments: -> { dashboard.unsold_shipments.any? }, selling_shipments: -> { dashboard.selling_shipments.any? }, unpaid_sales: -> { dashboard.unpaid_sales.any? },
                 cherry_waiting: -> { dashboard.cherry_waiting.any? }, open_conversions: -> { dashboard.open_conversions.any? },
                 negative_stock: -> { dashboard.negative_stock.any? }, overdue_loans: -> { dashboard.overdue_loans.any? },
                 due_soon_loans: -> { dashboard.due_soon_loans.any? }, periods_to_pay: -> { dashboard.periods_to_pay.any? },
@@ -227,6 +227,30 @@
               <% if policy(Sale).create? %>
                 <%= page_link_to t(".groups.unsold_shipments.action"), new_sales_sale_path(buyer_id: buyer.id), class: "btn btn-sm btn-primary" %>
               <% end %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <% if groups.include?(:selling_shipments) %>
+    <section id="pending-selling_shipments" class="panel p-4" aria-labelledby="pending-title-selling_shipments">
+      <h2 id="pending-title-selling_shipments" class="flex items-center gap-2 text-base font-semibold">
+        <%= t(".groups.selling_shipments.title") %>
+        <span class="badge badge-neutral"><%= pending_work_count(dashboard, :selling_shipments) %></span>
+      </h2>
+      <p class="text-xs text-ink-muted"><%= t(".groups.selling_shipments.help") %></p>
+      <ul class="mt-2 divide-y divide-line">
+        <% dashboard.selling_shipments.each do |shipment| %>
+          <li class="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm" id="<%= dom_id(shipment, :selling) %>">
+            <span class="min-w-0">
+              <span class="block font-medium"><%= t("sales.shipments.show.title", number: shipment.display_number) %> · <%= shipment.buyer.name %></span>
+              <span class="block text-xs text-ink-muted"><%= t(".groups.selling_shipments.detail", count: shipment.part_count) %></span>
+            </span>
+            <span class="flex flex-wrap items-center gap-3">
+              <span class="whitespace-nowrap font-semibold tabular-nums"><%= t(".groups.selling_shipments.left", pounds: format_pounds(shipment.left_to_sell)) %></span>
+              <%= page_link_to t(".groups.selling_shipments.action"), sales_shipment_path(shipment, anchor: "shipment-parts"), class: "btn btn-sm btn-primary" %>
             </span>
           </li>
         <% end %>

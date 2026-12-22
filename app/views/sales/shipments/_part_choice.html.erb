@@ -1,0 +1,11 @@
+<%# Sold in parts (Fernando, 2026-12-19): a cost of the whole shipment (split
+    by pounds) or of one of its other parts only (extra freight to that buyer). %>
+<% parts = shipment.active_parts %>
+<% if parts.any? %>
+  <div data-part-choice>
+    <%= label_tag field_id, t("sales.shipments.part_choice.label"), class: "field-label" %>
+    <%= select_tag name, options_for_select([ [ t("sales.shipments.part_choice.whole"), "" ] ] + parts.map { [ it.label, it.id ] }, selected),
+          id: field_id, class: "field-input" %>
+    <p class="mt-1 text-xs text-ink-muted"><%= t("sales.shipments.part_choice.help") %></p>
+  </div>
+<% end %>

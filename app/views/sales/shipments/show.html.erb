@@ -45,15 +45,28 @@
 <% unless @shipment.voided? %>
   <div class="mb-6">
     <%= render layout: "shared/lifecycle", locals: { lifecycle: SalesLifecycle.for_shipment(@shipment), scope: "sales.lifecycle", guide: :sales_flow } do %>
+      <% split = policy(@shipment).split? && policy(Sale).create? %>
       <% if !@shipment.received? && policy(@shipment).receive? %>
         <%= modal_link_to t("sales.shipments.show.receive"), edit_sales_shipment_arrival_path(@shipment), class: "btn btn-primary" %>
         <% if policy(Sale).create? %>
           <%= modal_link_to t("sales.shipments.show.settle"), edit_sales_shipment_arrival_path(@shipment, open_settle: 1), class: "btn" %>
         <% end %>
+        <%# Among several buyers (Fernando, 2026-12-21). %>
+        <% if split %>
+          <%= page_link_to t("sales.shipments.show.split"), edit_sales_shipment_split_path(@shipment), class: "btn" %>
+        <% end %>
+      <% elsif @shipment.sold_in_parts? %>
+        <% if split %>
+          <%= page_link_to t("sales.shipments.show.split_more"), edit_sales_shipment_split_path(@shipment), class: "btn btn-primary" %>
+        <% end %>
       <% elsif @shipment.received? && !@shipment.sold? && policy(Sale).create? %>
         <%= page_link_to t("sales.shipments.show.sell"), new_sales_sale_path(buyer_id: @shipment.buyer_id), class: "btn btn-primary" %>
       <% elsif @shipment.sold? %>
         <%= page_link_to t("sales.shipments.show.see_sale"), sales_sale_path(@shipment.sale), class: "btn btn-primary" %>
+      <% end %>
+      <%# Coffee left on the truck after selling to its buyer (Fernando, 2026-12-19). %>
+      <% if split && @shipment.sold? && !@shipment.sold_in_parts? %>
+        <%= page_link_to t("sales.shipments.show.start_parts"), edit_sales_shipment_split_path(@shipment), class: "btn" %>
       <% end %>
     <% end %>
   </div>
@@ -67,6 +80,10 @@
   <%= render "sales/shipments/weighing", shipment: @shipment, side: "origin" %>
   <%= render "sales/shipments/weighing", shipment: @shipment, side: "destination" %>
 </div>
+
+<% if @shipment.sold_in_parts? && @shipment.received? %>
+  <%= render "sales/shipments/parts", shipment: @shipment %>
+<% end %>
 
 <% if @shipment.received? %>
   <section class="mt-4 panel flex flex-wrap items-center justify-between gap-3 p-4 <%= "ring-2 ring-danger" if @shipment.over_tolerance? %>"
@@ -110,6 +127,7 @@
          carrier: (@shipment.carrier && (policy(@shipment.carrier).show? ? link_to(@shipment.carrier.name, sales_carrier_path(@shipment.carrier), class: "link") : @shipment.carrier.name)),
          vehicle: (@shipment.vehicle && (policy(@shipment.vehicle).show? ? link_to(@shipment.vehicle.label, sales_vehicle_path(@shipment.vehicle), class: "link") : @shipment.vehicle.label)),
          trip_price: (format_money(@shipment.trip_price) if @shipment.trip_price),
+         trip_money_account: (t(".trip_paid_from", account: @shipment.trip_money_account.name, method: Invoice.human_attribute_name("payment_method/#{@shipment.trip_payment_method}")) if @shipment.trip_money_account),
          driver: @shipment.driver_label,
          season_year: format_season(@shipment.season), created_by: @shipment.created_by.name }.each do |key, value| %>
       <div><dt class="text-xs text-ink-muted"><%= Shipment.human_attribute_name(key) %></dt><dd><%= value.presence || "—" %></dd></div>

@@ -1,5 +1,10 @@
-<%# Where a shipment stands; sold ones name their sale. %>
+<%# Where a shipment stands; sold ones name their sale. Sold in parts
+    (Fernando, 2026-12-19): how many parts, or what is still to sell. %>
 <%= shipment_status_badge(shipment) %>
-<% if shipment.sold? %>
+<% if shipment.sold_in_parts? && shipment.received? && !shipment.voided? %>
+  <span class="ml-1 text-xs text-ink-muted tabular-nums" data-parts-status>
+    <%= shipment.selling? ? t("sales.shipments.parts.left_summary", pounds: format_pounds(shipment.left_to_sell)) : t("sales.shipments.parts.sold_summary", count: shipment.part_count) %>
+  </span>
+<% elsif shipment.sold? %>
   <span class="ml-1 text-xs text-ink-muted tabular-nums"><%= t("sales.sales.show.title", number: shipment.sale.display_number) %></span>
 <% end %>

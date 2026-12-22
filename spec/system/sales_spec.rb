@@ -173,6 +173,7 @@ RSpec.describe "Sales screens", type: :system do
     select "De contado (cobrada completa)", from: "sale_payment_status"
     select "Transferencia", from: "sale_payment_method"
     click_button "Registrar venta"
+    confirm_payment
     expect(page).to have_text("Venta 0001 registrada")
     expect(Sale.last).to have_attributes(total: BigDecimal("57859.20"), payment_status: "paid")
     expect(Sale.last.shipments).to contain_exactly(first, second)

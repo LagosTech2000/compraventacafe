@@ -44,7 +44,7 @@ RSpec.describe "Shipment costs" do
 
   it "registers costs from the shipment, out of an account, and adds them with the trip price" do
     account = create(:money_account, opening_balance: 10_000)
-    shipment.update!(carrier: create(:carrier), trip_price: 300)
+    shipment.update!(carrier: create(:carrier), trip_price: 300, trip_payment_method: "cash", trip_money_account: create(:money_account))
     post sales_shipment_costs_path(shipment), params: { shipment_cost: { concept: "fuel", pricing: "total", amount: "450", paid_on: Time.zone.today,
                                                                          payment_method: "cash", money_account_id: account.id } }
     post sales_shipment_costs_path(shipment), params: { shipment_cost: { concept: "loading", pricing: "per_quintal", weight_side: "origin",

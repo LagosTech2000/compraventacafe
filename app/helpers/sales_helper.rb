@@ -11,7 +11,7 @@ module SalesHelper
 
   def shrink_class(pounds) = pounds.to_d.positive? ? "text-danger" : (pounds.to_d.negative? ? "text-success" : "")
 
-  SHIPMENT_STATUS_BADGES = { "in_transit" => "badge-warning", "received" => "badge-neutral", "sold" => "badge-success", "voided" => "badge-neutral" }.freeze
+  SHIPMENT_STATUS_BADGES = { "in_transit" => "badge-warning", "received" => "badge-neutral", "selling" => "badge-warning", "sold" => "badge-success", "voided" => "badge-neutral" }.freeze
   SALE_STATE_BADGES = TradingHelper::PAYMENT_STATUS_BADGES.merge("voided" => "badge-neutral").freeze
 
   def shipment_status_badge(shipment)
@@ -45,6 +45,7 @@ module SalesHelper
     case entry.kind
     when "purchase" then (trading_purchase_path(entry.record) if policy(Purchase).show?)
     when "shipment" then sales_shipment_path(entry.record)
+    when "shipment_return" then sales_shipment_path(entry.record.shipment)
     when "transfer_in", "transfer_out" then sales_warehouse_transfer_path(entry.record)
     when "adjustment" then sales_stock_count_path(entry.record)
     else sales_coffee_conversion_path(entry.record)

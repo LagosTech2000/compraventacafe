@@ -65,7 +65,8 @@ module Sales
 
     private
       def set_shipment
-        @shipment = Shipment.includes(:buyer, :warehouse, :carrier, :vehicle, { driver: :person }, :created_by, :voided_by, :active_sale_line, :sale, :weighings).find(params[:id])
+        @shipment = Shipment.includes(:buyer, :warehouse, :carrier, :vehicle, { driver: :person }, :created_by, :voided_by, :active_sale_line, :sale, :weighings,
+                                  { parts: %i[buyer sale] }, { shipment_return: :warehouse }).find(params[:id])
         authorize @shipment unless action_name == "void"
       end
 
@@ -102,7 +103,7 @@ module Sales
       helper_method :lots_from_invoices?
 
       def shipment_params
-        params.expect(shipment: [ :skip_origin, :departed_at, :buyer_id, :warehouse_id, :coffee_state, :transport_mode, :carrier_id, :trip_price, :vehicle_id, :driver_id, :driver_name, :observations, :shrink_reason, { batch_ids: [] },
+        params.expect(shipment: [ :skip_origin, :departed_at, :buyer_id, :warehouse_id, :coffee_state, :transport_mode, :carrier_id, :trip_price, :trip_money_account_id, :trip_payment_method, :vehicle_id, :driver_id, :driver_name, :observations, :shrink_reason, { batch_ids: [] },
                                   :origin_gross_weight, :origin_sacks, :origin_humidity_percent, :origin_damage_percent,
                                   :origin_yield_factor, :origin_weight_mode, :lock_version,
                                   weighings_attributes: [ [ :id, :gross_weight, :sacks, :_destroy ] ] ])

@@ -46,6 +46,7 @@ export default class extends Controller {
     }, 0)
     this.emptyTarget.hidden = lines.length > 0
     this.totalTarget.textContent = `L ${this.money.format(Math.round(total * 100) / 100)}`
+    this.totalTarget.dataset.amount = (Math.round(total * 100) / 100).toFixed(2)
   }
 
   visibleLines() {

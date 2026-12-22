@@ -7,6 +7,7 @@
 <% batch_policy = ShipmentBatchPolicy.new(Current.user, shipment) %>
 <% expense_policy = ShipmentExpensePolicy.new(Current.user, shipment) %>
 <% scope = "sales.shipments.cost" %>
+<% part_labels = shipment.sold_in_parts? ? shipment.parts.to_h { [ it.id, it.label ] } : {} %>
 <section class="mt-4 panel p-4" id="shipment-cost" aria-labelledby="shipment-cost-title" data-shipment-cost>
   <h2 id="shipment-cost-title" class="font-semibold"><%= t("#{scope}.title") %></h2>
   <p class="text-xs text-ink-muted"><%= t("#{scope}.help") %></p>
@@ -17,7 +18,7 @@
 
   <dl class="mt-3 flex flex-wrap gap-3">
     <% { coffee: summary.complete? ? format_money(summary.coffee) : "—", hauler_commission: format_money(summary.hauler_commission),
-         costs: format_money(summary.costs + summary.expenses + summary.trip_price),
+         costs: format_money(summary.other_costs),
          total: summary.complete? ? format_money(summary.total) : "—",
          per_pound: (summary.complete? && summary.cost_per_pound) ? format_money(summary.cost_per_pound) : "—" }.each do |key, value| %>
       <div class="stat min-w-0 flex-1 basis-36" data-cost="<%= key %>">
@@ -26,6 +27,42 @@
       </div>
     <% end %>
   </dl>
+
+  <%# Sold in parts (Fernando, 2026-12-19): what each part cost. %>
+  <% if summary.complete? && summary.by_part.any? %>
+    <div class="mt-5" data-part-costs>
+      <h3 class="font-semibold"><%= t("#{scope}.parts.title") %></h3>
+      <p class="text-xs text-ink-muted"><%= t("#{scope}.parts.help") %></p>
+      <div class="mt-3 overflow-x-auto">
+        <table class="data-table data-table-compact" data-controller="table-sort">
+          <thead>
+            <tr>
+              <th><%= t("#{scope}.parts.part") %></th>
+              <th class="text-right"><%= t("#{scope}.parts.net") %></th>
+              <th class="text-right"><%= t("#{scope}.parts.coffee") %></th>
+              <th class="text-right"><%= t("#{scope}.parts.shared") %></th>
+              <th class="text-right"><%= t("#{scope}.parts.own") %></th>
+              <th class="text-right"><%= t("#{scope}.parts.total") %></th>
+              <th class="text-right"><%= t("#{scope}.parts.per_pound") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% summary.by_part.each do |part| %>
+              <tr>
+                <td><%= part.label %></td>
+                <td class="whitespace-nowrap text-right tabular-nums"><%= format_pounds(part.net) %></td>
+                <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(part.coffee) %></td>
+                <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(part.shared) %></td>
+                <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(part.own) %></td>
+                <td class="whitespace-nowrap text-right font-semibold tabular-nums"><%= format_money(part.total) %></td>
+                <td class="whitespace-nowrap text-right tabular-nums"><%= part.cost_per_pound ? format_money(part.cost_per_pound) : "—" %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% end %>
 
   <%# Its lots, gross pounds first (Fernando, 2026-11-13). %>
   <div class="mt-5 flex flex-wrap items-start justify-between gap-3">
@@ -97,7 +134,7 @@
       <% end %>
     </div>
   </div>
-  <% if costs.any? || expenses.any? || shipment.trip_price %>
+  <% if costs.any? || expenses.any? || shipment.trip_price || summary.fuel_shares.any? %>
     <div class="mt-3 overflow-x-auto">
       <table class="data-table data-table-compact" data-controller="table-sort" data-shipment-costs>
         <thead>
@@ -114,7 +151,8 @@
           <% costs.each do |cost| %>
             <tr id="<%= dom_id(cost) %>">
               <td class="whitespace-nowrap"><%= l(cost.paid_on) %></td>
-              <td><%= cost.label %><span class="block text-xs text-ink-muted"><%= shipment_cost_terms(cost) %></span></td>
+              <td><%= cost.label %><span class="block text-xs text-ink-muted"><%= shipment_cost_terms(cost) %></span>
+                <% if (part = part_labels[cost.shipment_part_id]) %><span class="block text-xs text-ink-muted" data-cost-part><%= t("#{scope}.parts.only", part:) %></span><% end %></td>
               <td><span class="badge badge-neutral"><%= t("#{scope}.costs.registered") %></span></td>
               <td><%= cost.money_account&.name || t("reports.types.cash_movements.no_account") %></td>
               <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(cost.amount) %></td>
@@ -134,7 +172,8 @@
           <% expenses.each do |expense| %>
             <tr id="<%= dom_id(expense, :shipment) %>">
               <td class="whitespace-nowrap"><%= l(expense.spent_on) %></td>
-              <td><%= expense.description %><span class="block text-xs text-ink-muted"><%= expense.category.full_name %></span></td>
+              <td><%= expense.description %><span class="block text-xs text-ink-muted"><%= expense.category.full_name %></span>
+                <% if (part = part_labels[expense.shipment_part_id]) %><span class="block text-xs text-ink-muted" data-cost-part><%= t("#{scope}.parts.only", part:) %></span><% end %></td>
               <td><span class="badge badge-neutral"><%= t("#{scope}.costs.assigned") %></span></td>
               <td><%= expense.money_account.name %></td>
               <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(expense.amount) %></td>
@@ -157,9 +196,22 @@
               <td class="whitespace-nowrap"><%= l(shipment.departed_at.to_date) %></td>
               <td><%= Shipment.human_attribute_name(:trip_price) %><span class="block text-xs text-ink-muted"><%= shipment.carrier&.name %></span></td>
               <td><span class="badge badge-neutral"><%= t("#{scope}.costs.trip") %></span></td>
-              <td>—</td>
+              <td><%= shipment.trip_money_account&.name || "—" %></td>
               <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(shipment.trip_price) %></td>
               <td class="cell-actions"></td>
+            </tr>
+          <% end %>
+          <%# Its share of the day's fuel dispatches, by net pounds (2026-12-21). %>
+          <% can_see_dispatches = policy(SupplyExit).show? %>
+          <% ActiveRecord::Associations::Preloader.new(records: summary.fuel_shares.map(&:dispatch), associations: [ :vehicle, { lines: :supply } ]).call %>
+          <% summary.fuel_shares.each do |share| %>
+            <tr id="<%= dom_id(share.dispatch, :fuel_share) %>" data-fuel-share>
+              <td class="whitespace-nowrap"><%= l(share.dispatch.exited_on) %></td>
+              <td><%= t("#{scope}.costs.fuel") %><span class="block text-xs text-ink-muted"><%= [ share.dispatch.summary, share.dispatch.vehicle&.label ].compact.join(" · ") %></span></td>
+              <td><span class="badge badge-neutral"><%= t("#{scope}.costs.fuel_origin") %></span></td>
+              <td>—</td>
+              <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(share.amount) %></td>
+              <td class="cell-actions"><% if can_see_dispatches %><%= detail_button sales_supply_exit_path(share.dispatch) %><% end %></td>
             </tr>
           <% end %>
         </tbody>

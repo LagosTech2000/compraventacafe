@@ -2,13 +2,13 @@
 # scale, the buyer's net and the difference between them. Voided ones are
 # left out.
 class ShipmentsReport < Report
-  DIFFERENCE = "(shipments.destination_net_weight - shipments.origin_net_weight)".freeze
+  DIFFERENCE = "(#{Shipment::COMPARED_NET_SQL} - shipments.origin_net_weight)".freeze
   RECEIVED = "shipments.destination_net_weight IS NOT NULL".freeze
   # Over the received ones only: the local net they left with.
   COMPARED_ORIGIN = "SUM(shipments.origin_net_weight) FILTER (WHERE #{RECEIVED})".freeze
   DIFFERENCE_PERCENT = "SUM(#{DIFFERENCE}) * 100 / NULLIF(#{COMPARED_ORIGIN}, 0)".freeze
-  SOLD = "EXISTS (SELECT 1 FROM sale_lines WHERE sale_lines.shipment_id = shipments.id AND sale_lines.active)".freeze
-  STATUS_TONES = { "in_transit" => "warning", "received" => "neutral", "sold" => "success" }.freeze
+  SOLD = "EXISTS (SELECT 1 FROM sale_lines WHERE sale_lines.shipment_id = shipments.id AND sale_lines.active AND sale_lines.shipment_part_id IS NULL)".freeze
+  STATUS_TONES = { "in_transit" => "warning", "received" => "neutral", "selling" => "warning", "sold" => "success" }.freeze
   STATUSES = %w[in_transit received sold].freeze
   # What the purchases of its lots say (Fernando, 2026-11-18: «Cuadre por
   # salida»): against its local scale, the shrink.
@@ -49,7 +49,7 @@ class ShipmentsReport < Report
     (shrink(shipment) * 100 / lots).round(2) if shrink(shipment) && lots&.positive?
   end
   column(:destination_gross, :pounds, sort: "shipments.destination_gross_weight", priority: 2, &:destination_gross_weight)
-  column(:destination_net, :pounds, sort: "shipments.destination_net_weight", &:destination_net_weight)
+  column(:destination_net, :pounds, sort: Shipment::WEIGHED_NET_SQL) { |shipment| shipment.destination_net_weight && shipment.weighed_net }
   column(:difference, :pounds, sort: DIFFERENCE, priority: 2, &:net_difference)
   column(:difference_percent, :percent, sort: "#{DIFFERENCE} / NULLIF(shipments.origin_net_weight, 0)", &:difference_percent)
   column(:status, :badge, sort: "shipments.received_on") { |shipment| [ shipment.human_status, STATUS_TONES.fetch(shipment.status, "neutral") ] }
@@ -58,7 +58,7 @@ class ShipmentsReport < Report
   measure :sacks, :integer, "SUM(shipments.origin_sacks)"
   measure :origin_gross, :pounds, "SUM(shipments.origin_gross_weight)"
   measure :origin_net, :pounds, "SUM(shipments.origin_net_weight)"
-  measure :destination_net, :pounds, "SUM(shipments.destination_net_weight)"
+  measure :destination_net, :pounds, "SUM(#{Shipment::WEIGHED_NET_SQL})"
   measure :difference, :pounds, "SUM(#{DIFFERENCE})"
   measure :difference_percent, :percent, DIFFERENCE_PERCENT
   # Shrink (Fernando, 2026-11-13): its lots' purchases − its local scale.
@@ -75,7 +75,7 @@ class ShipmentsReport < Report
 
   kpi :count, :integer, "COUNT(*)", good: :up
   kpi :origin_net, :pounds, "SUM(shipments.origin_net_weight)", good: :up
-  kpi :destination_net, :pounds, "SUM(shipments.destination_net_weight)", good: :up
+  kpi :destination_net, :pounds, "SUM(#{Shipment::WEIGHED_NET_SQL})", good: :up
   kpi :difference, :pounds, "SUM(#{DIFFERENCE})"
   kpi :difference_percent, :percent, DIFFERENCE_PERCENT
   kpi :in_transit, :integer, "COUNT(*) FILTER (WHERE shipments.received_on IS NULL)", good: :down, compare: false
@@ -115,7 +115,7 @@ class ShipmentsReport < Report
   def charts
     relation = records
     labels, weights = over_time(relation, { origin_net: "SUM(shipments.origin_net_weight)",
-                                            destination_net: "COALESCE(SUM(shipments.destination_net_weight), 0)" })
+                                            destination_net: "COALESCE(SUM(#{Shipment::WEIGHED_NET_SQL}), 0)" })
     percent_labels, percent = over_time(relation.where(RECEIVED), { difference_percent: DIFFERENCE_PERCENT }, gaps: nil)
     buyers = breakdown(relation, "shipments.buyer_id", "SUM(shipments.origin_net_weight)", label_sql: "MIN(buyers.name)")
     differences = breakdown(relation.where(RECEIVED), "shipments.buyer_id", DIFFERENCE_PERCENT, label_sql: "MIN(buyers.name)", others: false)
@@ -135,6 +135,6 @@ class ShipmentsReport < Report
 
   private
     def preload(relation)
-      relation.includes(:buyer, :active_sale_line).select("shipments.*", "#{LOTS_GROSS} AS lots_gross", "#{LOTS_NET} AS lots_net")
+      relation.includes(:buyer, :active_sale_line, :parts, :shipment_return).select("shipments.*", "#{LOTS_GROSS} AS lots_gross", "#{LOTS_NET} AS lots_net")
     end
 end

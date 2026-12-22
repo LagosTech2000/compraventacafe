@@ -158,6 +158,7 @@ es:
       title: "Revisa antes de guardar"
       help: "Así quedan las cuentas con este movimiento."
       amount: "Sale:"
+      amount_in: "Entra:"
       now: "Ahora"
       after: "Después"
       no_account: "Sin cuenta: no cambia el saldo de ninguna cuenta."
@@ -481,6 +482,14 @@ es:
             one: "1 salida pesada en destino"
             other: "%{count} salidas pesadas en destino"
           action: "Vender"
+        selling_shipments:
+          title: "Salidas con café por vender"
+          help: "Repartidas entre compradores: queda café en el camión. Agrega otro comprador, regrésalo a bodega o marca que ya no queda."
+          detail:
+            one: "Vendida en 1 parte"
+            other: "Vendida en %{count} partes"
+          left: "Queda %{pounds} lb"
+          action: "Ver la salida"
         unpaid_sales:
           title: "Ventas por cobrar"
           help: "Lo que falta que pague el comprador en cada venta."
@@ -888,6 +897,7 @@ es:
     invoice: "Factura %{number}"
     processing_cost: "%{concept} · proceso %{number}"
     shipment_cost: "%{concept} · remisión %{number}"
+    trip_payment: "Viaje del transportista · remisión %{number}"
     hauler_payment: "Recibo %{number} de comisiones de carreo"
     loan: "Préstamo %{number}"
     loan_payment: "Recibo %{number} del préstamo %{loan}"
@@ -1115,6 +1125,9 @@ es:
         unsold_shipments:
           one: "1 salida pesada sin vender"
           other: "%{count} salidas pesadas sin vender"
+        selling_shipments:
+          one: "1 salida vendida en partes con café por vender"
+          other: "%{count} salidas vendidas en partes con café por vender"
         unpaid_sales:
           one: "1 venta por cobrar: falta"
           other: "%{count} ventas por cobrar: falta"
@@ -1150,6 +1163,7 @@ es:
           unpaid_invoices: "Ver facturas"
           shipments_in_transit: "Ver salidas"
           unsold_shipments: "Vender"
+          selling_shipments: "Ver salidas"
           unpaid_sales: "Ver ventas"
           overdue_loans: "Ver préstamos"
           due_soon_loans: "Ver préstamos"
@@ -1674,6 +1688,7 @@ es:
         title: "Factura %{number}"
         print: "Imprimir"
         new_payment: "Registrar pago/abono"
+        pay_loan: "Abonar al préstamo %{number}"
         back: "Volver a facturas"
         original: "ORIGINAL"
         copy: "COPIA"
@@ -2242,6 +2257,7 @@ es:
       purchase: "Compra de %{producer}"
       count: "Sobrante del conteo %{number} (sin costo)"
       conversion: "Proceso %{number} (de %{from})"
+      return: "Regreso de la salida %{number}"
       transferred: "Llegó con el traslado %{number}"
       shortfall: "Sin lote: salió más café del que había registrado"
       none_taken: "No tomó café de ningún lote."
@@ -2287,6 +2303,7 @@ es:
             transfers_in: "Traslados que entraron a la bodega"
             transfers_out: "Traslados que salieron de la bodega"
             counts: "Ajustes por conteo físico"
+            returns: "Café que regresó de una salida"
         purchases:
           title: "Las compras"
           tare: "Tara: %{pounds} lb · efecto %{effect} lb"
@@ -2417,6 +2434,10 @@ es:
         received: "Ya tiene peso en destino: agrégala a una venta de su comprador."
         sold: "La venta está por cobrar: registra los cobros del comprador."
         paid: "La venta está cobrada."
+        selling_parts: "Repartida entre compradores y todavía queda café: agrega otro comprador o di qué pasa con lo que queda."
+        parts_unsold: "Repartida entre compradores: falta vender una parte."
+        parts_sold: "Repartida entre compradores: cobra cada venta desde su detalle."
+        parts_paid: "Repartida entre compradores: todas sus ventas están cobradas."
     home:
       index:
         cushion:
@@ -2778,6 +2799,13 @@ es:
           sale: "Venta registrada: %{supply}. El dinero entró a la cuenta."
           business_use: "Salida registrada: %{supply}."
       show:
+        fuel_shares:
+          title: "Al costo de las salidas"
+          help: "Se reparte entre las salidas de ese día por las libras netas que salieron; la última toma los centavos del redondeo."
+          none: "Ese día no hubo salidas: queda como gasto general."
+          shipment: "Remisión %{number} · %{buyer}"
+          net: "Libras netas"
+          amount: "Parte del costo (L)"
         title: "Salida de insumos %{number}"
         dispatch_title: "Despacho de combustible %{number}"
         destroy: "Quitar salida"
@@ -2973,6 +3001,7 @@ es:
         title: "Pago al proveedor · entrada %{number}"
         help: "Lo que le pagas al proveedor de esta entrada al crédito. Va primero al interés y lo demás baja el capital. Al guardar se registra sola una inversión en Control financiero por este monto, desde la cuenta que elijas."
         owed: "Se debe hoy: %{amount} (capital %{principal} · interés %{interest})"
+        review_document: "Lo que se le debe al proveedor"
         receipt_help: "Opcional: la foto o el PDF del recibo o la factura, hasta %{size}. Queda como comprobante de la inversión."
         submit: "Registrar pago"
       create:
@@ -3038,7 +3067,118 @@ es:
         success: "Gasto de %{amount} registrado."
       destroy:
         success: "Gasto quitado."
+    shipment_parts:
+      label: "Parte %{number} · %{buyer}"
+      finish:
+        success: "La salida ya no tiene café por vender."
+      reopen:
+        success: "La salida vuelve a tener café por vender."
+    shipment_splits:
+      row: "Parte %{number} · %{buyer}"
+      choice:
+        label: "¿A quién se vende este camión?"
+        whole: "Todo a %{buyer}"
+        split: "Repartido entre varios compradores"
+      fields:
+        buyer: "Comprador"
+        net: "Neto del comprador"
+        weight_note_number: "Nota de peso"
+        gross: "Peso bruto (lb)"
+        sacks: "Sacos"
+        humidity: "Humedad (%)"
+        damage: "Daño (%)"
+        yield: "Rendimiento"
+        price: "Precio"
+        price_unit: "Precio por"
+        quintal_pounds: "Libras por quintal"
+        document: "Factura del comprador"
+      edit:
+        title: "Repartir el camión · remisión %{number}"
+        subtitle: "%{state} · llevó %{net} lb netas"
+        errors: "No se guardó nada. Revisa:"
+        received_on: "Fecha de las pesadas"
+        buyers: "Compradores"
+        buyers_help: "Uno por comprador, con lo que dice su nota de peso (tara: ½ libra por saco) y el precio de su venta."
+        part: "Parte %{number}"
+        new_buyer: "Comprador nuevo"
+        add_buyer: "+ Agregar comprador"
+        remove: "Quitar este comprador"
+        rest: "¿Y lo que queda en el camión?"
+        rests:
+          later: "Todavía queda (lo vendo después)"
+          none: "Ya no queda"
+          return: "Regresa a bodega"
+        rest_help: "«Ya no queda»: lo que falte queda como diferencia de la salida. «Regresa a bodega»: se pesa en la báscula local y entra a la bodega como un lote nuevo."
+        back_gross: "Peso bruto que regresó (lb)"
+        back_help: "Báscula local: tara de 1 libra por saco."
+        summary: "El camión"
+        carried: "Llevó (neto local)"
+        split: "Repartido"
+        returned: "Regresa a bodega"
+        left: "Queda"
+        over: "Lo repartido pasa de lo que llevó el camión. Revisa los pesos; si son correctos, puedes guardar."
+        pending_help: "Cada comprador queda como una venta por cobrar: se cobra desde su venta."
+        sales_total: "Total de las ventas"
+        review_amount: "Ventas por cobrar:"
+        review_no_account: "No entra dinero todavía: cada venta queda por cobrar y se cobra desde su venta."
+        submit: "Guardar y vender"
+      update:
+        success:
+          zero: "Salida actualizada."
+          one: "Guardado: se registró 1 venta."
+          other: "Guardado: se registraron %{count} ventas."
+    shipment_returns:
+      label: "Regreso de la salida %{number}"
+      new:
+        title: "Regresar a bodega · remisión %{number}"
+        subtitle: "%{state} · quedan %{pounds} lb por vender"
+        weighing: "Báscula local"
+        weighing_help: "Pesa lo que regresó en la báscula local: peso bruto, sacos, humedad y daño (o el rendimiento). Tara: 1 libra por saco."
+        calculation: "Cálculo"
+        effect: "Al guardar, este café entra a la bodega elegida como un lote nuevo y la salida queda terminada."
+        submit: "Regresar a bodega"
+      create:
+        success: "Regresaron %{pounds} lb netas a bodega."
+      destroy:
+        success: "Se quitó el regreso a bodega: la salida vuelve a tener café por vender."
     shipments:
+      parts:
+        title: "Vendida en partes"
+        left_summary: "Queda por vender %{pounds} lb"
+        sold_summary:
+          one: "Vendida en 1 parte"
+          other: "Vendida en %{count} partes"
+        returned_summary:
+          one: "Vendida en 1 parte · %{pounds} lb regresaron a bodega"
+          other: "Vendida en %{count} partes · %{pounds} lb regresaron a bodega"
+        add_buyer: "Agregar comprador"
+        sell: "Vender"
+        selling_summary:
+          one: "Repartida en 1 parte, todavía queda café"
+          other: "Repartida en %{count} partes, todavía queda café"
+        return: "Regresar a bodega"
+        finish: "Ya no queda más"
+        confirm_finish: "¿Ya no queda café en el camión? Las %{pounds} lb que faltan quedan como diferencia de la salida."
+        reopen: "Todavía queda café"
+        bar_label: "Llevó %{carried} lb · repartido %{sold} · queda %{left}"
+        carried: "Llevó (neto local)"
+        sold: "Repartido (básculas de los compradores)"
+        returned: "Regresó a bodega"
+        left: "Queda por vender"
+        part: "Parte"
+        number: "Parte %{number}"
+        buyer: "Comprador"
+        received_on: "Pesada"
+        net: "Neto del comprador"
+        sale: "Venta"
+        unsold: "Sin vender"
+        return_line: "Regresó a %{warehouse} el %{at}: %{gross} lb brutas · %{net} lb netas"
+        remove_return: "Quitar el regreso"
+        confirm_remove_return: "¿Quitar el regreso a bodega? Ese café sale de la bodega y la salida vuelve a tener café por vender."
+      part_choice:
+        label: "¿De qué parte es?"
+        whole: "De toda la salida (se reparte por libras)"
+        help: "Un gasto de toda la salida se reparte entre sus partes por libras netas; uno de una parte (por ejemplo, el flete extra a ese comprador) va solo a esa parte."
       coffee_field:
         title: "¿Qué café lleva?"
         help: "Las facturas con café que todavía no está en un lote, de este estado y esta bodega, la compra más vieja primero, y después los procesos terminados. Al guardar, las marcadas forman un lote solo, con el % que escribas de cada una (empieza en lo que le queda). Abajo puedes marcar además lotes ya armados."
@@ -3090,6 +3230,17 @@ es:
       # What a shipment cost (Fernando, 2026-11-12).
       cost:
         title: "Costo de la salida"
+        parts:
+          title: "Costo por parte"
+          help: "El café se reparte por libras netas entre las partes y lo que regresó a bodega; los gastos de toda la salida, por libras netas entre las partes; los de una parte van solo a ella."
+          part: "Parte"
+          net: "Neto"
+          coffee: "Café"
+          shared: "Gastos repartidos"
+          own: "Gastos de la parte"
+          total: "Total"
+          per_pound: "Por libra"
+          only: "Solo de: %{part}"
         help: "Lo que costó el café de sus lotes (su parte de cada compra o proceso), la comisión de carreros y los gastos de proceso de ese café, sus gastos y el precio del viaje."
         missing: "Sin lotes: falta el costo del café. Agrega los lotes de esta salida."
         remove: "Quitar"
@@ -3107,7 +3258,7 @@ es:
           confirm_remove: "¿Quitar el %{batch} de esta salida? Queda libre para otra y su café vuelve al inventario."
         costs:
           title: "Gastos de la salida"
-          help: "Los registrados desde aquí (salen de una cuenta), los gastos de Control financiero asignados y el precio del viaje del transportista."
+          help: "Los registrados desde aquí (salen de una cuenta), los gastos de Control financiero asignados, el precio del viaje del transportista y su parte del combustible despachado ese día."
           new: "Registrar gasto"
           assign: "Asignar gastos"
           date: "Fecha"
@@ -3117,6 +3268,8 @@ es:
           registered: "De la salida"
           assigned: "Control financiero"
           trip: "Precio del viaje"
+          fuel: "Combustible del día"
+          fuel_origin: "Despacho, por libras"
           none: "Todavía no tiene gastos."
           confirm_remove: "¿Quitar este gasto? Deja de salir de su cuenta."
           confirm_unassign: "¿Quitar este gasto de la salida? Sigue en Control financiero."
@@ -3183,7 +3336,7 @@ es:
         transport_modes:
           carrier: "Un transportista"
           driver: "Un motorista"
-        trip_price_help: "Opcional. Lo que se le paga al transportista por este viaje."
+        trip_price_help: "Opcional. Lo que se le paga al transportista por este viaje: sale de la cuenta que elijas el día de la salida."
         origin: "Báscula local"
         origin_help: "El peso del vehículo antes de salir."
         calculation: "Cálculo de la salida"
@@ -3209,9 +3362,13 @@ es:
       void:
         success: "Salida anulada: su café vuelve al inventario."
       show:
+        trip_paid_from: "%{account} · %{method}"
         title: "Remisión %{number}"
         edit: "Editar"
         remission: "Imprimir remisión"
+        start_parts: "Quedó café en el camión"
+        split: "Repartir entre compradores"
+        split_more: "Repartir el camión"
         origin_missing: "Esta salida se registró sin báscula local: no ha sacado café del inventario y no tiene diferencia entre básculas hasta que se complete."
         origin_from_lots: "Báscula local: tomada de sus lotes (no pasó por la báscula local)."
         complete_origin: "Completar báscula local"
@@ -3513,6 +3670,7 @@ es:
         title: "Devolver el anticipo %{number}"
         help: "Lo que se le devuelve en dinero a %{buyer}. Saldo del anticipo: %{balance}."
         submit: "Registrar devolución"
+        review_document: "Saldo del anticipo"
       create:
         success: "Devolución de %{amount} registrada."
       destroy:
@@ -3533,6 +3691,7 @@ es:
         sale: "Venta %{number} · %{buyer}"
         amount_help: "Empieza con lo que falta por cobrar."
         submit: "Guardar cobro"
+        review_document: "Por cobrar de la venta %{number}"
       create:
         success: "Cobro registrado."
       destroy:
@@ -3804,6 +3963,7 @@ es:
           conversion_in: "De proceso"
           transfer_in: "Llegó por traslado"
           transfer_out: "Salió por traslado"
+          shipment_return: "Regreso de salida"
           adjustment: "Ajuste por conteo"
     daily_closes:
       show:
@@ -3896,6 +4056,7 @@ es:
           owed: "Deben hoy"
     owner_loan_payments:
       new:
+        review_document: "Lo que se debe del préstamo"
         title: "Registrar abono"
         help: "Préstamo de %{lender}: deben hoy %{owed} (interés a hoy: %{interest})."
         split_help: "El abono paga primero el interés y lo que sobra baja el capital."
@@ -4781,6 +4942,7 @@ es:
         owed_today_html: "Debe hoy: %{amount} (capital más interés)."
         paid_off_on: "Pagado por completo el %{date}."
         new_payment: "Registrar abono"
+        invoice_settlement: "Abonar con facturas"
         credit_account: "Estado de cuenta"
         frozen_notice: "Este préstamo ya tiene abonos: no se puede editar ni borrar."
         interest_grace: "Tipo intermediario: los primeros %{days} días sin interés (corre desde el %{date})"
@@ -5014,6 +5176,40 @@ es:
           overdue: "Vencidos"
         see_loans: "Ver préstamos"
         empty: "Todavía no hay préstamos."
+    invoice_settlements:
+      new:
+        title: "Abonar con facturas · préstamo %{number}"
+        help: "Las facturas de %{person} que aún no se le pagan: elige qué compras abonan a este préstamo y cuánto de cada una, en % de la compra o en lempiras. No sale dinero de ninguna cuenta: la factura le paga menos al productor."
+        help_invoice: "Las compras de la factura %{invoice}: elige cuáles abonan a este préstamo y cuánto de cada una, en % de la compra o en lempiras. No sale dinero de ninguna cuenta: la factura le paga menos al productor."
+        owed: "Debe a la fecha"
+        invoices: "Facturas por pagar"
+        paid_on: "Fecha del abono"
+        paid_on_help: "El interés se calcula hasta esta fecha. Al cambiarla se actualiza lo que debe."
+        none: "Esta persona no tiene facturas por pagar con dinero disponible."
+        invoice: "Factura %{number} · %{date}"
+        invoice_due: "Le falta pagar al productor: %{amount}"
+        mark_column: "Elegir"
+        purchase_column: "Compra"
+        available_column: "Disponible"
+        share_column: "Va al préstamo"
+        purchase: "Compra %{number}"
+        mark: "Abonar con la compra %{number}"
+        percent_of: "Porcentaje de la compra %{number}"
+        amount_of: "Lempiras de la compra %{number}"
+        left: "Le quedan %{amount}"
+        over_purchase: "Pasa de lo disponible (%{amount})"
+        to_loan: "Va al préstamo"
+        loan_left: "Le quedará debiendo"
+        reason_none: "Elige al menos una compra."
+        reason_empty: "Escribe cuánto va de cada compra elegida."
+        reason_over_purchase: "Una compra pasa de lo que tiene disponible."
+        reason_over_invoice: "Las compras de una factura pasan de lo que le falta pagar."
+        reason_over_loan: "Los abonos pasan de lo que debe el préstamo."
+        submit: "Registrar abonos"
+      create:
+        success:
+          one: "Abono de %{amount} registrado con una compra."
+          other: "%{count} abonos por %{amount} registrados con las compras."
     payments:
       table:
         split: "Interés %{interest} · Capital %{principal}"
@@ -5051,6 +5247,7 @@ es:
           credited: "Abonado a este préstamo"
         registered_by: "Registrado por: %{name}"
       new:
+        review_document: "Lo que debe del préstamo"
         title: "Registrar abono"
         loan: "Préstamo %{number} · %{person}"
         from_payroll: "Desde la planilla «%{payroll}»: al registrarlo vuelves a ella."
@@ -6289,11 +6486,13 @@ es:
         conversion_out: "Proceso %{number} · %{from} → %{to}"
         conversion_in: "Proceso %{number} · %{from} → %{to}"
         adjustment: "Conteo %{number} · %{warehouse}"
+        shipment_return: "Regreso de la salida %{number} · %{warehouse}"
         kinds:
           purchase: "Compra"
           shipment: "Salida"
           conversion_out: "A proceso"
           conversion_in: "De proceso"
+          shipment_return: "Regreso de salida"
           adjustment: "Ajuste por conteo"
         columns:
           at: "Fecha"
@@ -6722,6 +6921,7 @@ es:
           supply_sales: "Venta de insumos"
           processing_costs: "Gasto de procesamiento"
           shipment_costs: "Gasto de salida"
+          trip_payments: "Viaje del transportista"
           expenses: "Gasto"
           investments: "Inversión"
           staff_payments: "Pago de planilla interna"
@@ -8149,14 +8349,19 @@ es:
               - "Neto local y del comprador: (peso bruto − tara) × (1 − humedad ÷ 100) × (1 − daño ÷ 100), o × rendimiento en uva. Tara local: 1 libra por saco; del comprador: 0.5 libras por saco."
               - "Diferencia = neto del comprador − neto local; % = diferencia ÷ neto local × 100."
               - "Merma = libras netas de sus lotes − neto local; % = merma ÷ libras netas de los lotes × 100."
-              - "Costo = café de sus lotes + comisión de carreros de esas compras + costos registrados + gastos asignados + precio del viaje del transportista."
+              - "Costo = café de sus lotes + comisión de carreros de esas compras + costos registrados + gastos asignados + precio del viaje del transportista + combustible del día."
+              - "Combustible del día (desde el 21/12/2026): cada despacho de ese día se reparte entre las salidas del día; parte de una salida = costo del despacho × libras netas que salieron ÷ libras netas de todas las salidas del día, redondeado a 2 decimales; la última salida del día toma lo que queda, así las partes suman el despacho."
               - "Valor del café de un lote = total pagado por sus compras × libras netas que tomó ÷ libras netas de la factura (lo mismo con la comisión del carrero). De un proceso: su parte neta de lo que costó el café del proceso y sus costos."
               - "Costo por libra = costo total ÷ libras netas que salieron, redondeado a 2 decimales."
+              - "Vendida en partes: queda por vender = neto local − neto de cada parte (y nada después de regresar a bodega o de «Ya no queda más»). Diferencia = suma de los netos de las partes + neto que regresó − neto local, solo cuando ya no queda nada."
+              - "Costo por parte: café = costo del café × neto de la parte ÷ (netos de las partes + neto que regresó); gastos repartidos = gastos de toda la salida × neto de la parte ÷ netos de las partes; más los gastos de esa parte. Redondeado a 2 decimales."
+              - "Neto local de cada parte (en su venta) = (neto local − neto que regresó) × neto de la parte ÷ netos de las partes; mientras queda por vender, el neto de la parte."
             steps:
               - "Revisa la barra de etapas: salió, pesada en destino, vendida, cobrada."
               - "Usa el botón del siguiente paso: registrar el peso en destino, «Liquidar salida» (vender y cobrar de una vez) o ver la venta."
               - "«Imprimir remisión» saca el papel que acompaña al café."
               - "Revisa la merma: lo que dicen las compras de sus lotes menos lo que pesó la báscula local, en libras brutas y netas."
+              - "Vendida en partes: la barra muestra lo que llevó, lo repartido y lo que queda. «Agregar comprador» abre «Repartir el camión»; «Regresar a bodega» devuelve el resto al inventario; «Ya no queda más» la termina."
               - "En «Costo de la salida» ves el café de sus lotes, la comisión de carreros, sus gastos y el precio del viaje: el costo total y por libra neta. «Agregar lotes», «Registrar gasto» y «Asignar gastos» lo completan."
               - "Si una diferencia pasa su tolerancia y le falta el motivo, sale en rojo «Falta» con «Anotar motivo»."
             tips:
@@ -8180,6 +8385,7 @@ es:
               - "Arriba sale el número de remisión que tendrá (el real se da al guardar)."
               - "Elige el comprador (o «Nuevo comprador»), la fecha y hora, la bodega y el estado del café."
               - "En «¿Quién lo lleva?», elige un transportista (con el precio del viaje, opcional) o un motorista de la planilla interna (los que manejan): uno o el otro. El vehículo va con cualquiera; «Nuevo» registra uno sin salir."
+              - "Con precio del viaje, elige la forma de pago y la cuenta de la que sale (por defecto la de efectivo); al guardar, revisa el pago y confirma."
               - "Al elegir al motorista salen su identidad y teléfono; «Editar» los completa sin perder la salida."
               - "En «¿Qué café lleva?» marca las facturas (y procesos terminados) que van en el vehículo, con cuánto lleva (%) de cada una, o usa «Compras de hoy», «Desde la última salida», «Todo» o «Ninguna». También puedes marcar lotes ya armados o «Nuevo lote»."
               - "Escribe la báscula local: el peso bruto y los sacos contados, en una cifra o por pesadas. En pergamino, revisa la humedad y el daño; en uva, el rendimiento."
@@ -8194,6 +8400,7 @@ es:
               - "Inventario: el café de sus lotes sale de su estado y su bodega (sin lotes, sale su neto local, lo más viejo primero). Se ve en el kárdex."
               - "Lotes y facturas: las facturas marcadas quedan en su lote y ya no salen libres para otra salida o proceso."
               - "Costo: el café de sus lotes, la comisión de carreros, sus gastos y el precio del viaje forman el costo de la salida."
+              - "Cuentas: el precio del viaje sale de la cuenta elegida el día de la salida (Movimientos: «Viaje del transportista»); anular la salida lo devuelve."
               - "Comercialización: sale en Salidas, en el Resumen (paso 1 y merma de la temporada), en el cierre diario y en el cuadre del día."
               - "Inicio: cuenta como salida en camino hasta pesarla en destino."
         arrivals:
@@ -8209,6 +8416,7 @@ es:
               - "Copia el peso bruto, los sacos, la humedad y el daño (o el rendimiento) de la nota."
               - "Revisa la diferencia con la báscula local y guarda."
               - "Para venderla de una vez, abre «Liquidar: vender y cobrar con este peso», escribe el precio y el cobro y toca «Guardar y liquidar»: el peso, la venta (con la fecha de la nota) y el cobro se guardan juntos."
+              - "Si el camión no se vende todo a este comprador, toca arriba «Repartido entre varios compradores»: abre «Repartir el camión», con todos los compradores en una pantalla."
             tips:
               - "En la báscula del comprador la tara es ½ libra por saco."
               - "La nota de peso no se repite para el mismo comprador («073» es lo mismo que «73»)."
@@ -8218,6 +8426,47 @@ es:
               - "Salida: pasa a «Pesada en destino» y queda lista para venderse; sus pesos ya no cambian."
               - "Diferencia entre básculas: sale en la salida, la venta, las listas, el cuadre del día y los reportes."
               - "Con «Guardar y liquidar»: además se crea la venta y su cobro (el dinero entra a la cuenta elegida)."
+        shipment_splits:
+          form:
+            title: "Repartir el camión"
+            summary: "Cuando el café de un camión se vende a varios compradores: todos en una pantalla, cada uno con su báscula, su nota de peso y su precio, y al final qué pasa con lo que queda. Se guarda todo junto o nada."
+            formulas:
+              - "Neto de cada comprador = (peso bruto − tara) × (1 − humedad ÷ 100) × (1 − daño ÷ 100); uva: (peso bruto − tara) × rendimiento. Tara = sacos × 0.5 libras. Redondeado a 2 decimales."
+              - "Monto de su venta: por quintal = neto ÷ libras del quintal × precio; por libra = neto × precio. Redondeado al centavo."
+              - "Queda = neto local de la salida − neto de cada comprador − neto de lo que regresa a bodega (tara de 1 libra por saco)."
+            steps:
+              - "La parte 1 es el comprador de la salida: copia lo que dice su nota de peso (si todavía no se pesó) y su precio."
+              - "Toca «+ Agregar comprador» por cada comprador más: elígelo y copia su nota de peso y su precio."
+              - "Mira a la derecha cuánto se repartió y cuánto queda."
+              - "Di qué pasa con lo que queda: «Todavía queda (lo vendo después)», «Ya no queda» o «Regresa a bodega» con su báscula local."
+              - "Toca «Guardar y vender»."
+            tips:
+              - "Si lo repartido pasa de lo que llevó el camión, sale un aviso, pero se puede guardar: las básculas no coinciden siempre."
+              - "La nota de peso no se repite para el mismo comprador, tampoco entre salidas."
+              - "Si algo está mal, no se guarda nada y la lista dice qué parte revisar."
+              - "Para corregir una parte, anula su venta: sus libras vuelven a «Queda»."
+            effects:
+              - "Ventas: cada comprador queda como una venta propia, por cobrar, que se imprime, se cobra por abonos y se anula como cualquier otra."
+              - "Salida: «Repartida en N partes» mientras quede café; con «Ya no queda» o «Regresa a bodega», terminada."
+              - "Inventario: lo que regresa entra a la bodega elegida como un lote nuevo, con su parte del valor del café de la salida."
+              - "Diferencia entre básculas: al terminar, compara la suma de las partes y lo que regresó a bodega con el neto local."
+        shipment_returns:
+          form:
+            title: "Regresar café de una salida a bodega"
+            summary: "Lo que no se vendió de una salida en partes vuelve a una bodega, pesado en la báscula local."
+            formulas:
+              - "Neto = (peso bruto − tara) × (1 − humedad ÷ 100) × (1 − daño ÷ 100); uva: (peso bruto − tara) × rendimiento. Tara = sacos × 1 libra. Redondeado a 2 decimales."
+              - "Valor del café que regresa = valor del café de los lotes de la salida × neto que regresó ÷ neto de esos lotes."
+            steps:
+              - "Elige la bodega a la que regresa y la fecha y hora."
+              - "Pésalo en la báscula local: peso bruto, sacos, humedad y daño (o el rendimiento)."
+              - "Toca «Regresar a bodega»."
+            tips:
+              - "Se quita con «Quitar el regreso» mientras su día esté abierto y el café siga en la bodega."
+            effects:
+              - "Inventario: el café entra a la bodega elegida, con su estado; el kárdex lo muestra como «Regreso de salida»."
+              - "Lotes: entra como un lote nuevo con su parte del valor del café de la salida."
+              - "Salida: queda terminada («Vendida en N partes») y su diferencia cuenta lo que regresó."
         shipment_reasons:
           form:
             title: "Motivos de las diferencias"
@@ -8311,6 +8560,7 @@ es:
             summary: "Qué salió, por qué y, si fue venta, a quién, por cuánto y a qué cuenta entró."
             steps:
               - "«Quitar salida» devuelve lo que salió a la bodega y, si fue venta, saca su dinero de la cuenta."
+              - "Un despacho de combustible dice a qué salidas del día fue su costo (por libras netas) o que quedó como gasto general."
         stock_squares:
           form:
             title: "Cuadrar inventario"
@@ -8348,6 +8598,7 @@ es:
               - "Combustible: suma al día, al vehículo y al costo del período, y sale en la lista de despachos."
               - "Cierres diarios: sale en «Combustible del día» de Compra de café y de Comercialización."
               - "Compra: si eliges una, su detalle dice lo despachado para ella."
+              - "Salidas: desde el 21/12/2026, su costo se reparte entre las salidas de ese día por libras netas y suma al costo de cada una; si ese día no hay salidas, queda como gasto general."
           show:
             title: "Combustible de la empresa"
             summary: "La gasolina, el aceite y lo demás «De la empresa» que se despacha a los vehículos: por día, por vehículo, su costo, cada despacho y lo que queda en bodega."
@@ -10065,6 +10316,21 @@ es:
               - "Revisa lo que debe hoy, su score de pago y sus préstamos por cobrar antes de prestarle otra vez."
               - "Si es productor, revisa el café que ha vendido esta temporada y lo que todavía falta facturarle o pagarle."
               - "Toca «Estado de cuenta» o «Ficha del productor» para ver todo el detalle."
+        invoice_settlements:
+          form:
+            title: "Abonar un préstamo con facturas"
+            summary: "Pago con café desde el préstamo: las facturas del productor que aún no se le pagan dan parte de cada compra a este préstamo, en vez de entregarle ese dinero. No sale dinero de ninguna cuenta."
+            formulas:
+              - "Disponible de una compra = su total − lo ya abonado con ella; si su factura tiene pagos, no más de lo que la factura aún debe."
+              - "Por %: monto = total de la compra × % ÷ 100, redondeado al centavo."
+              - "Le quedará debiendo = lo que debe a la fecha del abono − la suma de los abonos."
+            steps:
+              - "Revisa la fecha del abono: el interés se calcula hasta esa fecha."
+              - "Marca cada compra que abona y escribe el % de la compra o los lempiras: uno llena el otro."
+              - "Toca «Registrar abonos»: se guardan todos o ninguno. Cada abono sale en el préstamo, en la compra y en su factura."
+            tips:
+              - "Desde una factura solo salen sus compras. Desde una compra, «Abonar préstamos con esta compra» sigue igual."
+              - "Un abono se quita desde el préstamo (solo el último)."
         payments:
           form:
             title: "Registrar un abono"
@@ -10675,6 +10941,8 @@ es:
         vehicle_type: "el tipo de vehículo"
         shipment: "la salida de vehículo"
         shipment_weighing: "la pesada de la salida"
+        shipment_part: "la parte vendida de la salida"
+        shipment_return: "el regreso de la salida a bodega"
         sale: "la venta"
         sale_line: "la salida vendida"
         sale_payment: "el cobro de venta"
@@ -11058,6 +11326,12 @@ es:
       sale_line:
         one: "Salida vendida"
         other: "Salidas vendidas"
+      shipment_part:
+        one: "Parte vendida de una salida"
+        other: "Partes vendidas de salidas"
+      shipment_return:
+        one: "Regreso de salida a bodega"
+        other: "Regresos de salidas a bodega"
       sale_payment:
         one: "Cobro de venta"
         other: "Cobros de ventas"
@@ -11408,6 +11682,8 @@ es:
         money_account_id: "Cuenta"
         shipment: "Salida"
         shipment_id: "Salida"
+        shipment_part: "Parte de la salida"
+        shipment_part_id: "Parte de la salida"
         receipt: "Comprobante"
         receipt_info: "Comprobante"
         kind: "Tipo"
@@ -11540,6 +11816,10 @@ es:
         driver_id: "Motorista"
         driver_name: "Motorista (escrito)"
         trip_price: "Precio del viaje (L)"
+        trip_money_account: "Cuenta del viaje"
+        trip_money_account_id: "Cuenta del viaje"
+        trip_payment_method: "Forma de pago del viaje"
+        trip_paid_on: "Fecha de pago del viaje"
         observations: "Observaciones"
         origin_gross_weight: "Peso bruto local (lb)"
         origin_weight_mode: "Forma de pesar"
@@ -11563,6 +11843,9 @@ es:
         voided_by: "Anuló"
         status/in_transit: "En camino"
         status/received: "Pesada, sin vender"
+        status/selling: "Queda por vender"
+        sold_in_parts: "Se vende en partes"
+        parts_finished_at: "Partes terminadas"
         status/sold: "Vendida"
         status/voided: "Anulada"
       sale:
@@ -11609,6 +11892,8 @@ es:
       sale_line:
         sale_id: "Venta"
         shipment_id: "Salida"
+        shipment_part: "Parte de la salida"
+        shipment_part_id: "Parte de la salida"
         sale: "Venta"
         shipment: "Salida"
         origin_net_weight: "Neto local"
@@ -11919,6 +12204,8 @@ es:
       shipment_cost:
         shipment: "Salida"
         shipment_id: "Salida"
+        shipment_part: "Parte de la salida"
+        shipment_part_id: "Parte de la salida"
         receipt_upload: "Foto o PDF del comprobante"
         receipt: "Comprobante"
         concept: "Concepto"
@@ -11952,6 +12239,41 @@ es:
         money_account_id: "Cuenta"
         created_by: "Registró"
         created_by_id: "Registró"
+      shipment_part:
+        shipment: "Salida"
+        shipment_id: "Salida"
+        buyer: "Comprador"
+        buyer_id: "Comprador"
+        created_by: "Registró"
+        created_by_id: "Registró"
+        received_on: "Fecha de la pesada"
+        weight_note_number: "Nota de peso"
+        destination_gross_weight: "Peso bruto (lb)"
+        destination_sacks: "Sacos"
+        destination_humidity_percent: "Humedad (%)"
+        destination_damage_percent: "Daño (%)"
+        destination_yield_factor: "Rendimiento"
+        destination_tare: "Tara (lb)"
+        destination_net_weight: "Neto del comprador"
+        voided_at: "Anulada"
+        voided_by: "Anuló"
+        voided_by_id: "Anuló"
+        lock_version: "Versión"
+      shipment_return:
+        shipment: "Salida"
+        shipment_id: "Salida"
+        warehouse: "Bodega"
+        warehouse_id: "Bodega"
+        created_by: "Registró"
+        created_by_id: "Registró"
+        returned_at: "Fecha y hora del regreso"
+        gross_weight: "Peso bruto (lb)"
+        sacks: "Sacos"
+        humidity_percent: "Humedad (%)"
+        damage_percent: "Daño (%)"
+        yield_factor: "Rendimiento"
+        tare: "Tara (lb)"
+        net_weight: "Peso neto (lb)"
       processing_site:
         name: "Nombre"
         from_states: "Procesos"
@@ -12835,6 +13157,9 @@ es:
           sold: "La salida está en la venta %{sale}: ya no cambia. Para corregirla, primero anula la venta."
           received: "La salida ya se pesó en destino: ya no cambia. Para corregirla, primero quita la báscula del comprador."
           attributes:
+            trip_money_account:
+              blank: "falta: elige de qué cuenta se le paga el viaje"
+              inactive: "está desactivada: elige otra"
             driver:
               not_a_driver: "no maneja: elige un empleado con rol «Chofer» o «Conductor», o con «Maneja» marcado"
             weighings:
@@ -12843,6 +13168,7 @@ es:
               sold: "La salida está en la venta %{sale}: ya no cambia. Para corregirla, primero anula la venta."
               received: "La salida ya se pesó en destino: ya no cambia. Para corregirla, primero quita la báscula del comprador."
               sold_destination: "La salida está en una venta, que cobra con la báscula del comprador: quítala de la venta o anula la venta antes de quitar esa báscula."
+              parts_destination: "La salida se vendió en partes: anula las ventas de sus otras partes y quita el regreso a bodega antes de quitar esta báscula."
               carrier_and_driver: "Lleva un transportista o un motorista, no los dos."
               skip_needs_lots: "Sin báscula local: marca los lotes o las facturas que lleva; su peso es el de la báscula local."
               has_batches: "La salida tiene lotes: su estado del café y su bodega no cambian. Quita sus lotes primero."
@@ -12869,6 +13195,28 @@ es:
             received_on:
               before_departure: "no puede ser antes de la salida"
               after_sale: "no puede ser después de la venta %{number} (%{date}) que la cobra"
+            sold_in_parts:
+              has_parts: "no cambia: la salida ya tiene otras partes vendidas o café que regresó a bodega"
+        shipment_part:
+          attributes:
+            base:
+              shipment_closed: "La salida ya no tiene café por vender: está terminada, regresó a bodega, no se ha pesado en destino o está anulada."
+            received_on:
+              before_departure: "no puede ser antes de la salida"
+            buyer:
+              inactive: "está desactivado"
+            weight_note_number:
+              taken_by: "ya está en la remisión %{number} de este comprador: cada nota de peso va en una sola salida"
+        shipment_return:
+          attributes:
+            base:
+              shipment_closed: "La salida ya no tiene café por vender: está terminada, ya regresó a bodega, no se ha pesado en destino o está anulada."
+              closed_day: "El día del regreso está cerrado: ya no se quita."
+              used: "Ese café ya salió de la bodega (en otra salida, proceso o traslado): ya no se quita el regreso."
+            returned_at:
+              before_departure: "no puede ser antes de la salida"
+            warehouse:
+              inactive: "está desactivada: elige otra"
         vehicle:
           attributes:
             vehicle_type:
@@ -13163,6 +13511,9 @@ es:
       purchase_loan_settlement:
         paid_on: "Fecha del abono"
         observations: "Observaciones"
+      loan_invoice_settlement:
+        paid_on: "Fecha del abono"
+        observations: "Observaciones"
       loan_simulation:
         amount: "Monto a prestar"
         monthly_interest_rate: "Tasa de interés mensual (%)"
@@ -13171,6 +13522,11 @@ es:
         interest_grace: "Tipo intermediario"
     errors:
       models:
+        shipment_split:
+          attributes:
+            base:
+              nothing: "Agrega un comprador o di qué pasa con lo que queda."
+              row_error: "%{row}: %{detail}"
         conversion_group_result:
           attributes:
             base:
@@ -13209,6 +13565,14 @@ es:
           unknown_loan: "Uno de los préstamos ya no está por cobrar. Cierra la ventana y vuelve a abrirla."
           unknown_account: "Esa cuenta ya no está activa: elige otra."
           loan_error: "Préstamo %{loan}: %{detail}"
+        loan_invoice_settlement:
+          nothing_to_pay: "Elige al menos una compra para abonar."
+          empty_share: "Compra %{number}: escribe cuánto va al préstamo."
+          over_purchase: "Compra %{number}: no puede pasar de lo que tiene disponible (%{available})."
+          over_invoice: "Factura %{number}: sus compras no pueden pasar de lo que le falta pagar (%{due})."
+          over_loan: "Los abonos no pueden pasar de lo que debe el préstamo (%{owed})."
+          unknown_purchase: "Una de las compras ya no tiene dinero disponible. Vuelve a abrir la pantalla."
+          purchase_error: "Compra %{number}: %{detail}"
 
   errors:
     attributes:

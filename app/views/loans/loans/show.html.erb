@@ -37,6 +37,12 @@
     <% if policy(LoanPayment.new(loan: @loan)).create? %>
       <%= modal_link_to t("loans.loans.show.new_payment"), new_loans_loan_payment_path(@loan), class: "btn btn-primary" %>
     <% end %>
+    <%# «Abonar con facturas» (client, 2026-12-21): the producer's pending invoices pay it. %>
+    <% unless @loan.paid_off? %>
+      <% if policy(LoanInvoiceSettlement.new(loan: @loan, user: Current.user)).create? %>
+        <%= page_link_to t("loans.loans.show.invoice_settlement"), new_loans_loan_invoice_settlement_path(@loan), class: "btn", data: { invoice_settlement_link: true } %>
+      <% end %>
+    <% end %>
     <% if policy([ :loans, :credit_account ]).show? %>
       <%= page_link_to t("loans.loans.show.credit_account"), loans_credit_account_path(@loan.person), class: "btn" %>
     <% end %>

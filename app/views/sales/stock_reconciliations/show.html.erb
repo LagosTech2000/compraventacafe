@@ -32,7 +32,7 @@
   <div class="mb-4"><%= warehouse_tabs(@warehouses, @warehouse, frame: "reconciliation") { |id| day_path.call(@date, id) } %></div>
 
   <%# By coffee state: what there was, what came and went, what is left, and the count. %>
-  <% kinds = %w[purchase conversion_in conversion_out shipment] + (@warehouse ? %w[transfer_in transfer_out] : []) + %w[adjustment] %>
+  <% kinds = %w[purchase conversion_in conversion_out shipment] + (@warehouse ? %w[transfer_in transfer_out] : []) + %w[shipment_return adjustment] %>
   <% rows = recon.rows.reject(&:quiet?) %>
   <section class="panel p-4" aria-labelledby="reconciliation-states">
     <h2 id="reconciliation-states" class="font-semibold"><%= t(".states.title") %></h2>

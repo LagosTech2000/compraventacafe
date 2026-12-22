@@ -38,6 +38,7 @@ RSpec.describe "Supply exit form", type: :system do
 
     pick_record("person_search", "Rosa Mejía")
     click_button "Registrar salida"
+    confirm_payment
     expect(page).to have_text("Venta registrada: Urea × 1,000 saco.")
     expect(SupplyExit.last).to have_attributes(kind: "sale", amount: 1_250_000, money_account: account)
     expect(SupplyExit.last.lines.sole.quantity).to eq(1_000)

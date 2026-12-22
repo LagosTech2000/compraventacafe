@@ -59,6 +59,12 @@ module SystemHelpers
     expect(page).to have_no_current_path(new_session_path)
   end
 
+  # «Revisar antes de guardar» (payment_review_controller.js; client,
+  # 2026-12-21: every money movement is confirmed) after a submit.
+  def confirm_payment
+    within("[data-payment-review-dialog][open]") { click_button "Confirmar y guardar" }
+  end
+
   # A searchable picker (record_picker_controller.js): typing a record's whole
   # label chooses it once the search answers; the box is valid then.
   def pick_record(field, label)

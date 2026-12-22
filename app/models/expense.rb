@@ -9,7 +9,7 @@ class Expense < ApplicationRecord
   include LiveUpdates
   include HasReceipt
   include DayLock
-  locks_day :spent_on, free: %w[shipment_id]
+  locks_day :spent_on, free: %w[shipment_id shipment_part_id]
   live_updates :finance
 
   KINDS = FinanceCategory::KINDS
@@ -19,6 +19,10 @@ class Expense < ApplicationRecord
   belongs_to :money_account
   # The shipment it was a cost of (Fernando, 2026-11-12), assigned from it.
   belongs_to :shipment, optional: true
+  # Of one part of a shipment sold in parts only (Fernando, 2026-12-19).
+  belongs_to :shipment_part, optional: true
+  before_validation { self.shipment_part_id = nil unless shipment_id }
+  validate { errors.add(:shipment_part, :invalid) if shipment_part_id && shipment_part.shipment_id != shipment_id }
   # Registered by an entry of the supplies' inventory (Fernando, 2026-11-12):
   # changed or removed only through it.
   has_one :supply_entry, dependent: :restrict_with_error

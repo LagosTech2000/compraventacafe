@@ -66,7 +66,8 @@ class StockCheck
   def explanation(state)
     factor = self.class.factor(state)
     parts = [ purchases_part(state, factor), shipments_part(state, factor), processes_part(state, factor, :in),
-              processes_part(state, factor, :out), transfers_part(state, factor, :in), transfers_part(state, factor, :out), counts_part(state, factor) ]
+              processes_part(state, factor, :out), transfers_part(state, factor, :in), transfers_part(state, factor, :out), counts_part(state, factor),
+              returns_part(state, factor) ]
     parts.compact.reject { it.gross.zero? && it.net.zero? }
   end
 
@@ -130,6 +131,14 @@ class StockCheck
       scope = in_warehouse(StockCount.active.where(coffee_state: state, counted_at: ..until_moment))
       gross, net = scope.pick(Arel.sql("COALESCE(SUM(gross_weight), 0)"), Arel.sql("COALESCE(SUM(net_weight), 0)")).map(&:to_d)
       Part.new(key: :counts, gross:, net:, effect: (net - (gross * factor)).round(2), items: [])
+    end
+
+    # What came back of shipments sold in parts (Fernando, 2026-12-19).
+    def returns_part(state, factor)
+      scope = CoffeeStock.returns(until_moment).where(shipments: { coffee_state: state })
+      scope = scope.where(warehouse_id: warehouse.id) if warehouse
+      gross, net = scope.pick(Arel.sql("COALESCE(SUM(shipment_returns.gross_weight), 0)"), Arel.sql("COALESCE(SUM(shipment_returns.net_weight), 0)")).map(&:to_d)
+      Part.new(key: :returns, gross:, net:, effect: (net - (gross * factor)).round(2), items: [])
     end
 
     # Transfers only count within one warehouse.

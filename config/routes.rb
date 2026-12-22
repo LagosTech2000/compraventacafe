@@ -160,6 +160,18 @@ Rails.application.routes.draw do
       resources :batches, only: %i[ new create destroy ], controller: "shipment_batches"
       resources :costs, only: %i[ new create destroy ], controller: "shipment_costs"
       resources :expenses, only: %i[ new create destroy ], controller: "shipment_expenses"
+      # Sold in parts (Fernando, 2026-12-19): «Vender lo que queda», each
+      # part with its buyer's scale and its sale; «Ya no queda más»; and
+      # what came back to a warehouse.
+      # «Repartir el camión» (Fernando, 2026-12-21): every buyer in one screen.
+      resource :split, only: %i[ edit update ], controller: "shipment_splits"
+      resources :parts, only: [], controller: "shipment_parts" do
+        collection do
+          patch :finish
+          patch :reopen
+        end
+      end
+      resource :coffee_return, only: %i[ new create destroy ], path: "return", controller: "shipment_returns"
     end
     resources :sales, only: %i[ index show new create edit update ] do
       patch :void, on: :member
@@ -312,6 +324,8 @@ Rails.application.routes.draw do
       # The filtered list on paper, with its totals (Fernando, 2026-11-12).
       get :print, on: :collection
       resources :payments, only: %i[ new create show destroy ]
+      # «Abonar con facturas»: the producer's pending invoices pay it (client, 2026-12-21).
+      resource :invoice_settlement, only: %i[ new create ]
     end
     resources :credit_accounts, only: %i[ index show ] do
       # Printing a private document for the person (PrivateDocumentPrint).

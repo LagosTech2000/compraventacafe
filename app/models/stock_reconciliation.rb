@@ -13,7 +13,7 @@
 #
 # It only reads what the system keeps.
 class StockReconciliation
-  INS = %w[purchase conversion_in transfer_in].freeze
+  INS = %w[purchase conversion_in transfer_in shipment_return].freeze
   OUTS = %w[conversion_out shipment transfer_out].freeze
 
   StateRow = Data.define(:coffee_state, :opening_gross, :opening_net, :moves, :closing_gross, :closing_net, :counts) do
@@ -63,7 +63,7 @@ class StockReconciliation
 
   def shipments
     @shipments ||= begin
-      list = in_warehouse(Shipment.active.where(departed_at: Purchase.day_range(date))).includes(:buyer, active_sale_line: :sale).order(:departed_at, :id).to_a
+      list = in_warehouse(Shipment.active.where(departed_at: Purchase.day_range(date))).includes(:buyer, :parts, :shipment_return, active_sale_line: :sale).order(:departed_at, :id).to_a
       batches = CoffeeBatch.where(shipment_id: list.map(&:id)).pluck(:id, :shipment_id)
       totals = CoffeeBatch::Totals.by_batch(batches.map(&:first))
       by_shipment = batches.group_by(&:last).transform_values { |pairs| pairs.map { totals.fetch(it.first, CoffeeBatch::Totals.zero) }.reduce(:+) }
@@ -71,11 +71,19 @@ class StockReconciliation
         lots = by_shipment[shipment.id]
         ShipmentRow.new(shipment:, lots_gross: lots&.gross, lots_net: lots&.net, lots_value: lots&.value,
                         origin_gross: shipment.origin_gross_weight, origin_net: shipment.origin_net_weight,
-                        destination_net: shipment.destination_net_weight, sale: shipment.active_sale_line&.sale)
+                        destination_net: compared_net(shipment), sale: shipment.active_sale_line&.sale)
       end
     end
   end
 
   private
+    # Sold in parts (Fernando, 2026-12-19): every buyer's scale and what
+    # came back, once nothing is left to sell.
+    def compared_net(shipment)
+      return shipment.destination_net_weight unless shipment.sold_in_parts?
+
+      shipment.weighed_net + shipment.returned_net if shipment.destination_net_weight && !shipment.selling?
+    end
+
     def in_warehouse(scope) = warehouse ? scope.where(warehouse_id: warehouse.id) : scope
 end

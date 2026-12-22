@@ -1,0 +1,97 @@
+<%# One buyer of «Repartir el camión»: its scale (when weighed here) and its
+    price (when sold here). locals: prefix (the field names), values,
+    number (nil on a new row), buyer (fixed) or nil (to choose),
+    weigh, sell, removable, fixed_net (a scale already weighed), cherry. %>
+<% scope = "sales.shipment_splits.fields" %>
+<% id = ->(field) { "#{prefix.gsub(/\]\[|\[|\]/, "_").chomp("_")}_#{field}" } %>
+<% name = ->(field) { "#{prefix}[#{field}]" } %>
+<% v = values.to_h.with_indifferent_access %>
+<% unit = v[:price_unit].presence_in(Sale::PRICE_UNITS) || "quintal" %>
+<div class="rounded-xl border border-line p-4" data-shipment-split-target="row" data-split-row
+     <% if fixed_net %>data-fixed-net="<%= fixed_net.to_f %>"<% end %>>
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0 flex-1">
+      <% if buyer %>
+        <p class="text-xs text-ink-muted"><%= number ? t("sales.shipment_splits.edit.part", number:) : t("sales.shipment_splits.edit.new_buyer") %></p>
+        <p class="font-semibold"><%= buyer.name %></p>
+      <% else %>
+        <%= label_tag id.call(:buyer_id), t("#{scope}.buyer"), class: "field-label" %>
+        <%= select_tag name.call(:buyer_id), options_from_collection_for_select(Buyer.active.alphabetical, :id, :name, v[:buyer_id]),
+              prompt: t("shared.select.pick_buyer"), id: id.call(:buyer_id), required: true, class: "field-input" %>
+      <% end %>
+    </div>
+    <div class="text-right">
+      <p class="text-xs text-ink-muted"><%= t("#{scope}.net") %></p>
+      <p class="whitespace-nowrap font-bold tabular-nums" data-show="net"><%= fixed_net ? "#{format_pounds(fixed_net)} lb" : "—" %></p>
+      <% if sell %>
+        <p class="whitespace-nowrap text-sm tabular-nums text-ink-muted" data-show="amount">—</p>
+      <% end %>
+    </div>
+    <% if removable %>
+      <button type="button" class="btn btn-sm" data-action="shipment-split#removeRow" aria-label="<%= t("sales.shipment_splits.edit.remove") %>">×</button>
+    <% end %>
+  </div>
+
+  <% if weigh %>
+    <div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div>
+        <%= label_tag id.call(:weight_note_number), t("#{scope}.weight_note_number"), class: "field-label" %>
+        <%= text_field_tag name.call(:weight_note_number), v[:weight_note_number], id: id.call(:weight_note_number), maxlength: 60, class: "field-input" %>
+      </div>
+      <div>
+        <%= label_tag id.call(:destination_gross_weight), t("#{scope}.gross"), class: "field-label" %>
+        <%= number_field_tag name.call(:destination_gross_weight), v[:destination_gross_weight], id: id.call(:destination_gross_weight), required: true,
+              min: 0.01, max: Shipment::MAX_WEIGHT - 0.01, step: 0.01, inputmode: "decimal", class: "field-input",
+              data: { field: "gross", action: "input->shipment-split#update" } %>
+      </div>
+      <div>
+        <%= label_tag id.call(:destination_sacks), t("#{scope}.sacks"), class: "field-label" %>
+        <%= number_field_tag name.call(:destination_sacks), v[:destination_sacks], id: id.call(:destination_sacks), required: true,
+              min: 1, max: Shipment::MAX_SACKS - 1, step: 1, inputmode: "numeric", class: "field-input",
+              data: { field: "sacks", action: "input->shipment-split#update" } %>
+      </div>
+      <% if cherry %>
+        <div>
+          <%= label_tag id.call(:destination_yield_factor), t("#{scope}.yield"), class: "field-label" %>
+          <%= number_field_tag name.call(:destination_yield_factor), v[:destination_yield_factor], id: id.call(:destination_yield_factor), required: true,
+                min: 0.0001, max: 1, step: 0.0001, inputmode: "decimal", class: "field-input", data: { field: "yield", action: "input->shipment-split#update" } %>
+        </div>
+      <% else %>
+        <div>
+          <%= label_tag id.call(:destination_humidity_percent), t("#{scope}.humidity"), class: "field-label" %>
+          <%= number_field_tag name.call(:destination_humidity_percent), v[:destination_humidity_percent], id: id.call(:destination_humidity_percent), required: true,
+                min: 0, max: 99.99, step: 0.01, inputmode: "decimal", class: "field-input", data: { field: "humidity", action: "input->shipment-split#update" } %>
+        </div>
+        <div>
+          <%= label_tag id.call(:destination_damage_percent), t("#{scope}.damage"), class: "field-label" %>
+          <%= number_field_tag name.call(:destination_damage_percent), v[:destination_damage_percent], id: id.call(:destination_damage_percent),
+                min: 0, max: 99.99, step: 0.01, inputmode: "decimal", class: "field-input", data: { field: "damage", action: "input->shipment-split#update" } %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if sell %>
+    <div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <%= label_tag id.call(:unit_price), t("#{scope}.price"), class: "field-label" %>
+        <%= number_field_tag name.call(:unit_price), v[:unit_price], id: id.call(:unit_price), required: true, min: 0.01, max: 9_999_999.99, step: 0.01,
+              inputmode: "decimal", class: "field-input", data: { field: "price", action: "input->shipment-split#update" } %>
+      </div>
+      <div>
+        <%= label_tag id.call(:price_unit), t("#{scope}.price_unit"), class: "field-label" %>
+        <%= select_tag name.call(:price_unit), options_for_select(Sale::PRICE_UNITS.reverse.map { [ Sale.human_attribute_name("price_unit/#{it}"), it ] }, unit),
+              id: id.call(:price_unit), class: "field-input", data: { field: "unit", action: "shipment-split#update" } %>
+      </div>
+      <div data-field-box="quintalPounds" <%= "hidden" unless unit == "quintal" %>>
+        <%= label_tag id.call(:quintal_pounds), t("#{scope}.quintal_pounds"), class: "field-label" %>
+        <%= number_field_tag name.call(:quintal_pounds), v[:quintal_pounds].presence || Sale::QUINTAL_POUNDS, id: id.call(:quintal_pounds), min: 1, max: 999.99, step: 0.01,
+              inputmode: "decimal", class: "field-input", data: { field: "quintalPounds", action: "input->shipment-split#update" } %>
+      </div>
+      <div>
+        <%= label_tag id.call(:buyer_document_number), t("#{scope}.document"), class: "field-label" %>
+        <%= text_field_tag name.call(:buyer_document_number), v[:buyer_document_number], id: id.call(:buyer_document_number), maxlength: 60, class: "field-input" %>
+      </div>
+    </div>
+  <% end %>
+</div>

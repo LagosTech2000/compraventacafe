@@ -11,7 +11,7 @@
 <% bases = { input: { gross: @conversion.input_gross_weight, net: @conversion.input_net_weight } }
    bases[:output] = { gross: @conversion.output_gross_weight, net: @conversion.output_net_weight } if @conversion.finished? %>
 <%= form_with model: @cost, url: sales_coffee_conversion_costs_path(@conversion), class: form_surface_class("@container mt-6 max-w-none"),
-      data: { controller: "form-validation processing-cost", processing_cost_bases_value: bases.to_json } do |form| %>
+      data: with_payment_review({ controller: "form-validation processing-cost", processing_cost_bases_value: bases.to_json }, direction: "out") do |form| %>
   <%= render "shared/form_errors", record: @cost %>
   <div class="grid items-start gap-6 @5xl:grid-cols-[minmax(0,1fr)_20rem]">
     <div class="min-w-0 space-y-5">
@@ -101,7 +101,7 @@
     <aside class="space-y-4 @5xl:sticky @5xl:top-24">
       <div class="clay p-4">
         <p class="text-sm font-semibold"><%= t(".preview") %></p>
-        <p class="mt-1 text-2xl font-bold tabular-nums" data-processing-cost-target="result">—</p>
+        <p class="mt-1 text-2xl font-bold tabular-nums" data-processing-cost-target="result" data-payment-review-target="amountSource">—</p>
         <p class="text-xs text-ink-muted"><%= t(".base") %> <span class="tabular-nums" data-processing-cost-target="base"></span></p>
       </div>
       <div class="flex flex-wrap gap-3">
@@ -110,4 +110,5 @@
       </div>
     </aside>
   </div>
+  <%= render "shared/payment_review" %>
 <% end %>

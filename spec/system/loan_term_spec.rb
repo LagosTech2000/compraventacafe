@@ -27,6 +27,7 @@ RSpec.describe "Loan term in days", type: :system do
     fill_in "loan_cash_amount", with: "1000"
     fill_in "loan_monthly_interest_rate", with: "2"
     find("main form [type=submit]").click
+    confirm_payment
     expect(page).to have_text("Plazo")
     expect(Loan.last).to have_attributes(disbursed_on: Date.new(2026, 10, 22), due_on: Date.new(2026, 11, 21), term_days: 30)
     expect(page).to have_text("30 días")

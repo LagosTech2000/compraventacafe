@@ -91,7 +91,8 @@ class Dashboard
   # who reads that tab (Inicio and Tareas pendientes).
   PENDING = {
     uninvoiced: "trading.purchases", unpaid_invoices: "trading.invoices", haulers_to_pay: "trading.haulers",
-    shipments_in_transit: "sales.shipments", unsold_shipments: "sales.shipments", unpaid_sales: "sales.sales",
+    shipments_in_transit: "sales.shipments", unsold_shipments: "sales.shipments",
+    selling_shipments: "sales.shipments", unpaid_sales: "sales.sales",
     cherry_waiting: "sales.stock", open_conversions: "sales.coffee_conversions", negative_stock: "sales.stock",
     overdue_loans: "loans.loans", due_soon_loans: "loans.loans",
     periods_to_pay: "farms.payrolls", members_without_wage: "farms.payrolls"
@@ -120,6 +121,8 @@ class Dashboard
   def shipments_in_transit = @shipments_in_transit ||= Shipment.visible_to(user).in_transit.includes(:buyer, :active_sale_line).order(:departed_at).to_a
   # Weighed at the buyer's, waiting for a sale.
   def unsold_shipments = @unsold_shipments ||= Shipment.visible_to(user).unsold.includes(:buyer, :active_sale_line).order(:departed_at).to_a
+  # Sold in parts with coffee still on the truck (Fernando, 2026-12-19).
+  def selling_shipments = @selling_shipments ||= Shipment.visible_to(user).selling.includes(:buyer, :parts, :shipment_return).order(:departed_at).to_a
 
   # Conversions waiting for their result (Fernando, 2026-10-25): their
   # coffee is out of its state until then. The oldest first.

@@ -55,6 +55,23 @@ Reglas decididas por Fernando el 2026-09-28 [CONFIRMADO]:
   - Requiere crear en `loans` y ver en `trading`
     (`PurchaseLoanSettlementPolicy`). Sin permiso de préstamos, la compra no
     muestra deudas.
+- **Abonar con facturas** (clienta, 2026-12-21: «que se pueda abonar a un
+  préstamo de un productor con una factura pendiente de cobro»; Fernando:
+  por compra, cantidad o %, recíproco): el mismo pago con café, al revés:
+  un préstamo, varias compras (`LoanInvoiceSettlement`,
+  `loans/invoice_settlements`, `invoice_settlement_controller.js` y
+  `percent_amount_controller.js`). Desde el préstamo («Abonar con
+  facturas») salen todas las facturas por pagar de la persona; desde la
+  factura («Abonar al préstamo N», uno por préstamo que debe), solo sus
+  compras. Por compra se marca y se escribe el % **del total de la
+  compra** o los lempiras (uno llena el otro; por %, redondeado al
+  centavo, y si pasa lo disponible solo por el redondeo toma lo
+  disponible). Las reglas del pago con café siguen: no pasa de lo
+  disponible de cada compra, las de una factura no pasan de lo que le
+  falta pagar, todo junto no pasa de lo que debe el préstamo a la fecha,
+  todo o nada, sin cuenta. Cada abono sale en el préstamo, la compra y la
+  factura, como cualquier pago con café. Pide lo mismo que
+  `PurchaseLoanSettlementPolicy` (`LoanInvoiceSettlementPolicy`).
 
 - **Etapas del préstamo** (Fernando, 2026-10-18, como las de la compra):
   préstamo entregado → con abonos → pagado (`LoanLifecycle`, de sus

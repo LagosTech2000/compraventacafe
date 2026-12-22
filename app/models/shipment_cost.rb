@@ -25,6 +25,8 @@ class ShipmentCost < ApplicationRecord
   MAX_AMOUNT = ProcessingCost::MAX_AMOUNT
 
   belongs_to :shipment
+  # Of one part of a shipment sold in parts only (Fernando, 2026-12-19).
+  belongs_to :shipment_part, optional: true
   belongs_to :created_by, class_name: "User"
 
   normalizes :description, with: ->(value) { value.squish.presence }
@@ -46,6 +48,7 @@ class ShipmentCost < ApplicationRecord
   end
   validates :quintal_pounds, inclusion: { in: QUINTAL_POUNDS }, if: :per_quintal?
   validate :destination_weighed, unless: :total?
+  validate { errors.add(:shipment_part, :invalid) if shipment_part_id && shipment_part.shipment_id != shipment_id }
   validate :shipment_active, on: :create
 
   scope :chronological, -> { order(:paid_on, :id) }

@@ -21,7 +21,8 @@ class Sale < ApplicationRecord
   include OwnedRecord
   include LiveUpdates
   include DayLock
-  locks_day :sold_on, free: %w[payment_status payment_method paid_on]
+  # Its local net follows a shipment sold in parts on an open day (Fernando, 2026-12-19).
+  locks_day :sold_on, free: %w[payment_status payment_method paid_on origin_net_weight]
   live_updates :sales
 
   NUMBERING_LOCK_KEY = 7_301_003
@@ -107,9 +108,9 @@ class Sale < ApplicationRecord
   # The buyer's gross weight of its shipments (destination scale): from the
   # lines already loaded with their shipments, or in one query.
   def gross_weight
-    return lines.sum { |line| line.shipment.destination_gross_weight.to_d } if lines.loaded? && lines.all? { it.association(:shipment).loaded? }
+    return lines.sum { |line| line.weighed_gross.to_d } if lines.loaded? && lines.all? { it.association(:shipment).loaded? && it.association(:shipment_part).loaded? }
 
-    lines.joins(:shipment).sum("shipments.destination_gross_weight")
+    lines.joins(:shipment).left_joins(:shipment_part).sum("COALESCE(shipment_parts.destination_gross_weight, shipments.destination_gross_weight)")
   end
 
   # The coffee a sum of money stands for at the sale's price: net pounds,
@@ -202,8 +203,22 @@ class Sale < ApplicationRecord
         raise ActiveRecord::RecordInvalid, self
       end
 
-      lines.each { |line| line.update!(active: false) }
+      lines.includes(:shipment, :shipment_part).each { |line| line.update!(active: false) }
       update!(voided_at: Time.current, voided_by: user, void_reason: reason)
+      # A part's pounds are to sell again (Fernando, 2026-12-19).
+      parts = lines.filter_map(&:shipment_part)
+      parts.each { it.void!(user) }
+      Shipment.where(id: parts.map(&:shipment_id).uniq).find_each(&:reopen_parts!)
+    end
+  end
+
+  # The local net of each line again, for a shipment sold in parts whose
+  # parts changed (Shipment#refresh_shares!). Its amounts do not change.
+  def refresh_local_shares!
+    transaction do
+      current = lines.active.includes(:shipment, :shipment_part).to_a
+      current.each { |line| line.update!(origin_net_weight: line.local_net) }
+      update!(origin_net_weight: (current.sum(&:origin_net_weight) if current.all?(&:origin_net_weight)))
     end
   end
 
@@ -215,14 +230,13 @@ class Sale < ApplicationRecord
       lock!
       price = { unit_price:, price_unit:, quintal_pounds: }
       valid_price = unit_price.to_d.positive? && price_unit.in?(PRICE_UNITS) && quintal_pounds.to_d.positive?
-      current = lines.active.includes(:shipment).to_a
+      current = lines.active.includes(:shipment, :shipment_part).to_a
       current.each do |line|
-        shipment = line.shipment
-        line.update!(net_weight: shipment.destination_net_weight, origin_net_weight: shipment.origin_net_weight,
-                     amount: valid_price ? self.class.amount_for(shipment.destination_net_weight, **price) : 0)
+        line.update!(net_weight: line.weighed_net, origin_net_weight: line.local_net,
+                     amount: valid_price ? self.class.amount_for(line.weighed_net, **price) : 0)
       end
-      self.net_weight = current.sum { it.shipment.destination_net_weight }
-      self.origin_net_weight = (current.sum { it.shipment.origin_net_weight } if current.all? { it.shipment.origin_net_weight })
+      self.net_weight = current.sum(&:net_weight)
+      self.origin_net_weight = (current.sum(&:origin_net_weight) if current.all?(&:origin_net_weight))
       self.total = valid_price ? self.class.amount_for(net_weight, **price) : 0
       save!
       lines.reset
@@ -238,20 +252,21 @@ class Sale < ApplicationRecord
     ids = Array(shipment_ids).compact_blank.map(&:to_i).uniq
     transaction do
       lock!
-      current = lines.active.includes(:shipment).to_a
-      kept, dropped = current.partition { ids.include?(it.shipment_id) }
-      new_ids = ids - kept.map(&:shipment_id)
+      current = lines.active.includes(:shipment, :shipment_part).to_a
+      # A part's line stays: its part is sold with this sale (Fernando, 2026-12-19).
+      kept, dropped = current.partition { it.shipment_part_id || ids.include?(it.shipment_id) }
+      new_ids = ids - kept.reject(&:shipment_part_id).map(&:shipment_id)
       added = buyer.shipments.owned.unsold.where(id: new_ids).lock.to_a
       states = (kept.map { it.shipment.coffee_state } + added.map(&:coffee_state)).uniq
 
-      if ids.empty? then errors.add(:lines, :blank)
+      if ids.empty? && kept.none?(&:shipment_part_id) then errors.add(:lines, :blank)
       elsif added.size != new_ids.size then errors.add(:lines, :unavailable)
       elsif states.many? then errors.add(:lines, :mixed_states)
       end
       raise ActiveRecord::RecordInvalid, self if errors.any?
 
       dropped.each { it.update!(active: false) }
-      added.each { lines.create!(shipment: it, net_weight: it.destination_net_weight, origin_net_weight: it.origin_net_weight, amount: 0) }
+      added.each { lines.create!(shipment: it, net_weight: it.destination_net_weight, origin_net_weight: it.local_share(it.destination_net_weight), amount: 0) }
       lines.reset
       assign_attributes(attributes.to_h.symbolize_keys.slice(:sold_on, :price_unit, :unit_price, :quintal_pounds, :buyer_document_number, :observations))
       self.coffee_state = states.first
@@ -277,9 +292,9 @@ class Sale < ApplicationRecord
     def sold_after_arrival
       return unless sold_on
 
-      shipments = new_record? ? lines.map(&:shipment) : Shipment.where(id: lines.active.select(:shipment_id)).order(:number).to_a
-      shipments.compact.select { it.received_on && it.received_on > sold_on }.each do |shipment|
-        errors.add(:sold_on, :before_arrival, number: shipment.display_number, date: I18n.l(shipment.received_on))
+      current = new_record? ? lines.to_a : lines.active.includes(:shipment, :shipment_part).to_a
+      current.select { it.shipment && it.received_on && it.received_on > sold_on }.sort_by { it.shipment.number }.each do |line|
+        errors.add(:sold_on, :before_arrival, number: line.shipment.display_number, date: I18n.l(line.received_on))
       end
     end
 

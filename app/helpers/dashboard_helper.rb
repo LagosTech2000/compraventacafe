@@ -48,6 +48,7 @@ module DashboardHelper
     when :unpaid_invoices then dashboard.unpaid_invoices.size
     when :shipments_in_transit then dashboard.shipments_in_transit.size
     when :unsold_shipments then dashboard.unsold_shipments.size
+    when :selling_shipments then dashboard.selling_shipments.size
     when :unpaid_sales then dashboard.unpaid_sales.size
     when :overdue_loans then dashboard.overdue_loans.size
     when :due_soon_loans then dashboard.due_soon_loans.size

@@ -8,14 +8,18 @@
 <% if shipment.persisted? && shipment.coffee_state_in_database && available[shipment.warehouse_id_in_database] %>
   <% available[shipment.warehouse_id_in_database][shipment.coffee_state_in_database] += shipment.stock_net_weight.to_f %>
 <% end %>
+<% form_data = { controller: "form-validation weighing-calculator unsaved-changes", action: unsaved_changes_actions,
+                 unsaved_changes_message_value: t("shared.unsaved_changes.leave"),
+                 weighing_calculator_tare_per_sack_value: PurchaseCalculation::TARE_PER_SACK,
+                 weighing_calculator_quintal_weight_value: PurchaseCalculation::QUINTAL_WEIGHT,
+                 weighing_calculator_defaults_value: PurchaseDefaults.by_coffee_state.to_json,
+                 weighing_calculator_stock_value: available.to_json,
+                 weighing_calculator_stock_message_value: t("sales.shipments.form.over_stock") } %>
+<%# The trip price moves money: confirmed first, unless it was already paid (editing it again). %>
+<% trip_paid = shipment.persisted? && shipment.trip_price_in_database.present? && shipment.trip_money_account_id_in_database.present? %>
+<% form_data = with_payment_review(form_data) unless trip_paid %>
 <%= form_with model: [ :sales, shipment ], class: form_surface_class("@container max-w-none"),
-      data: { controller: "form-validation weighing-calculator unsaved-changes", action: unsaved_changes_actions,
-              unsaved_changes_message_value: t("shared.unsaved_changes.leave"),
-              weighing_calculator_tare_per_sack_value: PurchaseCalculation::TARE_PER_SACK,
-              weighing_calculator_quintal_weight_value: PurchaseCalculation::QUINTAL_WEIGHT,
-              weighing_calculator_defaults_value: PurchaseDefaults.by_coffee_state.to_json,
-              weighing_calculator_stock_value: available.to_json,
-              weighing_calculator_stock_message_value: t("sales.shipments.form.over_stock") } do |form| %>
+      data: form_data do |form| %>
   <%= render "shared/form_errors", record: shipment %>
   <%= form.hidden_field :lock_version if shipment.persisted? %>
   <div class="grid items-start gap-6 @5xl:grid-cols-[minmax(0,1fr)_20rem]">
@@ -88,8 +92,26 @@
           <div data-transport-choice-target="panel" data-mode="carrier" <%= "hidden" unless mode == "carrier" %>>
             <%= form.label :trip_price, class: "field-label" %>
             <%= form.number_field :trip_price, min: 0.01, max: 99_999_999.99, step: 0.01, inputmode: "decimal", class: "field-input",
-                  disabled: mode != "carrier" %>
+                  disabled: mode != "carrier", data: { payment_review_target: "amount" } %>
             <p class="mt-1 text-xs text-ink-muted"><%= t(".trip_price_help") %></p>
+          </div>
+          <%# Paid from an account (client, 2026-12-21: the cash box by default, changeable). %>
+          <% trip_accounts = MoneyAccount.active.or(MoneyAccount.where(id: shipment.trip_money_account_id)).alphabetical %>
+          <% trip_method = shipment.trip_payment_method || "cash" %>
+          <div class="grid gap-5 sm:col-span-2 sm:grid-cols-2" data-transport-choice-target="panel" data-mode="carrier" <%= "hidden" unless mode == "carrier" %>
+               data-controller="money-account" data-money-account-defaults-value="<%= MoneyAccount.defaults_by_method.to_json %>">
+            <div>
+              <%= form.label :trip_payment_method, class: "field-label" %>
+              <%= form.select :trip_payment_method, enum_options(Invoice, :payment_method, Invoice::PAYMENT_METHODS), { selected: trip_method },
+                    class: "field-input", disabled: mode != "carrier", data: { money_account_target: "method", action: "money-account#suggest" } %>
+            </div>
+            <div>
+              <%= form.label :trip_money_account_id, class: "field-label" %>
+              <%= form.collection_select :trip_money_account_id, trip_accounts, :id, :name,
+                    { include_blank: t("shared.select.pick_account"), selected: shipment.trip_money_account_id || (MoneyAccount.default_for(trip_method)&.id if shipment.trip_price.nil? || shipment.new_record?) },
+                    class: "field-input", disabled: mode != "carrier",
+                    data: { money_account_target: "account", payment_review_target: "account", action: "money-account#pick" } %>
+            </div>
           </div>
           <div data-transport-choice-target="panel" data-mode="driver" <%= "hidden" unless mode == "driver" %>>
             <%= form.label :driver_id, class: "field-label" %>
@@ -224,4 +246,5 @@
       </div>
     </aside>
   </div>
+  <% unless trip_paid %><%= render "shared/payment_review" %><% end %>
 <% end %>

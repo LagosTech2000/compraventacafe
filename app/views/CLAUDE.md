@@ -265,6 +265,17 @@ a "el español solo vive en `es.yml`".
 ## Interfaz
 
 - Responsive desde el inicio, en todas las pantallas.
+- **Confirmar antes de mover dinero** (clienta, 2026-12-21: en todas las
+  pantallas de dinero salvo el anticipo de la planilla interna): al
+  guardar, la ventana «Revisa antes de guardar» (`shared/_payment_review`,
+  `payment_review_controller.js`, `with_payment_review` en el `data:` del
+  formulario) dice el monto, la cuenta ahora y después (lo que entra suma,
+  `direction: "in"`; lo que sale resta), la cuenta destino en una
+  transferencia y, si hay, lo que queda del documento. No sale cuando no
+  se mueve dinero (a crédito, por cobrar, uso del negocio, monto 0) ni al
+  editar. Una pantalla de dinero nueva la lleva; el system spec
+  `money_confirmations_spec.rb` la prueba por módulo y `confirm_payment`
+  la confirma en los demás specs.
 - Estilo híbrido: *clay* (esquinas muy redondeadas, dos sombras) en navegación,
   tarjetas y botones; tablas y formularios de datos **planos**, porque el sistema
   maneja tablas de dinero, planillas y reportes.

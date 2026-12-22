@@ -2,7 +2,7 @@
 <%= render "finance/nav" %>
 <h1 class="text-2xl font-bold"><%= t(".title") %></h1>
 <p class="mt-1 text-sm text-ink-muted"><%= t(".help") %></p>
-<%= form_with model: @income, url: finance_other_incomes_path, class: form_surface_class("mt-6 space-y-6"), data: { controller: "form-validation" } do |form| %>
+<%= form_with model: @income, url: finance_other_incomes_path, class: form_surface_class("mt-6 space-y-6"), data: with_payment_review({ controller: "form-validation" }, direction: "in") do |form| %>
   <%= render "shared/form_errors", record: @income %>
   <div class="grid gap-5 sm:grid-cols-2">
     <div class="sm:col-span-2">
@@ -11,7 +11,7 @@
     </div>
     <div>
       <%= form.label :amount, class: "field-label" %>
-      <%= form.number_field :amount, required: true, min: 0.01, step: 0.01, inputmode: "decimal", class: "field-input text-lg" %>
+      <%= form.number_field :amount, data: { payment_review_target: "amount" }, required: true, min: 0.01, step: 0.01, inputmode: "decimal", class: "field-input text-lg" %>
     </div>
     <div>
       <%= form.label :received_on, class: "field-label" %>
@@ -35,4 +35,5 @@
     <%= form.submit t(".submit"), class: "btn btn-primary" %>
     <%= cancel_button finance_money_accounts_path %>
   </div>
+  <%= render "shared/payment_review" %>
 <% end %>

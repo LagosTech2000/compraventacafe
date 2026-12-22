@@ -23,6 +23,7 @@ RSpec.describe "Shipment cost", type: :system do
       expect(page).to have_text("L #{ActiveSupport::NumberHelper.number_to_delimited(format("%.2f", expected))}")
       select "Efectivo", from: "Forma de pago"
       click_button "Registrar gasto"
+      confirm_payment
     end
     expect(page).to have_css(".toast", text: "Gasto de")
     expect(shipment.costs.count).to eq(1)

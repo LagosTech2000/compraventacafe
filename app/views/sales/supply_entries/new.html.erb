@@ -5,7 +5,7 @@
 <p class="mt-1 text-sm text-ink-muted"><%= t(".help") %></p>
 
 <%= form_with model: @entry, url: sales_supply_entries_path, class: form_surface_class("mt-6 space-y-6 max-w-6xl"),
-      data: { controller: "form-validation unsaved-changes", action: unsaved_changes_actions } do |form| %>
+      data: with_payment_review({ controller: "form-validation unsaved-changes", action: unsaved_changes_actions }, direction: "out") do |form| %>
   <%= render "shared/form_errors", record: @entry %>
 
   <%# The supplies of the supplier's invoice, each with what it cost. %>
@@ -31,14 +31,14 @@
         <%= render "sales/supply_entries/line_fields", form: line_form %>
       <% end %>
     </template>
-    <p class="text-sm"><%= t(".total") %>: <strong class="text-lg tabular-nums" data-supply-entry-target="total">L 0.00</strong></p>
+    <p class="text-sm"><%= t(".total") %>: <strong class="text-lg tabular-nums" data-supply-entry-target="total" data-payment-review-target="amountSource">L 0.00</strong></p>
   </section>
 
   <div class="grid gap-5 sm:grid-cols-2" data-controller="supply-credit">
     <%# On credit (Fernando, 2026-12-17): nothing is paid now; owed to the supplier. %>
     <div class="sm:col-span-2">
       <label class="inline-flex items-center gap-2 font-medium">
-        <%= form.check_box :on_credit, data: { supply_credit_target: "checkbox", action: "supply-credit#update" } %>
+        <%= form.check_box :on_credit, data: { supply_credit_target: "checkbox", payment_review_target: "status", action: "supply-credit#update" } %>
         <%= SupplyEntry.human_attribute_name(:on_credit) %>
       </label>
       <p class="mt-1 text-xs text-ink-muted"><%= t("sales.supply_entries.credit_fields.on_credit_help") %></p>
@@ -116,4 +116,5 @@
     <%= form.submit t(".submit"), class: "btn btn-primary" %>
     <%= cancel_button sales_supply_stock_path %>
   </div>
+  <%= render "shared/payment_review" %>
 <% end %>

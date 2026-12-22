@@ -11,7 +11,7 @@ module Maintenance
 
     def self.out_of_step
       # A date before the arrival is not fixed by recalculating: only listed.
-      ::Sale.active.includes(lines: :shipment).order(:id).select { |sale| gaps_of(sale).any? { |gap, _| gap != :before_arrival } }
+      ::Sale.active.includes(lines: [ :shipment_part, { shipment: %i[parts shipment_return] } ]).order(:id).select { |sale| gaps_of(sale).any? { |gap, _| gap != :before_arrival } }
     end
 
     # What does not match in a sale (empty when it matches).
@@ -21,11 +21,13 @@ module Maintenance
       priced = sale.unit_price.to_d.positive?
       gaps = []
       lines.each do |line|
+        # A part of a shipment sold in parts: its own scale (Fernando, 2026-12-19).
         shipment = line.shipment
-        gaps << [ :line_net, shipment.display_number ] unless near?(line.net_weight, shipment.destination_net_weight)
-        gaps << [ :line_origin, shipment.display_number ] unless near?(line.origin_net_weight, shipment.origin_net_weight)
-        gaps << [ :before_arrival, shipment.display_number ] if shipment.received_on && sale.sold_on < shipment.received_on
-        gaps << [ :line_amount, shipment.display_number ] if priced && shipment.destination_net_weight && !near?(line.amount, ::Sale.amount_for(shipment.destination_net_weight, **price))
+        net = line.weighed_net
+        gaps << [ :line_net, shipment.display_number ] unless near?(line.net_weight, net)
+        gaps << [ :line_origin, shipment.display_number ] unless near?(line.origin_net_weight, line.local_net)
+        gaps << [ :before_arrival, shipment.display_number ] if line.received_on && sale.sold_on < line.received_on
+        gaps << [ :line_amount, shipment.display_number ] if priced && net && !near?(line.amount, ::Sale.amount_for(net, **price))
       end
       gaps << [ :sale_net, nil ] unless near?(sale.net_weight, lines.sum { it.net_weight.to_d })
       gaps << [ :sale_total, nil ] if priced && !near?(sale.total, ::Sale.amount_for(sale.net_weight, **price))
@@ -35,7 +37,7 @@ module Maintenance
     def self.near?(a, b) = (a.nil? && b.nil?) || (!a.nil? && !b.nil? && (a.to_d - b.to_d).abs <= 0.01)
 
     def sections
-      sales = ::Sale.active.includes(lines: :shipment).order(:id).to_a
+      sales = ::Sale.active.includes(lines: [ :shipment_part, { shipment: %i[parts shipment_return] } ]).order(:id).to_a
       lines = sales.filter_map do |sale|
         gaps = self.class.gaps_of(sale)
         next if gaps.empty?

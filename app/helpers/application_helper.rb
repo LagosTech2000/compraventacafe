@@ -3,6 +3,19 @@ module ApplicationHelper
   # (payment_review_controller.js).
   def account_balances_for_review = AccountBalance.new.balances.transform_values { it.to_d.round(2).to_f }
 
+  # A form's data with «Revisar antes de guardar» (payment_review_controller.js;
+  # client, 2026-12-21: every important money movement is confirmed). Its
+  # submit action goes first, so nothing else takes the form as sent.
+  #   data: with_payment_review({ controller: "form-validation" }, direction: "in")
+  def with_payment_review(data, direction: "out", document_balance: nil, only: nil)
+    data.merge(controller: [ data[:controller], "payment-review" ].compact.join(" "),
+               action: [ "submit->payment-review#review", data[:action] ].compact.join(" "),
+               payment_review_balances_value: account_balances_for_review.to_json,
+               payment_review_direction_value: direction,
+               payment_review_document_balance_value: document_balance&.to_f,
+               payment_review_only_value: only).compact
+  end
+
   def readable_module_keys
     return [] unless Current.user
 

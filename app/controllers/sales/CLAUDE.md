@@ -71,8 +71,10 @@ contado/crédito, forma de pago) [CONFIRMADO]:
   acumulados = costo total, y costo por libra neta. Los costos acumulados
   son **la comisión del carrero** de cada compra (respuesta 20) y, en el
   resultado de un proceso, los costos del café que entró más **sus gastos
-  de procesamiento**. Combustible, personal y mantenimiento del vehículo
-  fuera de un proceso esperan la pregunta 23.
+  de procesamiento**. El combustible despachado va al costo de las salidas
+  (ver «Combustible en el costo de las salidas»); personal y mantenimiento
+  del vehículo se asignan a mano a la salida con «Asignar gastos»
+  (Fernando, 2026-12-21).
 - **Conteo de bodega y ajuste** (`StockCount`, Inventario → «Contar
   bodega» y «Conteos», `sales/stock_counts`, Fernando 2026-11-18: «me
   interesa lo del ajuste de inventario»): bodega, estado del café, fecha y
@@ -292,10 +294,14 @@ contado/crédito, forma de pago) [CONFIRMADO]:
   y motorista. El encabezado lleva además «De: propietario» y los
   teléfonos (`shared/_print_letterhead` con `contact: true`), que se
   escriben en Configuración del sitio (`owner_name`, `phone`,
-  `secondary_phone`, opcionales). Pendiente de
-  preguntar: si el precio del viaje se paga desde una cuenta (hoy solo se
-  anota, no mueve dinero); sí suma al costo de la salida (Fernando,
-  2026-11-12). Lo que las salidas tenían escrito
+  `secondary_phone`, opcionales). El precio del
+  viaje **sale de una cuenta** (clienta, 2026-12-21: «caja principal»):
+  forma de pago y cuenta en el formulario, por defecto la sugerida para
+  efectivo (`MoneyAccount.default_for("cash")`), se cambia; se paga el
+  día de la salida (`trip_paid_on`), con la confirmación de dinero, y sale
+  en saldos y en Movimientos («Viaje del transportista»). Anular la salida
+  lo devuelve. Las salidas de antes sin cuenta no movieron dinero. Suma al
+  costo de la salida (Fernando, 2026-11-12). Lo que las salidas tenían escrito
   (transportista, placa) pasó a los catálogos en la migración. Se pesa en la **báscula local** (`origin_*`) y, al
   llegar, en la **del comprador** (`destination_*`, con nota de peso y
   fecha; `ArrivalsController`). **En la del comprador la tara es ½ lb por
@@ -550,6 +556,51 @@ contado/crédito, forma de pago) [CONFIRMADO]:
   liquidar» (`settle_now`) guarda el peso, la venta con la fecha de la
   nota de peso y su cobro, juntos o nada (`ArrivalsController#save_and_sell`,
   `SaleIssuer`). La foto de la nota de peso sigue pendiente.
+- **Salida vendida en partes** (Fernando, 2026-12-19: un contrato se
+  llevó parte del camión y el resto se vendió a otro comprador a otro
+  precio). **Todo se hace en una pantalla, «Repartir el camión»**
+  (Fernando, 2026-12-21: «parte por parte» no se entendía;
+  `ShipmentSplitsController`, `ShipmentSplit`,
+  `shipment_split_controller.js`): una fila por comprador (báscula, nota
+  de peso y precio), «+ Agregar comprador», la barra en vivo (llevó,
+  repartido, regresa, queda) y al final qué pasa con lo que queda
+  («Todavía queda», «Ya no queda» o «Regresa a bodega» con su báscula
+  local). **Se guarda todo o nada**; cada venta queda por cobrar y se
+  cobra desde su venta. El peso en destino pregunta primero «¿A quién se
+  vende este camión?» (todo a su comprador o repartido); también se abre
+  desde la salida («Repartir entre compradores», «Agregar comprador»,
+  «Quedó café en el camión» de una vendida entera, «Vender» de una parte
+  1 sin vender). Mientras queda café, el paso a paso dice «Repartida
+  entre compradores» (`SalesLifecycle.for_parts`). **La báscula del
+  comprador de la salida es la parte 1**; cada otra parte es un
+  `ShipmentPart` con **su comprador, su báscula (tara ½ lb por saco) y su
+  nota de peso** (única por comprador, también entre partes y salidas,
+  `Shipment.weight_note_taken`), y se vende al guardarla
+  (`ShipmentSplit#save`, `SaleIssuer part_ids:`,
+  `SaleLine#shipment_part`): **una venta más**, que se imprime, se cobra
+  por abonos y se anula; **anular la venta anula la parte** y sus libras
+  vuelven a «Queda». **No hay contratos**: el precio por quintal de la
+  venta ya lo cubre. «Queda por vender» = neto local − netos de las
+  partes (`left_to_sell`; el aviso de pasarse no bloquea,
+  `part_remaining_controller.js`). Termina con «Es la última parte»,
+  «Ya no queda más» (`parts_finished_at`, se reabre con «Todavía queda
+  café») o «Regresar a bodega» (`ShipmentReturn`, uno por salida, pesado
+  en la báscula local con su tara): entra al inventario y al kárdex
+  («Regreso de salida»), y a los lotes con su parte del valor del café.
+  Se quita mientras su día esté abierto y el café siga en la bodega.
+  Estado «Queda por vender» (`selling`) en el detalle, la lista, Tareas
+  pendientes y el Inicio. Mientras queda, cada parte toma su propio neto
+  como neto local y la salida no tiene diferencia; al terminar, el neto
+  local (menos lo que regresó) se reparte por libras entre las partes
+  (`Shipment#local_share`, `Sale#refresh_local_shares!`) y la diferencia
+  es partes + regreso − local (`COMPARED_NET_SQL`). **Gastos y fletes de
+  toda la salida se reparten por libras; uno de una sola parte se asigna
+  a esa parte** (`Expense`/`ShipmentCost#shipment_part`, «Costo por
+  parte» en `ShipmentCostSummary#by_part`). Confirmado por
+  Fernando (2026-12-21): el regreso se pesa con tara local; el lote del
+  regreso vale en proporción a su neto; un gasto no se asigna a la parte
+  1 (va a «Toda la salida» o a otra parte); la báscula del comprador no
+  se quita mientras haya otras partes o regreso.
 - **Venta** (`Sale`, `SaleIssuer`, como «Facturar compras»): **salida
   primero, venta después**: agrupa salidas **del mismo comprador** ya
   pesadas en destino y libres (líneas `SaleLine`, con sus pesos y monto;
@@ -779,6 +830,18 @@ contado/crédito, forma de pago) [CONFIRMADO]:
     una compra con vehículo (con su vehículo, día y compra) y un aviso en
     «Registrar salida de insumos». «Combustible» lista cada despacho del
     período con «Abrir»; su detalle se titula «Despacho de combustible».
+  - **Combustible en el costo de las salidas** (clienta, 2026-12-21: «se
+    suman al costo de cada salida»; Fernando, el mismo día: «se reparte
+    entre las salidas del día por libras», solo los despachos, desde ese
+    día): `ShipmentFuel` reparte el costo de cada despacho
+    (`SupplyExit.dispatches`, `#use_cost`) entre las salidas activas que
+    salieron ese día, por sus libras netas (`stock_net_weight`); la última
+    toma los centavos del redondeo. Un día sin salidas queda como gasto
+    general. Antes de `ShipmentFuel::STARTS_ON` (2026-12-21) nada cambia.
+    No se guarda: se calcula. Sale en «Gastos de la salida» («Combustible
+    del día») y suma al costo (`ShipmentCostSummary#fuel`, compartido entre
+    las partes de una venta en partes); el detalle del despacho dice a qué
+    salidas fue. `spec/requests/sales/shipment_fuel_spec.rb`.
   - Solo cuentan los préstamos desde el día en que empezó el inventario
     (`SiteSetting#supply_stock_starts_on`, `SupplyStock.starts_on`); los
     de antes quedaron entregados con su préstamo (migración) y uno nuevo

@@ -31,6 +31,7 @@ export default class extends Controller {
     this.bonusesTarget.textContent = this.format(goals + extra)
     this.grossTarget.textContent = this.format(gross)
     this.netTarget.textContent = this.format(net)
+    this.netTarget.dataset.amount = net.toFixed(2)
     this.negativeTarget.hidden = net >= 0
     this.extraReasonTarget.required = extra > 0
   }

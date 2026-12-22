@@ -118,6 +118,7 @@ export default class extends Controller {
     })
     this.emptyTarget.hidden = lines.length > 0
     this.totalTarget.textContent = `L ${this.number(total, 2)}`
+    this.totalTarget.dataset.amount = (Math.round(total * 100) / 100).toFixed(2)
     // A use of the business, at the average cost of what came in.
     if (this.hasUseCostTarget) {
       const cost = lines.reduce((sum, line) => sum + (parseFloat(this.field(line, "quantity").value) || 0) * (parseFloat(this.option(line)?.dataset.cost) || 0), 0)

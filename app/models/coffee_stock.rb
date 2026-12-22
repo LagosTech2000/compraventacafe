@@ -19,12 +19,16 @@
 # A physical count's adjustment (StockCount, Fernando, 2026-11-18) adds or
 # takes what the count found of more or less. At a moment (`at:`) instead
 # of the end of the day, for a count or a check of what is there.
+#
+# What came back of a shipment sold in parts (ShipmentReturn, Fernando,
+# 2026-12-19) comes in again, into the warehouse it went back to.
 class CoffeeStock
   Row = Data.define(:coffee_state, :purchased, :shipped, :in_transit, :unsold, :gross_purchased, :gross_shipped,
                     :converted_in, :converted_out, :gross_converted_in, :gross_converted_out,
-                    :transferred_in, :transferred_out, :gross_transferred_in, :gross_transferred_out, :adjusted, :gross_adjusted) do
-    def stock = purchased - shipped + converted_in - converted_out + transferred_in - transferred_out + adjusted
-    def gross_stock = gross_purchased - gross_shipped + gross_converted_in - gross_converted_out + gross_transferred_in - gross_transferred_out + gross_adjusted
+                    :transferred_in, :transferred_out, :gross_transferred_in, :gross_transferred_out, :adjusted, :gross_adjusted,
+                    :returned, :gross_returned) do
+    def stock = purchased - shipped + converted_in - converted_out + transferred_in - transferred_out + adjusted + returned
+    def gross_stock = gross_purchased - gross_shipped + gross_converted_in - gross_converted_out + gross_transferred_in - gross_transferred_out + gross_adjusted + gross_returned
     def quintals = PurchaseCalculation.quintals(stock)
     def human_coffee_state = Purchase.human_attribute_name("coffee_state/#{coffee_state}")
   end
@@ -49,7 +53,7 @@ class CoffeeStock
       gross_shipped = shipments.group(:coffee_state).sum(Arel.sql(Shipment::STOCK_GROSS_SQL))
       in_transit = shipments.where("shipments.received_on IS NULL OR shipments.received_on > ?", date)
                             .group(:coffee_state).sum(Arel.sql(Shipment::STOCK_NET_SQL))
-      unsold = shipments.where(received_on: ..date).where.not(id: SaleLine.active.select(:shipment_id))
+      unsold = shipments.where(received_on: ..date).where.not(id: SaleLine.active.own.select(:shipment_id))
                         .group(:coffee_state).sum(:destination_net_weight)
       weighed = conversions.group(:from_state)
       converted_out = weighed.sum(:input_net_weight)
@@ -67,6 +71,11 @@ class CoffeeStock
       counts = in_warehouse(StockCount.active.where(counted_at: ..until_moment)).group(:coffee_state)
       adjusted = counts.sum(:net_weight)
       gross_adjusted = counts.sum(:gross_weight)
+      came_back = self.class.returns(until_moment)
+      came_back = came_back.where(warehouse_id: warehouse.id) if warehouse
+      came_back = came_back.group("shipments.coffee_state")
+      returned = came_back.sum("shipment_returns.net_weight")
+      gross_returned = came_back.sum("shipment_returns.gross_weight")
       Purchase::COFFEE_STATES.map do |state|
         Row.new(coffee_state: state, purchased: purchased[state] || 0, shipped: shipped[state] || 0,
                 in_transit: in_transit[state] || 0, unsold: unsold[state] || 0,
@@ -75,7 +84,8 @@ class CoffeeStock
                 gross_converted_in: gross_converted_in[state] || 0, gross_converted_out: gross_converted_out[state] || 0,
                 transferred_in: transferred_in[state] || 0, transferred_out: transferred_out[state] || 0,
                 gross_transferred_in: gross_transferred_in[state] || 0, gross_transferred_out: gross_transferred_out[state] || 0,
-                adjusted: adjusted[state] || 0, gross_adjusted: gross_adjusted[state] || 0)
+                adjusted: adjusted[state] || 0, gross_adjusted: gross_adjusted[state] || 0,
+                returned: returned[state] || 0, gross_returned: gross_returned[state] || 0)
       end
     end
   end
@@ -96,8 +106,12 @@ class CoffeeStock
     add.call(moved.group(:to_warehouse_id, :coffee_state).sum(:net_weight), 1)
     add.call(moved.group(:from_warehouse_id, :coffee_state).sum(:net_weight), -1)
     add.call(StockCount.active.where(counted_at: ..until_moment).group(:warehouse_id, :coffee_state).sum(:net_weight), 1)
+    add.call(returns(until_moment).group("shipment_returns.warehouse_id", "shipments.coffee_state").sum("shipment_returns.net_weight"), 1)
     totals
   end
+
+  # What came back of shipments not voided, up to a moment.
+  def self.returns(until_moment) = ShipmentReturn.joins(:shipment).merge(Shipment.active).where(returned_at: ..until_moment)
 
   def stock = rows.sum(&:stock)
   def gross_stock = rows.sum(&:gross_stock)

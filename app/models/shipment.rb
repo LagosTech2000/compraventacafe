@@ -26,7 +26,8 @@ class Shipment < ApplicationRecord
   live_updates :sales
 
   NUMBERING_LOCK_KEY = 7_301_002
-  STATUSES = %w[in_transit received sold voided].freeze
+  # selling: sold in parts, with coffee still to sell (Fernando, 2026-12-19).
+  STATUSES = %w[in_transit received selling sold voided].freeze
   SIDES = %w[origin destination].freeze
   MAX_WEIGHT = 1_000_000
   MAX_SACKS = 10_000
@@ -36,8 +37,9 @@ class Shipment < ApplicationRecord
   DESTINATION_COLUMNS = (INPUTS + %w[tare net_weight]).map { "destination_#{it}" }.freeze
   # A closed day (DayLock): what left that day no longer changes; the buyer's
   # scale of one that left before still comes in on an open day.
-  locks_day :departed_at, free: DESTINATION_COLUMNS + %w[received_on weight_note_number shrink_reason difference_reason observations]
-  locks_day :received_on, free: %w[shrink_reason difference_reason observations]
+  PARTS_COLUMNS = %w[sold_in_parts parts_finished_at].freeze
+  locks_day :departed_at, free: DESTINATION_COLUMNS + PARTS_COLUMNS + %w[received_on weight_note_number shrink_reason difference_reason observations]
+  locks_day :received_on, free: PARTS_COLUMNS + %w[shrink_reason difference_reason observations]
   # The local scale: the gross weight and sacks typed, or the sums of
   # weighings (ShipmentWeighing), as in the purchases.
   WEIGHT_MODES = Purchase::WEIGHT_MODES
@@ -50,12 +52,22 @@ class Shipment < ApplicationRecord
   # A carrier or a driver, one or the other (client, 2026-10-30); with a
   # carrier, optionally what it is paid for the trip (#trip_price).
   belongs_to :carrier, optional: true
+  # The trip price goes out of an account (client, 2026-12-21: «caja
+  # principal», the one suggested for cash, changeable) with its payment
+  # method, on the day it leaves (#trip_paid_on). The ones from before
+  # keep no account: no money moved.
+  belongs_to :trip_money_account, class_name: "MoneyAccount", optional: true
   belongs_to :vehicle, optional: true
   belongs_to :driver, class_name: "StaffMember", optional: true
   belongs_to :created_by, class_name: "User"
   belongs_to :voided_by, class_name: "User", optional: true
   has_many :sale_lines, dependent: :restrict_with_error
-  has_one :active_sale_line, -> { where(active: true) }, class_name: "SaleLine", inverse_of: :shipment
+  # The line of its own buyer's scale (a part's line is the part's).
+  has_one :active_sale_line, -> { where(active: true, shipment_part_id: nil) }, class_name: "SaleLine", inverse_of: :shipment
+  # Sold in parts (Fernando, 2026-12-19): the other buyers' parts, and what
+  # came back to a warehouse.
+  has_many :parts, -> { order(:id) }, class_name: "ShipmentPart", dependent: :restrict_with_error, inverse_of: :shipment
+  has_one :shipment_return, dependent: :restrict_with_error, inverse_of: :shipment
   has_one :sale, through: :active_sale_line
   has_many :weighings, -> { order(:id) }, class_name: "ShipmentWeighing", dependent: :destroy, inverse_of: :shipment
   # Its lots of purchased coffee (Fernando, 2026-11-13; before, its purchase
@@ -82,6 +94,11 @@ class Shipment < ApplicationRecord
   # Only who drives (StaffMember.drivers, Fernando 2026-11-23); one already on it stays.
   validate { errors.add(:driver, :not_a_driver) if will_save_change_to_driver_id? && driver && !driver.driver? }
   validates :trip_price, numericality: { greater_than: 0, less_than: 100_000_000 }, allow_nil: true
+  with_options if: :trip_payment_changed? do
+    validates :trip_money_account, presence: true
+    validates :trip_payment_method, inclusion: { in: Invoice::PAYMENT_METHODS }
+    validate { errors.add(:trip_money_account, :inactive) if trip_money_account && !trip_money_account.active? }
+  end
   validate :keeps_its_batches, if: -> { persisted? && (will_save_change_to_coffee_state? || will_save_change_to_warehouse_id?) }
   validate :batches_fit, if: -> { @batch_ids }
   validate :coffee_in_before_departure, if: -> { @batch_ids || (persisted? && will_save_change_to_departed_at?) }
@@ -104,6 +121,7 @@ class Shipment < ApplicationRecord
   validate :received_after_departure
   validate :buyer_active, if: :will_save_change_to_buyer_id?
   validate :closed_once_weighed, on: :update
+  validate :keeps_its_parts, if: -> { persisted? && will_save_change_to_sold_in_parts? && !sold_in_parts? }
   # After the first count, never more than there is (Fernando, 2026-11-18).
   validate :within_stock, if: :takes_other_coffee?
 
@@ -121,6 +139,7 @@ class Shipment < ApplicationRecord
   before_validation { self.driver_name = nil if driver_id }
   # Only when the form chose (an arrival or a void leaves the old ones as they are).
   before_validation :keep_one_transport, if: -> { @transport_mode.present? }
+  before_validation :date_the_trip_payment
   before_create :assign_number
 
   # Set when the destination weighing is saved: then it is required.
@@ -134,7 +153,7 @@ class Shipment < ApplicationRecord
 
   # A local scale left empty, completed after it was sold: its sale's local
   # net follows.
-  after_update :refresh_sale_weights, if: -> { sold? && (saved_change_to_origin_net_weight? || saved_change_to_destination_net_weight?) }
+  after_update :refresh_sale_weights, if: -> { (sold? || sold_in_parts?) && (saved_change_to_origin_net_weight? || saved_change_to_destination_net_weight?) }
   # The lots the form chose (Nueva salida, Fernando, 2026-11-13).
   after_save :take_batches, if: -> { @batch_ids }
 
@@ -148,6 +167,17 @@ class Shipment < ApplicationRecord
   # its local scale gave. Positive: weight was lost. Only with lots and the local scale.
   SHRINK_GROSS_SQL = "(#{batches_sql(:gross_weight)} - shipments.origin_gross_weight)".freeze
   SHRINK_NET_SQL = "(#{batches_sql(:net_weight)} - shipments.origin_net_weight)".freeze
+  # What its buyers weighed (Fernando, 2026-12-19): its own buyer's scale
+  # and its parts'. What is compared with the local scale: that and what
+  # came back, once nothing is left to sell (nil until then).
+  WEIGHED_NET_SQL = <<~SQL.squish.freeze
+    (shipments.destination_net_weight + COALESCE((SELECT SUM(parts.destination_net_weight) FROM shipment_parts parts
+      WHERE parts.shipment_id = shipments.id AND parts.voided_at IS NULL), 0))
+  SQL
+  COMPARED_NET_SQL = <<~SQL.squish.freeze
+    (CASE WHEN shipments.sold_in_parts AND shipments.parts_finished_at IS NULL THEN NULL
+      ELSE #{WEIGHED_NET_SQL} + COALESCE((SELECT back.net_weight FROM shipment_returns back WHERE back.shipment_id = shipments.id), 0) END)
+  SQL
 
   TRANSPORT_MODES = %w[carrier driver].freeze
   # What the form chose: a carrier or a driver. The other one is cleared.
@@ -165,9 +195,12 @@ class Shipment < ApplicationRecord
   scope :voided, -> { where.not(voided_at: nil) }
   scope :in_transit, -> { active.where(received_on: nil) }
   scope :received, -> { active.where.not(received_on: nil) }
-  scope :sold, -> { active.where(id: SaleLine.active.select(:shipment_id)) }
+  scope :sold, -> { active.where(id: SaleLine.active.own.select(:shipment_id)) }
   # Weighed at destination and waiting for a sale.
-  scope :unsold, -> { received.where.not(id: SaleLine.active.select(:shipment_id)) }
+  scope :unsold, -> { received.where.not(id: SaleLine.active.own.select(:shipment_id)) }
+  # Sold in parts with coffee still to sell, or a part to sell again.
+  scope :selling, -> { received.where(sold_in_parts: true, parts_finished_at: nil) }
+  scope :not_selling, -> { where.not(sold_in_parts: true).or(where.not(parts_finished_at: nil)) }
   scope :on, ->(dates) { where(departed_at: Purchase.day_range(dates)) }
   scope :received_on_day, ->(date) { where(received_on: date) }
   scope :newest_first, -> { order(departed_at: :desc, id: :desc) }
@@ -175,8 +208,9 @@ class Shipment < ApplicationRecord
   def self.with_status(status)
     case status
     when "in_transit" then in_transit
-    when "received" then unsold
-    when "sold" then sold
+    when "received" then unsold.not_selling
+    when "selling" then selling
+    when "sold" then sold.not_selling
     when "voided" then voided
     else all
     end
@@ -200,6 +234,7 @@ class Shipment < ApplicationRecord
 
   def status
     if voided? then "voided"
+    elsif received? && selling? then "selling"
     elsif sold? then "sold"
     elsif received? then "received"
     else "in_transit"
@@ -219,8 +254,84 @@ class Shipment < ApplicationRecord
   def destination_quintals = destination_net_weight && PurchaseCalculation.quintals(destination_net_weight)
 
   # Destination net − origin net: negative when the buyer's scale gave less.
+  # Sold in parts: every buyer's scale and what came back, once nothing is
+  # left to sell.
   def net_difference
-    destination_net_weight - origin_net_weight if destination_net_weight && origin_net_weight
+    return unless destination_net_weight && origin_net_weight
+    return destination_net_weight - origin_net_weight unless sold_in_parts?
+
+    weighed_net + returned_net - origin_net_weight unless selling?
+  end
+
+  # Sold in parts with coffee still to sell (or a part to sell again).
+  def selling? = sold_in_parts? && parts_finished_at.nil? && !voided?
+  # Saved ones only: a part being written is not sold yet.
+  def active_parts = parts.select { it.persisted? && !it.voided? }
+  # What its buyers weighed: its own buyer's scale and every part's.
+  def weighed_net = destination_net_weight.to_d + active_parts.sum(0.to_d, &:destination_net_weight)
+  def returned_net = shipment_return&.net_weight.to_d || 0.to_d
+  # What the truck carried: its local scale (or its lots' pounds).
+  def carried_net = origin_net_weight || stock_net_weight
+  # How many parts it was sold in: its own buyer's and the others.
+  def part_count = 1 + active_parts.size
+
+  # Pounds still to sell: what it carried − what its buyers weighed − what
+  # came back. Never below zero (the buyers' scales may give more).
+  def left_to_sell
+    return 0.to_d unless selling? && carried_net
+
+    [ carried_net.to_d - weighed_net - returned_net, 0 ].max
+  end
+
+  # The local net that goes with a buyer's net, for the sale's difference:
+  # its local scale when sold whole; sold in parts, its share of the local
+  # scale (less what came back) in proportion to its buyer's net, once
+  # nothing is left; until then its own net (no difference yet).
+  def local_share(net)
+    return origin_net_weight unless sold_in_parts?
+    return net if selling?
+    return nil unless origin_net_weight
+
+    total = weighed_net
+    total.positive? ? ((origin_net_weight - returned_net) * net.to_d / total).round(2) : net
+  end
+
+  # The one weighing of a buyer with that note (normalized), but this one:
+  # a shipment or a part's shipment.
+  # A weight note without spaces, capitals or leading zeros, of a table.
+  SHIPMENT_NOTE_SQL = "LTRIM(UPPER(REGEXP_REPLACE(shipments.weight_note_number, '\\s', '', 'g')), '0') = ?".freeze
+  PART_NOTE_SQL = "LTRIM(UPPER(REGEXP_REPLACE(shipment_parts.weight_note_number, '\\s', '', 'g')), '0') = ?".freeze
+
+  def self.weight_note_taken(buyer_id, note, except_shipment: nil, except_part: nil)
+    shipments = active.where(buyer_id:).where(SHIPMENT_NOTE_SQL, note)
+    shipments = shipments.where.not(id: except_shipment.id) if except_shipment&.id
+    parts = ShipmentPart.active.where(buyer_id:).where(PART_NOTE_SQL, note)
+    parts = parts.where.not(id: except_part.id) if except_part&.id
+    shipments.order(:number).first || active.where(id: parts.select(:shipment_id)).order(:number).first
+  end
+
+  # Nothing left to sell (Fernando, 2026-12-19: «Ya no queda más»): its
+  # sales' local share follows.
+  def finish_parts!
+    transaction do
+      update!(sold_in_parts: true, parts_finished_at: Time.current)
+      refresh_shares!
+    end
+  end
+
+  # Coffee to sell again: a part's sale was voided or what came back was removed.
+  def reopen_parts!
+    transaction do
+      update!(parts_finished_at: nil)
+      refresh_shares!
+    end
+  end
+
+  # Each sale of its parts with its local share again.
+  def refresh_shares!
+    parts.reset
+    association(:shipment_return).reset
+    Sale.where(id: SaleLine.active.where(shipment_id: id).select(:sale_id)).find_each(&:refresh_local_shares!)
   end
 
   def difference_percent
@@ -309,12 +420,13 @@ class Shipment < ApplicationRecord
   end
 
   # Not with costs registered from it: remove them first (as a process).
-  def voidable? = !voided? && !sold? && costs.none?
+  def voidable? = !voided? && !sold? && costs.none? && active_parts.none? && shipment_return.nil?
 
   # Removes the buyer's scale (Fernando, 2026-11-15): back to «en camino».
   # Not while in a sale, which charges that weight.
   def remove_destination!
     raise ActiveRecord::RecordInvalid, self if sold? && errors.add(:base, :sold_destination)
+    raise ActiveRecord::RecordInvalid, self if (active_parts.any? || shipment_return) && errors.add(:base, :parts_destination)
 
     DESTINATION_COLUMNS.each { self[it] = nil }
     self.received_on = nil
@@ -442,10 +554,15 @@ class Shipment < ApplicationRecord
       return if @removing_destination || Current.unlocked?
       return unless sold? || received_on_in_database.present?
 
-      free = %w[updated_at lock_version observations carrier_id vehicle_id driver_id driver_name shrink_reason difference_reason]
-      free += %w[trip_price voided_at voided_by_id] unless sold?
+      free = %w[updated_at lock_version observations carrier_id vehicle_id driver_id driver_name shrink_reason difference_reason] + PARTS_COLUMNS
+      free += %w[trip_price trip_money_account_id trip_payment_method trip_paid_on voided_at voided_by_id] unless sold?
       free += ORIGIN_COLUMNS + %w[origin_weight_mode] if origin_net_weight_in_database.nil?
       errors.add(:base, sold? ? :sold : :received, sale: sale&.display_number) if (changed - free).any?
+    end
+
+    # Not sold whole again while it has parts or what came back.
+    def keeps_its_parts
+      errors.add(:sold_in_parts, :has_parts) if active_parts.any? || shipment_return
     end
 
     def takes_other_coffee?
@@ -537,7 +654,8 @@ class Shipment < ApplicationRecord
     end
 
     def refresh_sale_weights
-      sale.recalculate_weights!
+      sale&.recalculate_weights!
+      refresh_shares! if sold_in_parts?
     end
 
     def assign_season
@@ -546,6 +664,23 @@ class Shipment < ApplicationRecord
 
     # A carrier or a driver, never both (client, 2026-10-30); the trip price
     # goes with the carrier.
+    # A trip price typed or changed moves money (or an old one given an account).
+    def trip_payment_changed?
+      trip_price.present? && (new_record? || will_save_change_to_trip_price? || will_save_change_to_trip_money_account_id? ||
+                              will_save_change_to_trip_payment_method?)
+    end
+
+    # Paid the day it leaves; without a price, nothing moved.
+    def date_the_trip_payment
+      if trip_price.blank?
+        self.trip_money_account = nil
+        self.trip_payment_method = nil
+        self.trip_paid_on = nil
+      elsif trip_money_account_id
+        self.trip_paid_on = departed_at&.in_time_zone&.to_date
+      end
+    end
+
     def keep_one_transport
       if transport_mode == "driver"
         self.carrier = nil
@@ -594,9 +729,8 @@ class Shipment < ApplicationRecord
     # the note 73 was on two at once). Compared without spaces, case or
     # leading zeros («073» is «73»).
     def weight_note_once_per_buyer
-      normalized = "LTRIM(UPPER(REGEXP_REPLACE(shipments.weight_note_number, '\\s', '', 'g')), '0')"
       note = weight_note_number.gsub(/\s/, "").upcase.sub(/\A0+/, "")
-      other = self.class.active.where(buyer_id:).where.not(id:).where("#{normalized} = ?", note).order(:number).first
+      other = self.class.weight_note_taken(buyer_id, note, except_shipment: self)
       errors.add(:weight_note_number, :taken_by, number: other.display_number) if other
     end
 

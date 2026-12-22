@@ -2,7 +2,7 @@
 # "voided" status; "over tolerance" keeps the ones whose scales differ
 # more than the site's tolerance.
 class ShipmentFilter < ListFilter
-  STATUSES = %w[in_transit received sold voided].freeze
+  STATUSES = %w[in_transit received selling sold voided].freeze
 
   field :from, :date
   field :to, :date
@@ -20,7 +20,7 @@ class ShipmentFilter < ListFilter
 
   DIFFERENCE_PERCENT = <<~SQL.squish.freeze
     CASE WHEN shipments.origin_net_weight > 0 AND shipments.destination_net_weight IS NOT NULL
-    THEN (shipments.destination_net_weight - shipments.origin_net_weight) * 100 / shipments.origin_net_weight END
+    THEN (#{Shipment::COMPARED_NET_SQL} - shipments.origin_net_weight) * 100 / shipments.origin_net_weight END
   SQL
 
   SORTS = {
@@ -28,8 +28,8 @@ class ShipmentFilter < ListFilter
     buyer: { sql: text("buyers.name"), joins: :buyer },
     coffee_state: "shipments.coffee_state",
     origin_net: "shipments.origin_net_weight", sacks: "shipments.origin_sacks",
-    destination_net: "shipments.destination_net_weight",
-    difference: "shipments.destination_net_weight - shipments.origin_net_weight",
+    destination_net: Shipment::WEIGHED_NET_SQL,
+    difference: "#{Shipment::COMPARED_NET_SQL} - shipments.origin_net_weight",
     difference_percent: DIFFERENCE_PERCENT,
     status: %w[shipments.voided_at shipments.received_on],
     shrink: Shipment::SHRINK_GROSS_SQL
@@ -47,7 +47,7 @@ class ShipmentFilter < ListFilter
     scope = status ? scope.with_status(status) : scope.active
     scope = scope.where("ABS(#{DIFFERENCE_PERCENT}) > ?", WeightTolerance.percent) if over_tolerance && WeightTolerance.percent
     scope = by_shrink(scope) if shrink
-    scope.includes(:buyer, :active_sale_line, :sale).newest_first
+    scope.includes(:buyer, :active_sale_line, :sale, :parts, :shipment_return).newest_first
   end
 
   private

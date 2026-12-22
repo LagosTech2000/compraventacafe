@@ -19,13 +19,13 @@
 # 2026-10-25: «fechas con hora»), newest last.
 class MoneyMovements
   SOURCES = %w[invoices hauler_payments loans loan_payments payroll_payments payroll_advances payroll_expenses
-               sale_payments buyer_advances buyer_advance_refunds supply_sales processing_costs shipment_costs expenses investments staff_payments staff_advances other_incomes owner_loans owner_loan_payments transfers cash_counts].freeze
+               sale_payments buyer_advances buyer_advance_refunds supply_sales processing_costs shipment_costs trip_payments expenses investments staff_payments staff_advances other_incomes owner_loans owner_loan_payments transfers cash_counts].freeze
   # Which submodule each source's records belong to (who may read it).
   MODULES = {
     "invoices" => "trading.invoices", "hauler_payments" => "trading.haulers", "loans" => "loans.loans", "loan_payments" => "loans.loans",
     "payroll_payments" => "farms.payrolls", "payroll_advances" => "farms.payrolls", "payroll_expenses" => "farms.payrolls", "sale_payments" => "sales.sales",
     "buyer_advances" => "sales.buyers", "buyer_advance_refunds" => "sales.buyers", "supply_sales" => "sales.supplies", "processing_costs" => "sales.coffee_conversions",
-    "shipment_costs" => "sales.shipments",
+    "shipment_costs" => "sales.shipments", "trip_payments" => "sales.shipments",
     "expenses" => "finance.expenses", "investments" => "finance.investments", "staff_payments" => "finance.staff",
     "staff_advances" => "finance.staff", "other_incomes" => "finance.incomes",
     "owner_loans" => "finance.owner_loans", "owner_loan_payments" => "finance.owner_loans", "transfers" => "finance.accounts",
@@ -234,6 +234,19 @@ class MoneyMovements
                    description: I18n.t("money_movements.shipment_cost", concept: concept_label, number: format("%04d", number)),
                    payment_method: method_label(Invoice, method), amount_out: amount, account_id:,
                    route: [ :sales_shipment_path, shipment_id ])
+        end
+    end
+
+    # The carrier's trip, paid the day the shipment left (client, 2026-12-21).
+    def trip_payments
+      narrowed(Shipment.active.where.not(trip_paid_on: nil).left_joins(:carrier), "shipments.trip_paid_on", "shipments.trip_money_account_id")
+        .pluck("shipments.id", "shipments.trip_paid_on", "shipments.trip_payment_method", "shipments.number", "carriers.name",
+               "shipments.trip_price", "shipments.trip_money_account_id", "shipments.created_at")
+        .map do |id, date, method, number, carrier, amount, account_id, created_at|
+          movement(id:, date:, created_at:, source: "trip_payments", person: carrier,
+                   description: I18n.t("money_movements.trip_payment", number: format("%04d", number)),
+                   payment_method: method_label(Invoice, method), amount_out: amount, account_id:,
+                   route: [ :sales_shipment_path, id ])
         end
     end
 

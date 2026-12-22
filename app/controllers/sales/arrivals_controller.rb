@@ -67,8 +67,10 @@ module Sales
       end
 
       def set_shipment
-        @shipment = Shipment.includes(:buyer, :active_sale_line, :sale).find(params[:shipment_id])
+        @shipment = Shipment.includes(:buyer, :active_sale_line, :sale, :shipment_return).find(params[:shipment_id])
         authorize @shipment, :receive?
+        # Not weighed at destination yet: it asks first whether it all goes to its buyer.
+        @first_weighing = !@shipment.received?
       end
 
       def arrival_params

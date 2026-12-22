@@ -28,9 +28,11 @@ export default class extends Controller {
     const pounds = parseFloat(this.quintalPoundsTarget.value)
     if (!(net > 0) || !(price > 0) || (unit === "quintal" && !(pounds > 0))) {
       this.totalTarget.textContent = "—"
+      this.totalTarget.dataset.amount = ""
       return
     }
-    const total = unit === "quintal" ? (net / pounds) * price : net * price
-    this.totalTarget.textContent = `L ${this.money.format(Math.round(total * 100) / 100)}`
+    const total = Math.round((unit === "quintal" ? (net / pounds) * price : net * price) * 100) / 100
+    this.totalTarget.textContent = `L ${this.money.format(total)}`
+    this.totalTarget.dataset.amount = total.toFixed(2)
   }
 }

@@ -11,6 +11,8 @@ module LifecycleSteps
   end
 
   def stages = self.class::STAGES
+  # The key of what to do next (`hint.<key>`).
+  def hint = stage
 
   # :done for reached steps, :next for the one to do now, :upcoming after it.
   def status(step)

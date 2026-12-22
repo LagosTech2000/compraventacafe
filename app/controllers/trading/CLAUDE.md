@@ -176,7 +176,7 @@ textos; la clave y el código siguen siendo `trading`.
   café (`below_loan_payments`). Los promedios de precio cuentan solo las
   libras con precio. Tareas pendientes dice cuántas sin facturar están
   «con precio por definir». Una compra con precio sigue igual.
-- **Revisar antes de pagar** (cliente, 2026-12-18: ver la cuenta antes y
+- **Revisar antes de pagar** (cliente, 2026-12-18; en todas las pantallas de dinero desde el 2026-12-21, ver `app/views/CLAUDE.md`; ver la cuenta antes y
   después): al guardar un abono a factura, un pago a carrero, «Facturar
   compras» con pago o «Guardar, facturar y pagar», una ventana dice la
   cuenta, su saldo ahora y después, y lo que queda del documento;

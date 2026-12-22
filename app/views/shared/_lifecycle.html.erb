@@ -27,7 +27,7 @@
 
   <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
     <div class="text-sm">
-      <p><%= t("#{scope}.hint.#{lifecycle.stage}") %></p>
+      <p><%= t("#{scope}.hint.#{lifecycle.hint}") %></p>
       <% if local_assigns[:summary] %><p class="mt-1"><%= summary %></p><% end %>
       <% if local_assigns[:note] %><p class="mt-1 font-medium text-danger"><%= note %></p><% end %>
     </div>

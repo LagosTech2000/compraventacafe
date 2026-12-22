@@ -11,7 +11,7 @@
 <% bases = { origin: { gross: @shipment.origin_gross_weight, net: @shipment.origin_net_weight } }
    bases[:destination] = { gross: @shipment.destination_gross_weight, net: @shipment.destination_net_weight } if @shipment.received? %>
 <%= form_with model: @cost, url: sales_shipment_costs_path(@shipment), class: form_surface_class("@container mt-6 max-w-none"), multipart: true,
-      data: { controller: "form-validation processing-cost", processing_cost_bases_value: bases.to_json } do |form| %>
+      data: with_payment_review({ controller: "form-validation processing-cost", processing_cost_bases_value: bases.to_json }, direction: "out") do |form| %>
   <%= render "shared/form_errors", record: @cost %>
   <div class="grid items-start gap-6 @5xl:grid-cols-[minmax(0,1fr)_20rem]">
     <div class="min-w-0 space-y-5">
@@ -24,6 +24,10 @@
         <div>
           <%= form.label :description, class: "field-label" %>
           <%= form.text_field :description, maxlength: 200, class: "field-input", placeholder: t(".description_placeholder") %>
+        </div>
+        <div class="sm:col-span-2">
+          <%= render "sales/shipments/part_choice", shipment: @shipment, name: "shipment_cost[shipment_part_id]", field_id: "shipment_cost_shipment_part_id",
+                selected: @cost.shipment_part_id %>
         </div>
       </div>
 
@@ -108,7 +112,7 @@
     <aside class="space-y-4 @5xl:sticky @5xl:top-24">
       <div class="clay p-4">
         <p class="text-sm font-semibold"><%= t(".preview") %></p>
-        <p class="mt-1 text-2xl font-bold tabular-nums" data-processing-cost-target="result">—</p>
+        <p class="mt-1 text-2xl font-bold tabular-nums" data-processing-cost-target="result" data-payment-review-target="amountSource">—</p>
         <p class="text-xs text-ink-muted"><%= t(".base") %> <span class="tabular-nums" data-processing-cost-target="base"></span></p>
       </div>
       <div class="flex flex-wrap gap-3">
@@ -117,4 +121,5 @@
       </div>
     </aside>
   </div>
+  <%= render "shared/payment_review" %>
 <% end %>

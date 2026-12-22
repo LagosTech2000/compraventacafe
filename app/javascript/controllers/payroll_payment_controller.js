@@ -39,6 +39,7 @@ export default class extends Controller {
     })
     this.loansTotalTarget.textContent = `L ${this.money.format(this.round(loansTotal))}`
     this.netTotalTarget.textContent = `L ${this.money.format(this.round(netTotal))}`
+    this.netTotalTarget.dataset.amount = this.round(netTotal).toFixed(2)
   }
 
   advances(line) {

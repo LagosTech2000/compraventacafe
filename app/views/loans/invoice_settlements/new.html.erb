@@ -1,0 +1,123 @@
+<%# «Abonar con facturas» (client, 2026-12-21): the producer's invoices
+    still to pay give part of each purchase to this loan, a % of it or an
+    amount (invoice_settlement_controller.js, percent_amount_controller.js).
+    From an invoice (@settlement.invoice), only its purchases. %>
+<% loan = @settlement.loan %>
+<% from_invoice = @settlement.invoice %>
+<% content_for :title, t(".title", number: loan.id) %>
+<% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-cache") %>
+<%= render "loans/nav" %>
+
+<h1 class="text-2xl font-bold"><%= t(".title", number: loan.id) %></h1>
+<p class="mt-1 max-w-3xl text-sm text-ink-muted">
+  <%= t(from_invoice ? ".help_invoice" : ".help", person: loan.person.full_name, invoice: from_invoice&.display_number) %>
+</p>
+
+<dl class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+  <div class="stat"><dt><%= t(".owed") %></dt><dd data-settlement-owed><%= format_money(@settlement.owed) %></dd></div>
+  <div class="stat"><dt><%= t(".invoices") %></dt><dd><%= @settlement.invoices.size %></dd></div>
+</dl>
+
+<% reload_url = new_loans_loan_invoice_settlement_path(loan, invoice_id: from_invoice&.id) %>
+<%= form_with model: @settlement, url: loans_loan_invoice_settlement_path(loan, invoice_id: from_invoice&.id), scope: :loan_invoice_settlement,
+      class: form_surface_class("mt-6 space-y-6"),
+      data: { controller: "form-validation invoice-settlement", invoice_settlement_owed_value: @settlement.owed.to_s,
+              invoice_settlement_reload_url_value: reload_url,
+              invoice_settlement_texts_value: { left: t(".left", amount: "%{amount}"), over_purchase: t(".over_purchase", amount: "%{amount}"),
+                                                reason_none: t(".reason_none"), reason_empty: t(".reason_empty"),
+                                                reason_over_purchase: t(".reason_over_purchase"), reason_over_invoice: t(".reason_over_invoice"),
+                                                reason_over_loan: t(".reason_over_loan") }.to_json } do |form| %>
+  <%= render "shared/form_errors", record: @settlement %>
+
+  <div class="max-w-xs">
+    <%= form.label :paid_on, t(".paid_on"), class: "field-label" %>
+    <%= form.date_field :paid_on, max: latest_date, value: @settlement.paid_on, required: true, class: "field-input",
+          data: { action: "invoice-settlement#reload" } %>
+    <p class="mt-1 text-xs text-ink-muted"><%= t(".paid_on_help") %></p>
+  </div>
+
+  <% if @settlement.invoices.empty? %>
+    <p class="empty-state"><%= t(".none") %></p>
+  <% end %>
+  <% shares = @settlement.shares.index_by { it.purchase.id } %>
+  <% @settlement.invoices.each do |invoice, purchases| %>
+    <section class="space-y-2" aria-labelledby="<%= dom_id(invoice, :settlement) %>" data-settlement-invoice="<%= invoice.display_number %>">
+      <h2 id="<%= dom_id(invoice, :settlement) %>" class="text-lg font-semibold">
+        <%= t(".invoice", number: invoice.display_number, date: l(invoice.issued_on)) %>
+        <span class="block text-sm font-normal text-ink-muted"><%= t(".invoice_due", amount: format_money(invoice.balance_due)) %></span>
+      </h2>
+      <div class="overflow-x-auto panel">
+        <table class="data-table data-table-compact">
+          <thead>
+            <tr>
+              <th class="cell-select w-10"><span class="sr-only"><%= t(".mark_column") %></span></th>
+              <th><%= t(".purchase_column") %></th>
+              <th class="text-right"><%= Purchase.human_attribute_name(:total) %></th>
+              <th class="text-right"><%= t(".available_column") %></th>
+              <th class="text-right"><%= t(".share_column") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% purchases.each do |purchase| %>
+              <% share = shares[purchase.id] %>
+              <% available = @settlement.available(purchase) %>
+              <% amount = share&.amount || (available if share.nil? || !share.chosen) %>
+              <tr id="<%= dom_id(purchase, :share) %>" data-invoice-settlement-target="row" data-available="<%= available %>"
+                  data-invoice="<%= invoice.id %>" data-invoice-due="<%= invoice.balance_due %>">
+                <td class="cell-select">
+                  <input type="checkbox" name="loan_invoice_settlement[shares][<%= purchase.id %>][chosen]" value="1" class="size-4 accent-primary"
+                         <%= "checked" if share&.chosen %> data-action="invoice-settlement#update"
+                         aria-label="<%= t(".mark", number: purchase.id) %>">
+                </td>
+                <td>
+                  <%= t(".purchase", number: purchase.id) %>
+                  <span class="block text-xs text-ink-muted"><%= l(purchase.purchased_at.to_date) %> · <%= purchase.human_coffee_state %></span>
+                </td>
+                <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(purchase.total) %></td>
+                <td class="whitespace-nowrap text-right font-medium tabular-nums"><%= format_money(available) %></td>
+                <td>
+                  <%# By a % of the purchase or by lempiras: typing one fills the other. %>
+                  <div class="flex items-center justify-end gap-3" data-controller="percent-amount" data-percent-amount-base-value="<%= purchase.total %>">
+                    <input type="hidden" name="loan_invoice_settlement[shares][<%= purchase.id %>][by]" value="<%= share&.by || "amount" %>" data-percent-amount-target="by">
+                    <label class="flex items-center gap-1 text-sm">
+                      <input type="number" name="loan_invoice_settlement[shares][<%= purchase.id %>][percent]" min="0.0001" max="100" step="0.0001"
+                             value="<%= (share&.percent || (amount.to_d * 100 / purchase.total).round(4)).to_s("F").sub(/\.?0+\z/, "") if amount && purchase.total.positive? %>"
+                             inputmode="decimal" class="field-input min-h-0 w-28 py-1 text-right tabular-nums" data-percent-amount-target="percent"
+                             data-action="percent-amount#percentTyped invoice-settlement#update" aria-label="<%= t(".percent_of", number: purchase.id) %>">
+                      <span aria-hidden="true">%</span>
+                    </label>
+                    <label class="flex items-center gap-1 text-sm">
+                      <span aria-hidden="true">L</span>
+                      <input type="number" name="loan_invoice_settlement[shares][<%= purchase.id %>][amount]" min="0.01" step="0.01"
+                             value="<%= amount&.to_d&.to_s("F") %>" inputmode="decimal"
+                             class="field-input min-h-0 w-32 py-1 text-right tabular-nums" data-percent-amount-target="amount"
+                             data-action="percent-amount#amountTyped invoice-settlement#update" aria-label="<%= t(".amount_of", number: purchase.id) %>">
+                    </label>
+                    <output class="block w-40 text-right text-xs leading-tight text-ink-muted" aria-live="polite" data-share-note></output>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% end %>
+
+  <div>
+    <%= form.label :observations, class: "field-label" %>
+    <%= form.text_area :observations, rows: 2, maxlength: 500, class: "field-input" %>
+  </div>
+
+  <div class="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 clay p-3">
+    <dl class="flex flex-wrap gap-6 text-sm" aria-live="polite">
+      <div><dt class="text-xs text-ink-muted"><%= t(".to_loan") %></dt><dd class="text-lg font-bold tabular-nums" data-invoice-settlement-target="total" data-settlement-total>—</dd></div>
+      <div><dt class="text-xs text-ink-muted"><%= t(".loan_left") %></dt><dd class="text-lg font-bold tabular-nums" data-invoice-settlement-target="remaining">—</dd></div>
+    </dl>
+    <p class="text-sm font-medium text-danger" data-invoice-settlement-target="reason" data-settlement-reason hidden></p>
+    <div class="flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary" data-invoice-settlement-target="submit" disabled><%= t(".submit") %></button>
+      <%= link_to t("shared.cancel"), from_invoice ? trading_invoice_path(from_invoice) : loans_loan_path(loan), class: "btn" %>
+    </div>
+  </div>
+<% end %>

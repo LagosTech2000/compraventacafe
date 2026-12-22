@@ -19,6 +19,7 @@ RSpec.describe "Loan of the intermediary type", type: :system do
     fill_in "loan_monthly_interest_rate", with: "3"
     fill_in "loan_term_days", with: "30"
     find("main form [type=submit]").click
+    confirm_payment
     expect(page).to have_text("Tipo intermediario: los primeros 10 días sin interés")
     expect(Loan.last).to have_attributes(person: client, interest_grace: true)
   end

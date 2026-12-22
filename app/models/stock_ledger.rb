@@ -8,10 +8,12 @@
 # Of one warehouse when given (client, 2026-10-26): then transfers in and
 # out of it are moves too; of all of them they are not (the coffee stays).
 # A physical count's adjustment is a move in or out (StockCount, 2026-11-18).
+# What came back of a shipment sold in parts is a move in («Regreso de
+# salida», ShipmentReturn, Fernando 2026-12-19).
 class StockLedger
-  KINDS = %w[purchase shipment conversion_out conversion_in transfer_in transfer_out adjustment].freeze
+  KINDS = %w[purchase shipment conversion_out conversion_in transfer_in transfer_out shipment_return adjustment].freeze
   # Same moment: what comes in first; a count's adjustment after all of it.
-  ORDER = { "purchase" => 0, "conversion_in" => 1, "transfer_in" => 2, "transfer_out" => 3, "conversion_out" => 4, "shipment" => 5, "adjustment" => 6 }.freeze
+  ORDER = { "purchase" => 0, "conversion_in" => 1, "transfer_in" => 2, "transfer_out" => 3, "conversion_out" => 4, "shipment" => 5, "shipment_return" => 6, "adjustment" => 7 }.freeze
 
   Entry = Data.define(:kind, :record, :at, :coffee_state, :pounds_in, :pounds_out, :gross_in, :gross_out, :balance, :gross_balance) do
     def human_coffee_state = Purchase.human_attribute_name("coffee_state/#{coffee_state}")
@@ -77,6 +79,7 @@ class StockLedger
       came_out = CoffeeConversion.active.where(finished_at: range)
       transfers_in = transfers_out = WarehouseTransfer.none
       counts = StockCount.active.where(counted_at: range).where.not(net_weight: 0).includes(:warehouse)
+      returns = CoffeeStock.returns(range.end).where(returned_at: range).includes(:warehouse, shipment: :buyer)
       if warehouse
         purchases = purchases.where(warehouse:)
         shipments = shipments.where(warehouse:)
@@ -86,6 +89,7 @@ class StockLedger
         transfers_in = moved.where(to_warehouse: warehouse)
         transfers_out = moved.where(from_warehouse: warehouse)
         counts = counts.where(warehouse:)
+        returns = returns.where(warehouse:)
       end
       if coffee_state
         purchases = purchases.where(coffee_state:)
@@ -95,6 +99,7 @@ class StockLedger
         transfers_in = transfers_in.where(coffee_state:)
         transfers_out = transfers_out.where(coffee_state:)
         counts = counts.where(coffee_state:)
+        returns = returns.where(shipments: { coffee_state: })
       end
       # What each shipment took (its lots, or its local scale; Fernando, 2026-11-13).
       shipped = Shipment.stock_weights(shipments.map(&:id))
@@ -107,6 +112,7 @@ class StockLedger
         came_out.map { |conversion| move("conversion_in", conversion, conversion.finished_at, conversion.to_state, net_in: conversion.output_net_weight, gross_in: conversion.output_gross_weight) } +
         transfers_in.map { |transfer| move("transfer_in", transfer, transfer.transferred_at, transfer.coffee_state, net_in: transfer.net_weight, gross_in: transfer.gross_weight) } +
         transfers_out.map { |transfer| move("transfer_out", transfer, transfer.transferred_at, transfer.coffee_state, net_out: transfer.net_weight, gross_out: transfer.gross_weight) } +
+        returns.map { |back| move("shipment_return", back, back.returned_at, back.shipment.coffee_state, net_in: back.net_weight, gross_in: back.gross_weight) } +
         counts.map { |count| move("adjustment", count, count.counted_at, count.coffee_state, net_in: [ count.net_weight, 0 ].max, net_out: [ -count.net_weight, 0 ].max,
                                                                                             gross_in: [ count.gross_weight, 0 ].max, gross_out: [ -count.gross_weight, 0 ].max) }
     end

@@ -129,14 +129,39 @@ RSpec.describe "Sales carriers and vehicles" do
 
     it "keeps the carrier and its trip price, and clears the driver typed" do
       create(:purchase, gross_weight: 2_000)
-      post sales_shipments_path, params: { shipment: shipment_params(transport_mode: "carrier", carrier_id: carrier.id, trip_price: "3500", driver_name: "Juan") }
+      box = create(:money_account, name: "Caja Principal", opening_balance: 10_000)
+      post sales_shipments_path, params: { shipment: shipment_params(transport_mode: "carrier", carrier_id: carrier.id, trip_price: "3500", driver_name: "Juan",
+                                                                     trip_payment_method: "cash", trip_money_account_id: box.id) }
       shipment = Shipment.sole
       expect(shipment).to have_attributes(carrier:, trip_price: 3_500, driver_name: nil, driver_id: nil)
 
       get sales_shipment_path(shipment)
-      expect(page.at_css("#shipment-details").parent.text.squish).to include("Precio del viaje (L)L 3,500.00")
+      expect(page.at_css("#shipment-details").parent.text.squish).to include("Precio del viaje (L)L 3,500.00", "Cuenta del viajeCaja Principal · Efectivo")
       get sales_carrier_path(carrier)
       expect(response.body).to include("L 3,500.00 en 1 viaje")
+    end
+
+    # Client, 2026-12-21: the trip is paid from an account, the cash box by default.
+    it "pays the trip price out of its account on the day it leaves, and not once voided" do
+      create(:purchase, gross_weight: 2_000)
+      box = create(:money_account, name: "Caja Principal", opening_balance: 10_000, default_for: %w[cash])
+      get new_sales_shipment_path
+      expect(page.at_css("#shipment_trip_money_account_id option[selected]")&.text).to eq("Caja Principal")
+
+      post sales_shipments_path, params: { shipment: shipment_params(transport_mode: "carrier", carrier_id: carrier.id, trip_price: "3500") }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Cuenta del viaje falta: elige de qué cuenta se le paga el viaje")
+
+      post sales_shipments_path, params: { shipment: shipment_params(transport_mode: "carrier", carrier_id: carrier.id, trip_price: "3500",
+                                                                     trip_payment_method: "cash", trip_money_account_id: box.id) }
+      shipment = Shipment.sole
+      expect(shipment.trip_paid_on).to eq(Time.zone.today)
+      expect(AccountBalance.new.for(box)).to eq(6_500)
+      movement = MoneyMovements.new.all.find { it.source == "trip_payments" }
+      expect(movement).to have_attributes(amount_out: 3_500, person: carrier.name, account_id: box.id)
+
+      shipment.update!(voided_at: Time.current, voided_by: admin)
+      expect(AccountBalance.new.for(box)).to eq(10_000)
     end
 
     it "keeps the driver and clears the carrier and its price" do

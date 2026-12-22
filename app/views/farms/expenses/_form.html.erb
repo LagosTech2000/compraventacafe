@@ -1,6 +1,6 @@
 <% payroll = expense.payroll %>
 <%= form_with model: expense, url: expense.persisted? ? farms_payroll_expense_path(payroll, expense) : farms_payroll_expenses_path(payroll),
-      scope: :payroll_expense, class: form_surface_class("max-w-2xl space-y-5"), data: { controller: "form-validation" } do |form| %>
+      scope: :payroll_expense, class: form_surface_class("max-w-2xl space-y-5"), data: (expense.new_record? ? with_payment_review({ controller: "form-validation" }) : { controller: "form-validation" }) do |form| %>
   <%= render "shared/form_errors", record: expense %>
   <div class="grid gap-5 sm:grid-cols-2">
     <div>
@@ -25,7 +25,7 @@
     </div>
     <div>
       <%= form.label :amount, class: "field-label" %>
-      <%= form.number_field :amount, required: true, min: 0.01, max: Payroll::MAX_AMOUNT - 0.01, step: 0.01, inputmode: "decimal",
+      <%= form.number_field :amount, data: { payment_review_target: "amount" }, required: true, min: 0.01, max: Payroll::MAX_AMOUNT - 0.01, step: 0.01, inputmode: "decimal",
             placeholder: "0.00", class: "field-input text-lg" %>
     </div>
     <div data-controller="money-account"><%= render "shared/money_account_field", form: %></div>
@@ -34,4 +34,5 @@
     <%= form.submit class: "btn btn-primary" %>
     <%= cancel_button farms_payroll_path(payroll, tab: "expenses") %>
   </div>
+  <%= render "shared/payment_review" if expense.new_record? %>
 <% end %>

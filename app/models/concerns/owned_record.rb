@@ -16,7 +16,7 @@ module OwnedRecord
 
   # The record a child belongs to: seeing or adding a child goes with it.
   PARENTS = {
-    "InvoicePayment" => :invoice, "LoanPayment" => :loan, "SalePayment" => :sale, "ShipmentCost" => :shipment,
+    "InvoicePayment" => :invoice, "LoanPayment" => :loan, "SalePayment" => :sale, "ShipmentCost" => :shipment, "ShipmentPart" => :shipment, "ShipmentReturn" => :shipment,
     "ProcessingCost" => :coffee_conversion, "CoffeeBatchInvoice" => :coffee_batch, "CoffeeBatchConversion" => :coffee_batch, "PayrollPayment" => :payroll,
     "PayrollExpense" => :payroll, "PayrollAdvance" => :payroll, "LoanSupply" => :loan, "SupplyEntryLine" => :supply_entry, "SupplyCreditPayment" => :supply_entry, "SupplyExitLine" => :supply_exit, "BuyerAdvanceSale" => :buyer_advance, "BuyerAdvanceRefund" => :buyer_advance, "ShipmentWeighing" => :shipment,
     "SaleLine" => :sale, "PurchaseWeighing" => :purchase, "PayrollMember" => :payroll, "PayrollTask" => :payroll,

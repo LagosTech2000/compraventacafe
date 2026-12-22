@@ -23,6 +23,11 @@
 # lempiras); more comes in as a lot of its own, with no cost. Decisions of
 # implementation, pending the client's confirmation.
 #
+# What came back of a shipment sold in parts (ShipmentReturn, Fernando,
+# 2026-12-19) comes in as a lot of its own, with the share of what the
+# shipment took in proportion to its net pounds (confirmed by
+# Fernando, 2026-12-21).
+#
 # Value (client, 2026-10-26, «Valor del inventario»): what was paid to the
 # producers (the purchase's total) plus what was added to it: the hauler's
 # commission of the purchase and, on a conversion's result, the cost of
@@ -31,7 +36,7 @@
 class CoffeeLots
   EPSILON = BigDecimal("0.005")
   # Same moment: what comes in first.
-  ORDER = { purchase: 0, result: 1, transfer: 2, input: 3, shipment: 4, late_result: 5, count: 6 }.freeze
+  ORDER = { purchase: 0, result: 1, transfer: 2, input: 3, shipment: 4, late_result: 5, count: 6, return: 7 }.freeze
 
   class Lot
     attr_reader :source, :coffee_state, :warehouse_id, :entered_at, :net_in, :gross_in, :transfer
@@ -55,6 +60,7 @@ class CoffeeLots
 
     def purchase? = source.is_a?(Purchase)
     def count? = source.is_a?(StockCount)
+    def return? = source.is_a?(ShipmentReturn)
     def value = purchase_value + costs
     def quintals = PurchaseCalculation.quintals(net)
     def left? = net > EPSILON
@@ -143,7 +149,21 @@ class CoffeeLots
     end
 
     def events
-      purchase_events + conversion_events + transfer_events + shipment_events + count_events
+      purchase_events + conversion_events + transfer_events + shipment_events + count_events + return_events
+    end
+
+    # What came back: a lot with its share of what the shipment took.
+    def return_events
+      ShipmentReturn.joins(:shipment).merge(Shipment.active).where(returned_at: ..at).includes(:shipment).map do |back|
+        [ back.returned_at, ORDER[:return], back.id, lambda {
+          taken = portions_for(back.shipment)
+          net = taken.sum(0.to_d, &:net)
+          share = net.positive? ? [ back.net_weight.to_d / net, 1 ].min : 0
+          add(Lot.new(source: back, coffee_state: back.shipment.coffee_state, warehouse_id: back.warehouse_id, entered_at: back.returned_at,
+                      net: back.net_weight, gross: back.gross_weight, sacks: back.sacks, damage: (taken.sum(0.to_d, &:damage) * share).round(2),
+                      purchase_value: (taken.sum(0.to_d, &:purchase_value) * share).round(2), costs: (taken.sum(0.to_d, &:costs) * share).round(2)))
+        } ]
+      end
     end
 
     def purchase_events

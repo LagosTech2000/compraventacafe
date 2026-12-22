@@ -13,7 +13,7 @@
          else sales_buyer_advances_path
          end %>
 <%= form_with model: @advance, url:, scope: :buyer_advance, class: form_surface_class("mt-6 space-y-6"),
-      data: { controller: "form-validation" } do |form| %>
+      data: with_payment_review({ controller: "form-validation" }, direction: "in") do |form| %>
   <%= render "shared/form_errors", record: @advance %>
   <div class="grid gap-5 sm:grid-cols-2" data-controller="money-account" data-money-account-defaults-value="<%= MoneyAccount.defaults_by_method.to_json %>">
     <%# Who gives it, when it is registered from the list: a buyer or a bank (Fernando, 2026-11-16). %>
@@ -29,7 +29,7 @@
     <% end %>
     <div>
       <%= form.label :amount, class: "field-label" %>
-      <%= form.number_field :amount, required: true, min: 0.01, step: 0.01, inputmode: "decimal", autofocus: true, class: "field-input text-lg" %>
+      <%= form.number_field :amount, data: { payment_review_target: "amount" }, required: true, min: 0.01, step: 0.01, inputmode: "decimal", autofocus: true, class: "field-input text-lg" %>
     </div>
     <div>
       <%= form.label :received_on, class: "field-label" %>
@@ -54,4 +54,5 @@
     <%= form.submit editing ? t(".edit_submit") : t(".submit"), class: "btn btn-primary" %>
     <%= cancel_button editing ? sales_buyer_buyer_advance_path(@buyer, @advance) : (@buyer ? sales_buyer_path(@buyer, tab: "advances") : sales_buyer_advances_path) %>
   </div>
+  <%= render "shared/payment_review" %>
 <% end %>

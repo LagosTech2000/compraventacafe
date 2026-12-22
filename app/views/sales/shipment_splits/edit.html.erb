@@ -1,0 +1,167 @@
+<% content_for :title, t(".title", number: @shipment.display_number) %>
+<%= render "sales/nav" %>
+
+<% shipment = @shipment %>
+<% split = @split %>
+<% cherry = shipment.cherry? %>
+<% carried = shipment.carried_net.to_d %>
+<%# Already weighed and not shown as a row: sold parts (and row 1 when sold). %>
+<% done = shipment.received? ? shipment.weighed_net - (split.sell_first? ? shipment.destination_net_weight.to_d : 0) : 0 %>
+<% defaults = { destination_humidity_percent: split.input(:humidity_percent), destination_damage_percent: split.input(:damage_percent) || 0,
+                destination_yield_factor: split.input(:yield_factor), price_unit: "quintal", quintal_pounds: Sale::QUINTAL_POUNDS } %>
+
+<h1 class="text-2xl font-bold"><%= t(".title", number: shipment.display_number) %></h1>
+<p class="mt-1 text-sm text-ink-muted">
+  <%= t(".subtitle", state: shipment.human_coffee_state, net: carried.positive? ? format_pounds(carried) : t("sales.difference.no_origin")) %>
+</p>
+
+<% unless shipment.received? %>
+  <%= render "sales/shipment_splits/choice", shipment:, current: :split %>
+<% end %>
+
+<%= form_with url: sales_shipment_split_path(shipment), method: :patch, scope: :split,
+      class: form_surface_class("@container mt-6 max-w-none"),
+      data: with_payment_review({ controller: "form-validation shipment-split", shipment_split_carried_value: carried.to_f, shipment_split_done_value: done.to_f,
+                                  shipment_split_coffee_state_value: shipment.coffee_state,
+                                  shipment_split_buyer_tare_value: PurchaseCalculation::BUYER_TARE_PER_SACK.to_f,
+                                  shipment_split_local_tare_value: PurchaseCalculation::TARE_PER_SACK.to_f }, direction: "in") do |form| %>
+  <% if split.errors.any? %>
+    <div class="flash-alert mb-6" role="alert" data-split-errors>
+      <p class="font-semibold"><%= t(".errors") %></p>
+      <ul class="mt-1 list-disc pl-5"><% split.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+    </div>
+  <% end %>
+  <div class="grid items-start gap-6 @5xl:grid-cols-[minmax(0,1fr)_20rem]">
+    <div class="min-w-0 space-y-6">
+      <div class="max-w-xs">
+        <%= form.label :received_on, t(".received_on"), class: "field-label" %>
+        <%= form.date_field :received_on, value: split.received_on, max: latest_date, min: shipment.departed_at.to_date, class: "field-input" %>
+      </div>
+
+      <section class="space-y-3" aria-labelledby="split-buyers">
+        <div>
+          <h2 id="split-buyers" class="font-semibold"><%= t(".buyers") %></h2>
+          <p class="text-sm text-ink-muted"><%= t(".buyers_help") %></p>
+        </div>
+
+        <%# Already sold: read only, each with its sale. %>
+        <% sold = [] %>
+        <% sold << [ 1, shipment.buyer, shipment.destination_net_weight, shipment.sale ] if shipment.received? && !split.sell_first? %>
+        <% shipment.active_parts.each { |part| sold << [ part.number, part.buyer, part.destination_net_weight, part.sale ] } %>
+        <% if sold.any? %>
+          <ul class="divide-y divide-line rounded-xl border border-line" data-split-sold>
+            <% sold.each do |number, buyer, net, sale| %>
+              <li class="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+                <span><span class="text-ink-muted"><%= t(".part", number:) %> ·</span> <span class="font-medium"><%= buyer.name %></span></span>
+                <span class="whitespace-nowrap tabular-nums"><%= format_pounds(net) %> lb ·
+                  <% if sale %><%= t("sales.sales.show.title", number: sale.display_number) %><% else %><%= t("sales.shipments.parts.unsold") %><% end %>
+                </span>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+
+        <div class="space-y-3" data-shipment-split-target="rows">
+          <% if split.weigh_first? || split.sell_first? %>
+            <%= render "sales/shipment_splits/row", prefix: "split[first]", values: defaults.merge(split.first.compact_blank), number: 1, buyer: shipment.buyer,
+                  weigh: split.weigh_first?, sell: true, removable: false, cherry:,
+                  fixed_net: (shipment.destination_net_weight if shipment.received?) %>
+          <% end %>
+          <% split.rows.each_with_index do |row, index| %>
+            <%= render "sales/shipment_splits/row", prefix: "split[rows][#{index}]", values: defaults.merge(row.compact_blank), number: nil, buyer: nil,
+                  weigh: true, sell: true, removable: true, cherry:, fixed_net: nil %>
+          <% end %>
+        </div>
+        <template data-shipment-split-target="rowTemplate">
+          <%= render "sales/shipment_splits/row", prefix: "split[rows][NEW_ROW]", values: defaults, number: nil, buyer: nil,
+                weigh: true, sell: true, removable: true, cherry:, fixed_net: nil %>
+        </template>
+        <button type="button" class="btn" data-action="shipment-split#addRow" data-add-buyer>
+          <%= t(".add_buyer") %>
+        </button>
+      </section>
+
+      <fieldset class="panel space-y-3 p-4" data-split-rest>
+        <legend class="sr-only"><%= t(".rest") %></legend>
+        <p class="font-semibold" aria-hidden="true"><%= t(".rest") %></p>
+        <div class="flex flex-wrap gap-x-5 gap-y-2">
+          <% ShipmentSplit::RESTS.each do |rest| %>
+            <label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
+              <%= radio_button_tag "split[rest]", rest, split.rest == rest, class: "size-4 accent-primary",
+                    data: { shipment_split_target: "rest", action: "shipment-split#update" } %>
+              <%= t(".rests.#{rest}") %>
+            </label>
+          <% end %>
+        </div>
+        <p class="text-xs text-ink-muted"><%= t(".rest_help") %></p>
+        <% back = split.back.to_h.with_indifferent_access %>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5" data-shipment-split-target="back" <%= "hidden" unless split.rest == "return" %>>
+          <div>
+            <%= label_tag "split_back_warehouse_id", ShipmentReturn.human_attribute_name(:warehouse_id), class: "field-label" %>
+            <%= select_tag "split[back][warehouse_id]", options_from_collection_for_select(Warehouse.active.alphabetical, :id, :name, back[:warehouse_id]),
+                  id: "split_back_warehouse_id", class: "field-input" %>
+          </div>
+          <div>
+            <%= label_tag "split_back_gross_weight", t(".back_gross"), class: "field-label" %>
+            <%= number_field_tag "split[back][gross_weight]", back[:gross_weight], id: "split_back_gross_weight", required: true, min: 0.01, max: Shipment::MAX_WEIGHT - 0.01,
+                  step: 0.01, inputmode: "decimal", class: "field-input", data: { field: "gross", action: "input->shipment-split#update" } %>
+          </div>
+          <div>
+            <%= label_tag "split_back_sacks", t("sales.shipment_splits.fields.sacks"), class: "field-label" %>
+            <%= number_field_tag "split[back][sacks]", back[:sacks], id: "split_back_sacks", required: true, min: 1, max: Shipment::MAX_SACKS - 1, step: 1,
+                  inputmode: "numeric", class: "field-input", data: { field: "sacks", action: "input->shipment-split#update" } %>
+          </div>
+          <% if cherry %>
+            <div>
+              <%= label_tag "split_back_yield_factor", t("sales.shipment_splits.fields.yield"), class: "field-label" %>
+              <%= number_field_tag "split[back][yield_factor]", back[:yield_factor], id: "split_back_yield_factor", required: true, min: 0.0001, max: 1, step: 0.0001,
+                    inputmode: "decimal", class: "field-input", data: { field: "yield", action: "input->shipment-split#update" } %>
+            </div>
+          <% else %>
+            <div>
+              <%= label_tag "split_back_humidity_percent", t("sales.shipment_splits.fields.humidity"), class: "field-label" %>
+              <%= number_field_tag "split[back][humidity_percent]", back[:humidity_percent], id: "split_back_humidity_percent", required: true, min: 0, max: 99.99, step: 0.01,
+                    inputmode: "decimal", class: "field-input", data: { field: "humidity", action: "input->shipment-split#update" } %>
+            </div>
+            <div>
+              <%= label_tag "split_back_damage_percent", t("sales.shipment_splits.fields.damage"), class: "field-label" %>
+              <%= number_field_tag "split[back][damage_percent]", back[:damage_percent], id: "split_back_damage_percent", min: 0, max: 99.99, step: 0.01,
+                    inputmode: "decimal", class: "field-input", data: { field: "damage", action: "input->shipment-split#update" } %>
+            </div>
+          <% end %>
+          <p class="text-xs text-ink-muted sm:col-span-2 lg:col-span-5"><%= t(".back_help") %></p>
+        </div>
+      </fieldset>
+    </div>
+
+    <aside class="space-y-4 @5xl:sticky @5xl:top-24">
+      <div class="panel space-y-3 p-4" data-split-summary>
+        <p class="text-sm font-semibold"><%= t(".summary") %></p>
+        <div class="flex h-4 w-full overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+          <span class="h-full bg-success" data-shipment-split-target="splitBar"></span>
+          <span class="h-full bg-primary" data-shipment-split-target="returnedBar"></span>
+          <span class="h-full bg-warning" data-shipment-split-target="leftBar"></span>
+        </div>
+        <dl class="space-y-1 text-sm">
+          <div class="flex justify-between gap-2"><dt class="text-ink-muted"><%= t(".carried") %></dt><dd class="whitespace-nowrap font-semibold tabular-nums"><%= carried.positive? ? "#{format_pounds(carried)} lb" : "—" %></dd></div>
+          <div class="flex justify-between gap-2"><dt class="flex items-center gap-1 text-ink-muted"><span class="size-2 rounded-full bg-success"></span><%= t(".split") %></dt><dd class="whitespace-nowrap font-semibold tabular-nums" data-shipment-split-target="split">—</dd></div>
+          <div class="flex justify-between gap-2"><dt class="flex items-center gap-1 text-ink-muted"><span class="size-2 rounded-full bg-primary"></span><%= t(".returned") %></dt><dd class="whitespace-nowrap font-semibold tabular-nums" data-shipment-split-target="returned">—</dd></div>
+          <div class="flex justify-between gap-2"><dt class="flex items-center gap-1 text-ink-muted"><span class="size-2 rounded-full bg-warning"></span><%= t(".left") %></dt><dd class="whitespace-nowrap font-semibold tabular-nums" data-split-left data-shipment-split-target="left">—</dd></div>
+        </dl>
+        <div class="flex justify-between gap-2 border-t border-line pt-2 text-sm">
+          <span class="text-ink-muted"><%= t(".sales_total") %></span>
+          <span class="whitespace-nowrap font-bold tabular-nums" data-shipment-split-target="salesTotal" data-payment-review-target="amountSource" data-split-sales-total>—</span>
+        </div>
+        <p class="text-sm font-semibold text-danger" data-shipment-split-target="over" data-split-over hidden>
+          <%= icon(:alert, css: "mr-1 inline size-4 align-text-bottom") %><%= t(".over") %>
+        </p>
+        <p class="text-xs text-ink-muted"><%= t(".pending_help") %></p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <%= form.submit t(".submit"), class: "btn btn-primary" %>
+        <%= cancel_button sales_shipment_path(shipment) %>
+      </div>
+    </aside>
+  </div>
+  <%= render "shared/payment_review", amount_label: t(".review_amount"), no_account: t(".review_no_account") %>
+<% end %>

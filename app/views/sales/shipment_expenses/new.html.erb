@@ -72,6 +72,9 @@
           </table>
         </div>
         <%= render "shared/pagination", filter: @filter, next_page: @next_page, frame: %>
+        <div class="mt-4 max-w-md">
+          <%= render "sales/shipments/part_choice", shipment: @shipment, name: "shipment_part_id", field_id: "shipment_part_id", selected: params[:shipment_part_id] %>
+        </div>
         <div class="sticky bottom-4 mt-4 flex flex-wrap items-center justify-between gap-3 clay p-3">
           <p class="text-sm" data-check-all-target="count" aria-live="polite"></p>
           <div class="flex flex-wrap gap-2">

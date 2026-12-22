@@ -27,6 +27,8 @@ module Sales
         file = receipts[expense.id.to_s]
         expense.receipt_upload = file if file.respond_to?(:read) && policy(expense).update?
         expense.shipment = @shipment
+        # Of one part only (Fernando, 2026-12-19), or of the whole shipment.
+        expense.shipment_part = @shipment.active_parts.find { it.id == params[:shipment_part_id].to_i }
       end
       if (invalid = expenses.find(&:invalid?))
         return redirect_to(new_sales_shipment_expense_path(@shipment),
@@ -40,13 +42,13 @@ module Sales
     def destroy
       authorize @shipment, :destroy?, policy_class: ShipmentExpensePolicy
       expense = @shipment.expenses.find(params[:id])
-      expense.update!(shipment: nil)
+      expense.update!(shipment: nil, shipment_part: nil)
       redirect_to sales_shipment_path(@shipment, anchor: "shipment-cost"), notice: t(".success"), status: :see_other
     end
 
     private
       def set_shipment
-        @shipment = Shipment.find(params[:shipment_id])
+        @shipment = Shipment.includes(parts: :buyer).find(params[:shipment_id])
       end
 
       # Expenses (not investments) on no shipment.

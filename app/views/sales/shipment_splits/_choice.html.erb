@@ -1,0 +1,16 @@
+<%# «¿A quién se vende este camión?» (Fernando, 2026-12-21): asked first,
+    before the scale. All to its buyer is the arrival form; among several
+    buyers is «Repartir el camión». current: :whole or :split. %>
+<nav class="mt-4 panel p-3" aria-label="<%= t("sales.shipment_splits.choice.label") %>" data-split-choice>
+  <p class="px-1 text-sm font-semibold"><%= t("sales.shipment_splits.choice.label") %></p>
+  <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+    <% { whole: [ t("sales.shipment_splits.choice.whole", buyer: shipment.buyer.name), edit_sales_shipment_arrival_path(shipment) ],
+         split: [ t("sales.shipment_splits.choice.split"), edit_sales_shipment_split_path(shipment) ] }.each do |key, (text, path)| %>
+      <% if key == current %>
+        <span class="btn btn-primary justify-start" aria-current="page"><%= text %></span>
+      <% else %>
+        <%= page_link_to text, path, class: "btn justify-start", data: { split_choice: key } %>
+      <% end %>
+    <% end %>
+  </div>
+</nav>

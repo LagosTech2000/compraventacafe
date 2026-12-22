@@ -47,6 +47,8 @@ class AccountBalance
         [ SupplyExit.sales, "exited_on", "amount", "money_account_id", :in ],
         [ ProcessingCost.all, "paid_on", "amount", "money_account_id", :out ],
         [ ShipmentCost.all, "paid_on", "amount", "money_account_id", :out ],
+        # The carrier's trip (client, 2026-12-21); a voided shipment paid nothing.
+        [ Shipment.active.where.not(trip_paid_on: nil), "trip_paid_on", "trip_price", "trip_money_account_id", :out ],
         [ Expense.all, "spent_on", "amount", "money_account_id", :out ],
         [ StaffPayment.all, "paid_on", "net_total", "money_account_id", :out ],
         [ StaffAdvance.all, "given_on", "amount", "money_account_id", :out ],

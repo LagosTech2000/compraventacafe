@@ -1,12 +1,14 @@
 <%# «Revisar antes de guardar» a payment (payment_review_controller.js):
     the account's balance now and after, and what is paid now and after.
-      render "shared/payment_review", document: t("...") %>
+      render "shared/payment_review", document: t("...")
+    to_account: true adds the account a transfer goes to; amount_label and
+    no_account change their texts (sales to collect: no account moves). %>
 <% document = local_assigns[:document] %>
 <dialog class="modal max-w-md" data-payment-review-target="dialog" aria-labelledby="payment-review-title" data-payment-review-dialog>
   <div class="p-5 sm:p-6">
     <h2 id="payment-review-title" class="text-lg font-bold"><%= t("shared.payment_review.title") %></h2>
     <p class="mt-1 text-sm text-ink-muted"><%= t("shared.payment_review.help") %></p>
-    <p class="mt-4 text-sm"><%= t("shared.payment_review.amount") %>
+    <p class="mt-4 text-sm"><span data-payment-review-target="amountLabel" data-out="<%= local_assigns[:amount_label] || t("shared.payment_review.amount") %>" data-in="<%= local_assigns[:amount_label] || t("shared.payment_review.amount_in") %>"><%= local_assigns[:amount_label] || t("shared.payment_review.amount") %></span>
       <strong class="whitespace-nowrap text-lg tabular-nums" data-payment-review-target="amountText"></strong></p>
 
     <dl class="mt-4 space-y-3 text-sm">
@@ -19,7 +21,18 @@
             <span class="whitespace-nowrap font-bold tabular-nums" data-payment-review-target="accountAfter" data-review-account-after></span></span>
         </dd>
       </div>
-      <p class="text-ink-muted" data-payment-review-target="noAccount" hidden><%= t("shared.payment_review.no_account") %></p>
+      <% if local_assigns[:to_account] %>
+        <div class="clay p-3" data-payment-review-target="toAccountRow" data-review-to-account hidden>
+          <dt class="font-semibold" data-payment-review-target="toAccountName"></dt>
+          <dd class="mt-1 grid grid-cols-1 gap-1 min-[360px]:grid-cols-2">
+            <span><span class="block text-xs text-ink-muted"><%= t("shared.payment_review.now") %></span>
+              <span class="whitespace-nowrap font-medium tabular-nums" data-payment-review-target="toAccountNow"></span></span>
+            <span><span class="block text-xs text-ink-muted"><%= t("shared.payment_review.after") %></span>
+              <span class="whitespace-nowrap font-bold tabular-nums" data-payment-review-target="toAccountAfter" data-review-to-account-after></span></span>
+          </dd>
+        </div>
+      <% end %>
+      <p class="text-ink-muted" data-payment-review-target="noAccount" hidden><%= local_assigns[:no_account] || t("shared.payment_review.no_account") %></p>
       <% if document %>
         <div class="clay p-3" data-payment-review-target="documentRow" data-review-document>
           <dt class="font-semibold"><%= document %></dt>

@@ -223,6 +223,7 @@ RSpec.describe "Farms screens", type: :system do
       fill_in "Monto (L)", with: "250"
       select "Efectivo", from: "Forma de pago"
       click_button "Registrar abono"
+      confirm_payment
     end
     expect(page).to have_current_path(/tab=loans/)
     expect(page).to have_css("dialog[open]", text: "L 250.00") # the receipt, ready to print
@@ -278,6 +279,7 @@ RSpec.describe "Farms screens", type: :system do
       fill_in "Monto (L)", with: "50"
       select account.name, from: "Cuenta"
       click_button "Dar anticipo"
+      confirm_payment
     end
     expect(page).to have_text("Recibo de anticipo")
     expect(payroll.advances.reload.sum(:amount)).to eq(150)

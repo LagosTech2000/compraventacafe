@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -426,11 +426,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "shipment_id"
+    t.bigint "shipment_part_id"
     t.index ["created_by_id"], name: "index_expenses_on_created_by_id"
     t.index ["finance_category_id"], name: "index_expenses_on_finance_category_id"
     t.index ["kind"], name: "index_expenses_on_kind"
     t.index ["money_account_id"], name: "index_expenses_on_money_account_id"
     t.index ["shipment_id"], name: "index_expenses_on_shipment_id"
+    t.index ["shipment_part_id"], name: "index_expenses_on_shipment_part_id"
     t.index ["spent_on"], name: "index_expenses_on_spent_on"
   end
 
@@ -1129,9 +1131,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "shipment_part_id"
     t.index ["sale_id"], name: "index_sale_lines_on_sale_id"
-    t.index ["shipment_id"], name: "index_sale_lines_on_active_shipment", unique: true, where: "active"
+    t.index ["shipment_id"], name: "index_sale_lines_on_active_shipment", unique: true, where: "(active AND (shipment_part_id IS NULL))"
     t.index ["shipment_id"], name: "index_sale_lines_on_shipment_id"
+    t.index ["shipment_part_id"], name: "index_sale_lines_on_active_part", unique: true, where: "active"
+    t.index ["shipment_part_id"], name: "index_sale_lines_on_shipment_part_id"
   end
 
   create_table "sale_payments", force: :cascade do |t|
@@ -1248,10 +1253,55 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.bigint "created_by_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "shipment_part_id"
     t.index ["created_by_id"], name: "index_shipment_costs_on_created_by_id"
     t.index ["money_account_id"], name: "index_shipment_costs_on_money_account_id"
     t.index ["paid_on"], name: "index_shipment_costs_on_paid_on"
     t.index ["shipment_id"], name: "index_shipment_costs_on_shipment_id"
+    t.index ["shipment_part_id"], name: "index_shipment_costs_on_shipment_part_id"
+  end
+
+  create_table "shipment_parts", force: :cascade do |t|
+    t.bigint "shipment_id", null: false
+    t.bigint "buyer_id", null: false
+    t.bigint "created_by_id", null: false
+    t.date "received_on", null: false
+    t.string "weight_note_number"
+    t.decimal "destination_gross_weight", precision: 12, scale: 2, null: false
+    t.integer "destination_sacks", null: false
+    t.decimal "destination_humidity_percent", precision: 5, scale: 2
+    t.decimal "destination_damage_percent", precision: 5, scale: 2
+    t.decimal "destination_yield_factor", precision: 6, scale: 4
+    t.decimal "destination_tare", precision: 12, scale: 2, null: false
+    t.decimal "destination_net_weight", precision: 12, scale: 2, null: false
+    t.datetime "voided_at"
+    t.bigint "voided_by_id"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["buyer_id"], name: "index_shipment_parts_on_buyer_id"
+    t.index ["created_by_id"], name: "index_shipment_parts_on_created_by_id"
+    t.index ["shipment_id"], name: "index_shipment_parts_on_shipment_id"
+    t.index ["voided_by_id"], name: "index_shipment_parts_on_voided_by_id"
+  end
+
+  create_table "shipment_returns", force: :cascade do |t|
+    t.bigint "shipment_id", null: false
+    t.bigint "warehouse_id", null: false
+    t.bigint "created_by_id", null: false
+    t.datetime "returned_at", null: false
+    t.decimal "gross_weight", precision: 12, scale: 2, null: false
+    t.integer "sacks", null: false
+    t.decimal "humidity_percent", precision: 5, scale: 2
+    t.decimal "damage_percent", precision: 5, scale: 2
+    t.decimal "yield_factor", precision: 6, scale: 4
+    t.decimal "tare", precision: 12, scale: 2, null: false
+    t.decimal "net_weight", precision: 12, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_shipment_returns_on_created_by_id"
+    t.index ["shipment_id"], name: "index_shipment_returns_on_shipment_id", unique: true
+    t.index ["warehouse_id"], name: "index_shipment_returns_on_warehouse_id"
   end
 
   create_table "shipment_weighings", force: :cascade do |t|
@@ -1302,6 +1352,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.string "shrink_reason", limit: 500
     t.string "difference_reason", limit: 500
     t.boolean "origin_from_lots", default: false, null: false
+    t.boolean "sold_in_parts", default: false, null: false
+    t.datetime "parts_finished_at"
+    t.bigint "trip_money_account_id"
+    t.string "trip_payment_method"
+    t.date "trip_paid_on"
     t.index ["buyer_id"], name: "index_shipments_on_buyer_id"
     t.index ["carrier_id"], name: "index_shipments_on_carrier_id"
     t.index ["created_by_id"], name: "index_shipments_on_created_by_id"
@@ -1309,6 +1364,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.index ["driver_id"], name: "index_shipments_on_driver_id"
     t.index ["number"], name: "index_shipments_on_number", unique: true
     t.index ["season_year"], name: "index_shipments_on_season_year"
+    t.index ["trip_money_account_id"], name: "index_shipments_on_trip_money_account_id"
     t.index ["vehicle_id"], name: "index_shipments_on_vehicle_id"
     t.index ["voided_by_id"], name: "index_shipments_on_voided_by_id"
     t.index ["warehouse_id"], name: "index_shipments_on_warehouse_id"
@@ -1705,6 +1761,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
   add_foreign_key "expense_receipts", "shipment_costs"
   add_foreign_key "expenses", "finance_categories"
   add_foreign_key "expenses", "money_accounts"
+  add_foreign_key "expenses", "shipment_parts"
   add_foreign_key "expenses", "shipments"
   add_foreign_key "expenses", "users", column: "created_by_id"
   add_foreign_key "farm_plots", "farms"
@@ -1800,6 +1857,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
   add_foreign_key "purchases", "warehouses"
   add_foreign_key "purchases", "zones"
   add_foreign_key "sale_lines", "sales"
+  add_foreign_key "sale_lines", "shipment_parts"
   add_foreign_key "sale_lines", "shipments"
   add_foreign_key "sale_payments", "buyer_advance_sales"
   add_foreign_key "sale_payments", "money_accounts"
@@ -1813,11 +1871,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
   add_foreign_key "saved_reports", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "shipment_costs", "money_accounts"
+  add_foreign_key "shipment_costs", "shipment_parts"
   add_foreign_key "shipment_costs", "shipments"
   add_foreign_key "shipment_costs", "users", column: "created_by_id"
+  add_foreign_key "shipment_parts", "buyers"
+  add_foreign_key "shipment_parts", "shipments"
+  add_foreign_key "shipment_parts", "users", column: "created_by_id"
+  add_foreign_key "shipment_parts", "users", column: "voided_by_id"
+  add_foreign_key "shipment_returns", "shipments"
+  add_foreign_key "shipment_returns", "users", column: "created_by_id"
+  add_foreign_key "shipment_returns", "warehouses"
   add_foreign_key "shipment_weighings", "shipments"
   add_foreign_key "shipments", "buyers"
   add_foreign_key "shipments", "carriers"
+  add_foreign_key "shipments", "money_accounts", column: "trip_money_account_id"
   add_foreign_key "shipments", "staff_members", column: "driver_id"
   add_foreign_key "shipments", "users", column: "created_by_id"
   add_foreign_key "shipments", "users", column: "voided_by_id"

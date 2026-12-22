@@ -6,14 +6,20 @@
   <%= t(".subtitle", buyer: @shipment.buyer.name, state: @shipment.human_coffee_state, net: (@shipment.origin_missing? ? t("sales.difference.no_origin") : format_pounds(@shipment.origin_net_weight))) %>
 </p>
 
+<%# Asked first (Fernando, 2026-12-21): all to its buyer, or among several. %>
+<% if @first_weighing && policy(@shipment).split? && policy(Sale).create? %>
+  <%= render "sales/shipment_splits/choice", shipment: @shipment, current: :whole %>
+<% end %>
+
 <%= form_with model: @shipment, url: sales_shipment_arrival_path(@shipment), method: :patch,
       class: form_surface_class("@container mt-6 max-w-none"),
-      data: { controller: "form-validation weighing-calculator",
-              weighing_calculator_tare_per_sack_value: PurchaseCalculation::BUYER_TARE_PER_SACK,
-              weighing_calculator_quintal_weight_value: PurchaseCalculation::QUINTAL_WEIGHT,
-              weighing_calculator_coffee_state_value: @shipment.coffee_state,
-              weighing_calculator_origin_net_value: @shipment.origin_net_weight.to_f,
-              weighing_calculator_tolerance_value: WeightTolerance.percent.to_f } do |form| %>
+      data: with_payment_review({ controller: "form-validation weighing-calculator",
+                                  weighing_calculator_tare_per_sack_value: PurchaseCalculation::BUYER_TARE_PER_SACK,
+                                  weighing_calculator_quintal_weight_value: PurchaseCalculation::QUINTAL_WEIGHT,
+                                  weighing_calculator_coffee_state_value: @shipment.coffee_state,
+                                  weighing_calculator_origin_net_value: @shipment.origin_net_weight.to_f,
+                                  weighing_calculator_tolerance_value: WeightTolerance.percent.to_f },
+                                direction: "in", only: "settle_now") do |form| %>
   <%= render "shared/form_errors", record: @shipment %>
   <%= form.hidden_field :lock_version %>
   <div class="grid items-start gap-6 @5xl:grid-cols-[minmax(0,1fr)_20rem]">
@@ -66,4 +72,5 @@
       </div>
     </aside>
   </div>
+  <% if policy(Sale).create? %><%= render "shared/payment_review" %><% end %>
 <% end %>

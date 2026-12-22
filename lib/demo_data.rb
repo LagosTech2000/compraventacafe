@@ -269,7 +269,7 @@ class DemoData
         departed_at = moment_of(Time.zone.today - days_ago)
         shipment = Shipment.create!(buyer:, created_by: @user, departed_at:, coffee_state: "wet_parchment",
                                     # A carrier (with its trip price) or a driver, one or the other.
-                                    **(i.even? ? { carrier:, trip_price: 3_500 } : { driver_name: "Mario Demo" }),
+                                    **(i.even? ? { carrier:, trip_price: 3_500, trip_payment_method: "cash", trip_money_account: MoneyAccount.default_for("cash") } : { driver_name: "Mario Demo" }),
                                     vehicle:, origin_gross_weight: gross, origin_sacks: sacks,
                                     origin_humidity_percent: 51, origin_damage_percent: 0)
         next if loss.nil?

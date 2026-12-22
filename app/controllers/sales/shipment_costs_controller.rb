@@ -27,12 +27,12 @@ module Sales
 
     private
       def set_shipment
-        @shipment = Shipment.find(params[:shipment_id])
+        @shipment = Shipment.includes(parts: :buyer).find(params[:shipment_id])
       end
 
       def cost_params
         params.expect(shipment_cost: [ :concept, :description, :pricing, :weight_side, :weight_kind, :quintal_pounds, :unit_price, :amount,
-                                       :paid_on, :payment_method, :money_account_id, :receipt_upload ])
+                                       :paid_on, :payment_method, :money_account_id, :receipt_upload, :shipment_part_id ])
       end
   end
 end

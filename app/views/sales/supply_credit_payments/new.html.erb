@@ -8,7 +8,7 @@
 </p>
 
 <%= form_with model: @payment, url: sales_supply_entry_credit_payments_path(@entry), class: form_surface_class("mt-6 space-y-6"),
-      data: { controller: "form-validation" } do |form| %>
+      data: with_payment_review({ controller: "form-validation" }, direction: "out", document_balance: balance.total_owed) do |form| %>
   <%= render "shared/form_errors", record: @payment %>
   <div class="grid gap-5 sm:grid-cols-2">
     <div>
@@ -17,7 +17,7 @@
     </div>
     <div>
       <%= form.label :amount, class: "field-label" %>
-      <%= form.number_field :amount, min: 0.01, step: 0.01, inputmode: "decimal", required: true, class: "field-input" %>
+      <%= form.number_field :amount, data: { payment_review_target: "amount" }, min: 0.01, step: 0.01, inputmode: "decimal", required: true, class: "field-input" %>
     </div>
     <div class="grid gap-5 sm:col-span-2 sm:grid-cols-2" data-controller="money-account"
          data-money-account-defaults-value="<%= MoneyAccount.defaults_by_method.to_json %>">
@@ -42,4 +42,5 @@
     <%= form.submit t(".submit"), class: "btn btn-primary" %>
     <%= cancel_button sales_supply_entry_path(@entry) %>
   </div>
+  <%= render "shared/payment_review", document: t(".review_document") %>
 <% end %>

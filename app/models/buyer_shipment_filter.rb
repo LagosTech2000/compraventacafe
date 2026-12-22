@@ -8,6 +8,6 @@ class BuyerShipmentFilter < ListFilter
   def apply(scope)
     scope = scope.where(season_year:) if season_year
     scope = status ? scope.with_status(status) : scope.active
-    scope.includes(:buyer, :active_sale_line, :sale).newest_first
+    scope.includes(:buyer, :active_sale_line, :sale, :parts, :shipment_return).newest_first
   end
 end

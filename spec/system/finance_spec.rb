@@ -24,6 +24,7 @@ RSpec.describe "Finance screens", type: :system do
     select "Transporte", from: "expense_finance_category_id"
     fill_in "expense_amount", with: "1200"
     click_button "Registrar gasto"
+    confirm_payment
     expect(page).to have_text("Gasto registrado")
     expect(Expense.last).to have_attributes(money_account: box, payment_method: "check")
   end
@@ -134,6 +135,7 @@ RSpec.describe "Finance screens", type: :system do
     attach_file "expense_receipt_upload", photo
     expect(page).to have_css("#expense_receipt_upload[data-shrunk='true']")
     click_button "Registrar gasto"
+    confirm_payment
     expect(page).to have_text("Gasto registrado")
     receipt = Expense.last.receipt
     expect(receipt).to have_attributes(content_type: "image/jpeg")
@@ -157,6 +159,7 @@ RSpec.describe "Finance screens", type: :system do
     find("input[data-receipt-camera]", visible: :hidden).attach_file(photo, make_visible: true)
     expect(page).to have_css("#expense_receipt_upload[data-shrunk='true']")
     click_button "Registrar gasto"
+    confirm_payment
     expect(page).to have_text("Gasto registrado")
     expect(Expense.last.receipt).to have_attributes(content_type: "image/jpeg")
   ensure
