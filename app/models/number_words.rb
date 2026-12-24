@@ -24,6 +24,13 @@ module NumberWords
     I18n.t("number_words.amount_with_cents", words:, cents: format("%02d", cents))
   end
 
+  # A figure with its hundredths apart, as receipts write quantities:
+  # 0.74 => "cero con 74/100", 12 => "doce con 00/100".
+  def hundredths(value)
+    value = value.to_d.abs.round(2)
+    I18n.t("number_words.hundredths", words: integer(value.floor), hundredths: format("%02d", ((value - value.floor) * 100).to_i))
+  end
+
   # A number that may have decimals, read digit group by group:
   # 2.5 => "dos punto cinco", 0.05 => "cero punto cero cinco".
   def decimal(value)

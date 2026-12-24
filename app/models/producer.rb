@@ -12,6 +12,7 @@ class Producer < ApplicationRecord
   has_one :zone, through: :person
   has_many :purchases, dependent: :restrict_with_error
   has_many :invoices, dependent: :restrict_with_error
+  has_many :retention_receipts, dependent: :restrict_with_error
   # The producer's own farms, which their purchases can name.
   has_many :farms, -> { order(:name) }, dependent: :restrict_with_error
 

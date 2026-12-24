@@ -1,0 +1,15 @@
+<%# What the receipt would print blank, and the button to fill it in a window
+    on top. picker: true from the form, which stays as it is and only
+    updates this notice (retention_gaps_controller.js). %>
+<% missing = details.missing %>
+<% producer = details.producer %>
+<% can_fill = (details.missing_of_producer.any? && policy(producer).update?) || (details.missing_of_business.any? && policy(details.setting).update?) %>
+<% if missing.any? %>
+  <div class="flash-alert mt-4 flex flex-wrap items-center justify-between gap-3 text-sm print:hidden" role="status" data-retention-missing
+       data-controller="retention-gaps" data-action="retention:completed@window->retention-gaps#update">
+    <p class="min-w-0 flex-1 basis-64"><%= t(".missing") %> <span class="font-semibold" data-retention-gaps-target="fields"><%= missing.to_sentence %></span>. <%= t(".by_hand") %></p>
+    <% if can_fill %>
+      <%= modal_link_to t(".fill"), edit_trading_producer_retention_details_path(producer, season_year: details.season.year, picker: (1 if picker)), class: "btn btn-sm" %>
+    <% end %>
+  </div>
+<% end %>

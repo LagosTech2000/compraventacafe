@@ -1,5 +1,5 @@
 <%# Convention: every address is department + municipality + address line. %>
-<%# Usage: render "shared/address_fields", form: form %>
+<%# Usage: render "shared/address_fields", form: form (map: false leaves the map out) %>
 <% record = form.object %>
 <% municipalities = record.department_id ? municipalities_by_department.fetch(record.department_id, []) : [] %>
 
@@ -33,7 +33,7 @@
   </div>
 
   <%# Where it is, on the map (optional): a tap puts the pin. %>
-  <% if record.respond_to?(:latitude) %>
+  <% if record.respond_to?(:latitude) && local_assigns.fetch(:map, true) %>
     <div class="space-y-3 sm:col-span-2" <%= tag.attributes(data: location_map_data) %>>
       <div>
         <p class="field-label"><%= t("addresses.map.title") %></p>

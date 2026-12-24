@@ -1,0 +1,73 @@
+<% content_for :title, t(".title") %>
+<%= render "trading/nav" %>
+
+<h1 class="text-2xl font-bold"><%= t(".title") %></h1>
+<p class="mt-1 text-sm text-ink-muted"><%= t(".help") %></p>
+
+<%= form_with model: @producer, url: trading_producer_retention_details_path(@producer), method: :patch,
+      class: form_surface_class("mt-6 space-y-6"), data: { controller: "form-validation" } do |form| %>
+  <%= hidden_field_tag :picker, "1" if picker_request? %>
+  <%= hidden_field_tag :season_year, @details.season.year %>
+  <%= render "shared/form_errors", record: @producer %>
+  <%= render "shared/form_errors", record: @details.setting %>
+
+  <% if @edits_producer %>
+    <section>
+      <h2 class="mb-3 text-lg font-semibold"><%= Producer.model_name.human %>: <%= @producer.full_name %></h2>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <%= form.label :ihcafe_code, class: "field-label" %>
+          <%= form.text_field :ihcafe_code, placeholder: t("trading.producers.form.ihcafe_code_placeholder"), autocomplete: "off",
+                class: "field-input uppercase", **field_format_attributes(Producer, :ihcafe_code, :ihcafe_code) %>
+        </div>
+        <%= form.fields_for :person do |person_form| %>
+          <div>
+            <%= person_form.label :rtn, class: "field-label" %>
+            <%= person_form.text_field :rtn, class: "field-input", **field_format_attributes(Person, :rtn, :rtn) %>
+          </div>
+          <div>
+            <%= person_form.label :phone, class: "field-label" %>
+            <%= person_form.telephone_field :phone, value: format_phone(@producer.person.phone), class: "field-input",
+                  **field_format_attributes(Person, :phone, :phone) %>
+          </div>
+          <%= render "shared/address_fields", form: person_form, map: false %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <% if @edits_setting %>
+    <% setting = @details.setting %>
+    <% year = @details.season.year %>
+    <section>
+      <h2 class="text-lg font-semibold"><%= t(".business") %></h2>
+      <p class="mb-3 text-xs text-ink-muted"><%= t(".business_help") %></p>
+      <%= fields model: setting do |setting_form| %>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <%= setting_form.label :owner_name, class: "field-label" %>
+            <%= setting_form.text_field :owner_name, class: "field-input", **field_format_attributes(SiteSetting, :owner_name, :person_name) %>
+          </div>
+          <div>
+            <%= setting_form.label :rtn, class: "field-label" %>
+            <%= setting_form.text_field :rtn, class: "field-input", **field_format_attributes(SiteSetting, :rtn, :rtn) %>
+          </div>
+          <div>
+            <%= setting_form.label :ihcafe_code, class: "field-label" %>
+            <%= setting_form.text_field :ihcafe_code, maxlength: 30, class: "field-input" %>
+          </div>
+          <div>
+            <%= label_tag "retention_license", t("trading.retention_details.license", season: @details.season.label), class: "field-label" %>
+            <%= text_field_tag "site_setting[season_licenses][#{year}]", setting.operating_license(@details.season), id: "retention_license",
+                  maxlength: 40, class: "field-input" %>
+          </div>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
+  <div class="flex flex-wrap gap-3">
+    <%= form.submit t(".submit"), class: "btn btn-primary" %>
+    <%= cancel_button trading_producer_path(@producer, tab: "retentions") %>
+  </div>
+<% end %>

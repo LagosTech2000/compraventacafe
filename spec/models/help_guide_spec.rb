@@ -41,7 +41,7 @@ RSpec.describe HelpGuide do
   it "says what else changes where a screen registers, pays or voids something" do
     %w[
       trading.purchases.form trading.invoices.form trading.invoice_voids.form trading.invoice_payments.form
-      trading.hauler_payments.form sales.shipments.form sales.sales.form sales.sale_payments.form
+      trading.hauler_payments.form trading.retention_receipts.form sales.shipments.form sales.sales.form sales.sale_payments.form
       sales.coffee_conversions.form sales.stock_counts.form loans.loans.form loans.payments.form
       finance.expenses.form finance.account_transfers.form finance.staff_payments.form farms.payments.form
       administration.person_merges.form administration.business_day_closes.index assistants.show

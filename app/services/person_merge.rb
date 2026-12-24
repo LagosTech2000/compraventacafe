@@ -103,6 +103,13 @@ class PersonMerge
     Payroll.where(id: primary.payroll_members.select(:payroll_id)).where(id: secondary.payroll_members.select(:payroll_id))
   end
 
+  # Seasons both have a retention receipt of: only one can stay.
+  def shared_retentions
+    return [] unless primary.producer && secondary.producer
+
+    [ primary, secondary ].map { it.producer.retention_receipts.active.pluck(:season_year) }.reduce(:&)
+  end
+
   # --- Merging ------------------------------------------------------------------
 
   def valid?
@@ -112,6 +119,9 @@ class PersonMerge
       errors.add(:base, :shared_payroll, payrolls: payrolls.to_sentence)
     end
     errors.add(:base, :both_staff) if StaffMember.where(person_id: primary.id).exists? && StaffMember.where(person_id: secondary.id).exists?
+    if (seasons = shared_retentions).any?
+      errors.add(:base, :both_retentions, seasons: seasons.map { Season.new(it).label }.to_sentence)
+    end
     errors.empty?
   end
 
@@ -179,6 +189,7 @@ class PersonMerge
       @moved[:farms] = other.farms.size
       @moved[:purchases] = Purchase.where(producer_id: other.id).update_all(producer_id: kept.id)
       @moved[:invoices] = Invoice.where(producer_id: other.id).update_all(producer_id: kept.id)
+      @moved[:retention_receipts] = RetentionReceipt.where(producer_id: other.id).update_all(producer_id: kept.id)
       other.update_columns(ihcafe_code: nil) if producer_attributes.key?(:ihcafe_code)
       kept.update!(producer_attributes) if producer_attributes.any?
       Producer.find(other.id).destroy!
@@ -194,6 +205,7 @@ class PersonMerge
 
       Purchase.where(farm_id: farm.id).update_all(farm_id: same.id)
       Payroll.where(farm_id: farm.id).update_all(farm_id: same.id)
+      RetentionReceipt.where(farm_id: farm.id).update_all(farm_id: same.id)
       move_plots(farm, same)
       fill = FARM_GROUPS.select { |group| group.all? { same.public_send(it).blank? } && group.any? { farm.public_send(it).present? } }
                         .flatten.index_with { farm.public_send(it) }

@@ -33,6 +33,7 @@ module AuditHelper
     return t("administration.audit_events.filtered") if value == AuditEvent::FILTERED
     return "—" if value.nil? || value == ""
     return t("administration.audit_events.#{value}") if value == true || value == false
+    return value.map { |key, entry| "#{key}: #{entry}" }.join(", ").presence || "—" if value.is_a?(Hash)
 
     model = event.auditable_type&.safe_constantize
     key = "activerecord.attributes.#{model&.model_name&.i18n_key}.#{attribute}/#{value}"

@@ -1,0 +1,21 @@
+<% producer = @receipt.producer %>
+<% content_for :title, t(".title", number: @receipt.display_number) %>
+<%= render "trading/nav" %>
+
+<h1 class="text-2xl font-bold"><%= t(".title", number: @receipt.display_number) %></h1>
+<p class="mt-1 text-sm text-ink-muted"><%= producer.full_name %> · <%= format_season(@receipt.season) %></p>
+<p class="flash-alert mt-4 text-sm" role="status"><%= t(".warning") %></p>
+
+<%= form_with model: @receipt, url: trading_producer_retention_receipt_void_path(producer, @receipt), method: :post,
+      class: form_surface_class("mt-6 space-y-6"), data: { controller: "form-validation" } do |form| %>
+  <%= render "shared/form_errors", record: @receipt %>
+  <div>
+    <%= form.label :void_reason, class: "field-label" %>
+    <%= form.text_field :void_reason, required: true, maxlength: 200, autofocus: true, class: "field-input",
+          data: { missing_message: "#{RetentionReceipt.human_attribute_name(:void_reason)} #{t("errors.messages.blank")}" } %>
+  </div>
+  <div class="flex flex-wrap gap-3">
+    <%= form.submit t(".submit"), class: "btn btn-primary" %>
+    <%= cancel_button trading_producer_retention_receipt_path(producer, @receipt) %>
+  </div>
+<% end %>

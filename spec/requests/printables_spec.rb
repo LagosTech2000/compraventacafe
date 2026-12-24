@@ -100,6 +100,14 @@ RSpec.describe "Printable documents" do
     expect_letterhead("Recibo de abono", count: 2)
   end
 
+  it "puts it on the retention receipt, original and copy" do
+    create(:purchase, producer:)
+    receipt = create(:retention_receipt, producer:)
+    get trading_producer_retention_receipt_path(producer, receipt)
+    expect_letterhead("Comprobante de retención #{receipt.display_number}", count: 2)
+    expect_copy_on_its_own_page
+  end
+
   it "calls «Pago» on the invoice the payment that cancelled it, and «Abono» one that left a balance (Fernando, 2026-11-16)" do
     paid = InvoiceIssuer.new(producer:, user:, purchase_ids: [ create(:purchase, producer:).id ], payment_status: "paid", payment_method: "cash").call.invoice
     get trading_invoice_path(paid)

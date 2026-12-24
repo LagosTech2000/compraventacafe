@@ -1,0 +1,57 @@
+<% content_for :title, t(".title") %>
+<%= render "trading/nav" %>
+
+<h1 class="text-2xl font-bold"><%= t(".title") %></h1>
+<p class="mt-1 text-sm text-ink-muted"><%= @producer.full_name %></p>
+
+<%# What the paper would print blank, to fill it without leaving. %>
+<%= render "trading/retention_details/missing", picker: true,
+      details: RetentionDetails.new(@producer, season: @receipt.season || Season.current, setting: site_setting) %>
+
+<% if @seasons.empty? && @receipt.errors.empty? %>
+  <p class="empty-state mt-6"><%= t(".no_seasons") %></p>
+  <p class="mt-4"><%= cancel_button trading_producer_path(@producer, tab: "retentions") %></p>
+<% else %>
+  <%= form_with model: @receipt, url: trading_producer_retention_receipts_path(@producer), class: form_surface_class("mt-6 space-y-6"),
+        data: { controller: "form-validation retention-receipt", retention_receipt_quintals_value: @seasons.transform_values(&:to_f).to_json } do |form| %>
+    <%= render "shared/form_errors", record: @receipt %>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div>
+        <%= form.label :season_year, class: "field-label" %>
+        <%= form.select :season_year, @seasons.keys.map { |year| [ format_season(Season.new(year)), year ] }, {}, required: true, class: "field-input",
+              data: { retention_receipt_target: "season", action: "retention-receipt#calculate" } %>
+        <p class="mt-1 text-xs text-ink-muted"><%= t(".season_help") %></p>
+      </div>
+      <div>
+        <%= form.label :price_per_quintal, class: "field-label" %>
+        <%= form.number_field :price_per_quintal, required: true, min: 0.01, max: 999_999.99, step: 0.01, inputmode: "decimal", autofocus: true,
+              class: "field-input text-lg", data: { retention_receipt_target: "price", action: "input->retention-receipt#calculate" } %>
+      </div>
+      <div>
+        <%= form.label :farm_id, class: "field-label" %>
+        <%= form.collection_select :farm_id, @producer.farms, :id, :name, { include_blank: t(".no_farm") }, class: "field-input" %>
+      </div>
+      <div>
+        <%= form.label :issued_on, class: "field-label" %>
+        <%= form.date_field :issued_on, required: true, max: latest_date, class: "field-input" %>
+      </div>
+    </div>
+
+    <dl class="grid grid-cols-2 gap-3">
+      <div class="stat">
+        <dt><%= RetentionReceipt.human_attribute_name(:quintals) %></dt>
+        <dd data-retention-receipt-target="quintals">—</dd>
+      </div>
+      <div class="stat">
+        <dt><%= RetentionReceipt.human_attribute_name(:total) %></dt>
+        <dd data-retention-receipt-target="total">—</dd>
+      </div>
+    </dl>
+
+    <div class="flex flex-wrap gap-3">
+      <%= form.submit t(".submit"), class: "btn btn-primary" %>
+      <%= cancel_button trading_producer_path(@producer, tab: "retentions") %>
+    </div>
+  <% end %>
+<% end %>

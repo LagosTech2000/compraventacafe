@@ -29,6 +29,16 @@
         <dd class="mt-1 tabular-nums"><%= setting.rtn.presence || "—" %></dd>
       </div>
       <div>
+        <dt class="text-xs font-semibold tracking-wide text-ink-muted uppercase"><%= SiteSetting.human_attribute_name(:ihcafe_code) %></dt>
+        <dd class="mt-1 tabular-nums"><%= setting.ihcafe_code.presence || "—" %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold tracking-wide text-ink-muted uppercase"><%= SiteSetting.human_attribute_name(:operating_licenses) %></dt>
+        <% SiteSetting.license_seasons.each do |season| %>
+          <dd class="mt-1 tabular-nums"><%= season.label %>: <%= setting.operating_license(season) || "—" %></dd>
+        <% end %>
+      </div>
+      <div>
         <dt class="text-xs font-semibold tracking-wide text-ink-muted uppercase"><%= SiteSetting.human_attribute_name(:owner_name) %></dt>
         <dd class="mt-1"><%= setting.owner_name.presence || "—" %></dd>
       </div>

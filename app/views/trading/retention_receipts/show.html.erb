@@ -1,0 +1,48 @@
+<% content_for :title, t(".title", number: @receipt.display_number) %>
+<%= render "shared/breadcrumbs", crumbs: producer_crumbs(@producer, [ t(".title", number: @receipt.display_number) ]) %>
+
+<div class="mb-6 flex flex-wrap items-start justify-between gap-4 print:hidden">
+  <div>
+    <h1 class="text-2xl font-bold"><%= t(".title", number: @receipt.display_number) %></h1>
+    <p class="mt-1 text-sm text-ink-muted"><%= @producer.full_name %> · <%= format_season(@receipt.season) %></p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <% if policy(@receipt).void? %>
+      <%= modal_link_to t(".void"), new_trading_producer_retention_receipt_void_path(@producer, @receipt), class: "btn" %>
+    <% end %>
+    <% if modal_request? %>
+      <%# Printing needs the full page: it holds the original and the copy. %>
+      <%= page_link_to t(".print"), trading_producer_retention_receipt_path(@producer, @receipt), class: "btn btn-primary", autofocus: true %>
+    <% else %>
+      <div data-controller="print">
+        <button type="button" class="btn btn-primary" data-action="print#print" autofocus><%= t(".print") %></button>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<% if @receipt.voided? %>
+  <p class="flash-alert mb-6 print:hidden" role="status"><%= t(".voided", date: l(@receipt.voided_at.to_date), name: @receipt.voided_by.name, reason: @receipt.void_reason) %></p>
+<% elsif (today = @receipt.changed_quintals) %>
+  <p class="flash-alert mb-6 print:hidden" role="status" data-retention-changed><%= t(".changed", today: format_quintals(today), printed: format_quintals(@receipt.quintals)) %></p>
+<% end %>
+
+<% unless @receipt.voided? %>
+  <div class="mb-6 print:hidden">
+    <%= render "trading/retention_details/missing", picker: false, details: RetentionDetails.new(@producer, season: @receipt.season, setting: site_setting) %>
+  </div>
+<% end %>
+
+<%# Original and copy each on its own page. %>
+<div class="space-y-6 print:space-y-0">
+  <%= render "receipt", receipt: @receipt, label: t(".original") %>
+  <% unless modal_request? %>
+    <div class="border-t border-line pt-6 print:break-before-page print:border-0 print:pt-0">
+      <%= render "receipt", receipt: @receipt, label: t(".copy") %>
+    </div>
+  <% end %>
+</div>
+
+<% unless modal_request? %>
+  <p class="mt-6 print:hidden"><%= link_to t(".back"), trading_producer_path(@producer, tab: "retentions"), class: "text-sm link" %></p>
+<% end %>

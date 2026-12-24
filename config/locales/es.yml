@@ -16,6 +16,7 @@ es:
     point: "punto"
     amount_exact: "%{words} lempiras exactos"
     amount_with_cents: "%{words} lempiras con %{cents}/100"
+    hundredths: "%{words} con %{hundredths}/100"
   # Documentos privados: el pagaré y el contrato de préstamo (PrivateDocument).
   private_documents:
     names:
@@ -1390,9 +1391,15 @@ es:
           summary: "Resumen"
           purchases: "Compras"
           invoices: "Facturas"
+          retentions: "Retención"
         no_purchases: "No hay compras que coincidan con los filtros."
         no_invoices: "No hay facturas que coincidan con los filtros."
         back: "Volver a productores"
+      retentions:
+        help: "El comprobante que se le entrega al productor al final de la temporada: uno por temporada, con original y copia."
+        new: "Hacer comprobante"
+        voided: "Anulado"
+        empty: "Todavía no tiene comprobantes de retención."
       summary:
         empty: "Este productor todavía no tiene compras."
         charts:
@@ -1554,7 +1561,7 @@ es:
         cancel: "Cancelar"
         weighings_help: "Anota cada pesada con su peso y los sacos contados. El peso bruto y los sacos son la suma; la tara es 1 lb por saco contado."
         damage_types_help: "Con daño, elige uno o más tipos."
-        common_coffee_help: "Solo pergamino húmedo. No cuenta en la retención de fin de temporada (cuando exista)."
+        common_coffee_help: "Solo pergamino húmedo. No cuenta en la retención de fin de temporada."
         damage_types_missing: "Elige al menos un tipo de daño."
         unusual:
           humidity:
@@ -1729,6 +1736,65 @@ es:
         error: "%{batch}: %{message}"
       create:
         success: "Factura creada."
+    retention_details:
+      license: "Licencia de operación %{season}"
+      missing:
+        missing: "Falta llenar:"
+        by_hand: "En el comprobante sale una línea para escribirlo a mano."
+        fill: "Llenar datos"
+      edit:
+        title: "Datos para el comprobante"
+        help: "Se guardan en la ficha del productor y en la configuración del sitio. Lo que dejes vacío sale como una línea para llenarlo a mano."
+        business: "Negocio (comprador)"
+        business_help: "Sale en los comprobantes de todos los productores. Solo lo cambia un administrador."
+        submit: "Guardar datos"
+      update:
+        success: "Datos guardados."
+    retention_receipts:
+      new:
+        title: "Hacer comprobante de retención"
+        no_seasons: "No hay QQ para otro comprobante: sus temporadas con compras ya lo tienen, o solo ha vendido café corriente."
+        season_help: "Solo salen las temporadas con QQ y sin comprobante."
+        no_farm: "Sin finca"
+        submit: "Guardar comprobante"
+      create:
+        success: "Comprobante de retención %{number} guardado."
+      show:
+        title: "Comprobante de retención %{number}"
+        print: "Imprimir"
+        void: "Anular"
+        voided: "Anulado el %{date} por %{name}: %{reason}"
+        changed: "Sus compras cambiaron después: hoy suman %{today} QQ y este comprobante dice %{printed} QQ. Para corregirlo, anúlalo y haz otro."
+        original: "ORIGINAL"
+        copy: "COPIA"
+        back: "Volver al productor"
+      receipt:
+        title: "Comprobante de retención"
+        season: "Cosecha %{season}"
+        voided: "ANULADO"
+        place: "Lugar"
+        name: "Nombre"
+        license: "N.º de licencia de operación"
+        home: "Domicilio"
+        village: "Aldea"
+        sections:
+          buyer: "Comprador"
+          producer: "Productor (vendedor)"
+          farm: "Ubicación de la finca"
+        figure: "Cantidad"
+        in_letters: "En letras"
+        quintals_in_letters: "%{words} quintales"
+        price: "Precio por quintal"
+        producer_signature: "Firma o huella del productor"
+        buyer_signature: "Sello y firma o huella del comprador"
+        registered_by: "Registrado por: %{name}"
+    retention_receipt_voids:
+      new:
+        title: "Anular comprobante de retención %{number}"
+        warning: "No se puede deshacer. Conserva su número y queda como anulado; después se puede hacer otro de la misma temporada."
+        submit: "Anular comprobante"
+      create:
+        success: "Comprobante de retención %{number} anulado."
     invoice_voids:
       new:
         title: "Anular factura %{number}"
@@ -7872,6 +7938,7 @@ es:
               - "Escribe el nombre como quieres que se vea en la barra y en los impresos."
               - "Escribe la ubicación (opcional)."
               - "Escribe el RTN del negocio (opcional, 14 dígitos): sale en las facturas."
+              - "Escribe la clave IHCAFE del negocio y la licencia de operación de cada temporada: salen en los comprobantes de retención."
               - "Elige el logo: una imagen PNG, JPG, WebP o GIF de hasta 1 MB. La vista previa muestra cómo queda en la barra."
               - "Escribe el propietario y los teléfonos: salen en el encabezado de la remisión."
               - "«Tolerancia de diferencia de peso»: cuánto puede diferir la báscula del comprador de la local antes de pedir motivo. «Tolerancia de merma»: lo mismo entre las compras de los lotes y la báscula local. Vacías, no se pide nada."
@@ -8191,6 +8258,54 @@ es:
               - "Desde la ventana de detalle, «Imprimir» abre la factura en página completa."
               - "En pergamino la factura muestra el porcentaje y los tipos de daño de cada compra; las libras restadas por daño se ven en la compra y en «Facturar compras»."
               - "Una factura no se edita ni se borra, y un abono no se edita: solo se quita el último. Para corregir la factura, se quitan sus abonos y un administrador la anula."
+        retention_details:
+          form:
+            title: "Datos para el comprobante de retención"
+            summary: "Lo que el comprobante imprime del productor y del negocio, para llenarlo sin salir de él."
+            steps:
+              - "Llena lo que falta del productor: clave IHCAFE, RTN, teléfono y dirección."
+              - "Si eres administrador, llena también lo del negocio: propietario, RTN, clave IHCAFE y licencia de esa cosecha."
+              - "Toca «Guardar datos»: vuelves al comprobante sin perder lo que escribiste."
+            effects:
+              - "Productor: los datos quedan en su ficha."
+              - "Negocio: cambian la configuración del sitio y salen en los comprobantes de todos los productores; el propietario y el RTN, también en los demás impresos que los llevan."
+        retention_receipts:
+          form:
+            title: "Hacer el comprobante de retención"
+            summary: "El comprobante que se le entrega al productor al final de la temporada, con sus QQ y su valor."
+            formulas:
+              - "Quintales = suma del peso neto de sus compras no anuladas de la temporada, sin café corriente, ÷ 125."
+              - "Valor = quintales × precio por quintal, redondeado a 2 decimales."
+            steps:
+              - "Elige la temporada: los quintales salen solos."
+              - "Escribe el precio por quintal y revisa el valor."
+              - "Elige la finca, si tiene, y la fecha. Toca «Guardar comprobante»: se abre para imprimirlo."
+            tips:
+              - "Hay uno por productor y temporada. Hazlo cuando ya estén todas sus compras: los QQ y el valor quedan guardados y no cambian después."
+              - "Cuenta todas las compras del productor, sin importar quién las registró."
+              - "Si falta un dato del productor o del negocio, toca «Llenar datos» para completarlo ahí mismo; si no, sale una línea para escribirlo a mano."
+              - "La clave IHCAFE del negocio y la licencia de operación de cada temporada se escriben en Administración → Configuración del sitio."
+            effects:
+              - "Solo es un impreso: no mueve dinero ni inventario, ni cambia los QQ del productor."
+          show:
+            title: "Comprobante de retención"
+            summary: "El comprobante del productor, con original y copia, cada uno en su hoja."
+            steps:
+              - "Toca «Imprimir»: el original y la copia salen cada uno en su hoja."
+              - "El productor y el comprador firman o ponen su huella."
+            tips:
+              - "No se edita. Para corregirlo, un administrador lo anula con un motivo y se hace otro."
+              - "Si las compras cambiaron después, un aviso dice cuántos QQ suman hoy."
+        retention_receipt_voids:
+          form:
+            title: "Anular un comprobante de retención"
+            summary: "Para corregir un comprobante: se anula con un motivo y se hace otro. Solo administradores."
+            steps:
+              - "Escribe el motivo y toca «Anular comprobante»."
+            tips:
+              - "Conserva su número y queda en la ficha del productor como anulado."
+            effects:
+              - "El productor puede tener otro comprobante de esa temporada. No cambia dinero, inventario ni QQ."
         invoice_voids:
           form:
             title: "Anular factura"
@@ -8245,6 +8360,7 @@ es:
               - "«Pendiente» muestra las compras sin facturar y las facturas pendientes de pago, con un botón para atenderlas, y sus préstamos con su score."
               - "«Resumen» compara sus temporadas, muestra lo comprado cada mes y qué estados del café vende."
               - "En «Compras» y «Facturas» están las listas completas, con filtros."
+              - "En «Retención» están sus comprobantes de fin de temporada y el botón para hacer uno."
             tips:
               - "Los QQ y totales no cuentan las compras anuladas; los QQ de temporada tampoco cuentan el café corriente."
               - "El precio promedio por libra es el total comprado entre las libras netas: mezcla todos los estados del café."
@@ -10847,6 +10963,7 @@ es:
         location_placeholder: "Por ejemplo: Mata de Plátano, Morocelí"
         location_help: "Opcional. Va debajo del nombre en el inicio de sesión y en los impresos."
         rtn_placeholder: "14 dígitos"
+        retention_help: "Opcionales. La clave IHCAFE y la licencia de cada temporada salen en los comprobantes de retención."
         rtn_help: "Opcional. El RTN del negocio, que sale en las facturas debajo del nombre y la ubicación."
         owner_help: "Opcional. Sale en la remisión de las salidas («De: …» y «Enviadas por»)."
         phones_help: "Opcionales. Salen en la remisión de las salidas."
@@ -11167,6 +11284,7 @@ es:
         supply_exits: "Salidas de insumos"
         fingerprints: "Huellas"
         purchases: "Compras"
+        retention_receipts: "Comprobantes de retención"
         invoices: "Facturas"
         farms: "Fincas"
         loans: "Préstamos"
@@ -11476,6 +11594,9 @@ es:
       purchase:
         one: "Compra"
         other: "Compras"
+      retention_receipt:
+        one: "Comprobante de retención"
+        other: "Comprobantes de retención"
       invoice:
         one: "Factura"
         other: "Facturas"
@@ -12508,6 +12629,22 @@ es:
         voided_at: "Anulada el"
         voided_by: "Anuló"
         voided_by_id: "Anuló"
+      retention_receipt:
+        number: "Número"
+        producer: "Productor"
+        producer_id: "Productor"
+        farm: "Finca"
+        farm_id: "Finca"
+        created_by_id: "Registró"
+        season_year: "Temporada"
+        issued_on: "Fecha"
+        quintals: "Quintales (QQ)"
+        price_per_quintal: "Precio por quintal (L)"
+        total: "Valor"
+        voided_at: "Anulado el"
+        voided_by: "Anuló"
+        voided_by_id: "Anuló"
+        void_reason: "Motivo de la anulación"
       invoice:
         number: "Número"
         issued_on: "Fecha"
@@ -12830,6 +12967,8 @@ es:
         logo_data: "Imagen del logo"
         business_name: "Nombre del negocio"
         location: "Ubicación"
+        ihcafe_code: "Clave IHCAFE del negocio"
+        operating_licenses: "Licencia de operación"
         rtn: "RTN del negocio"
         owner_name: "Propietario"
         phone: "Teléfono"
@@ -13435,6 +13574,13 @@ es:
               blank: "faltan: agrega al menos una pesada"
             purchased_at:
               after_its_lot_left: "no puede ser después de que su café salió con el %{batch} (%{left})"
+        retention_receipt:
+          attributes:
+            base:
+              already_voided: "El comprobante ya está anulado."
+            season_year:
+              taken_by: "ya tiene el comprobante %{number}: anúlalo para hacer otro"
+              no_quintals: "no tiene QQ para la retención"
         invoice:
           partial_not_less: "Un pago parcial debe ser menor que el total a pagar. Si se paga todo, elige «Cancelada»."
           attributes:
@@ -13552,6 +13698,7 @@ es:
         person_merge:
           same_person: "Elige a otra persona: no se puede fusionar una persona consigo misma."
           shared_payroll: "Las dos personas están en la planilla %{payrolls}: quita a una de ella antes de fusionarlas."
+          both_retentions: "Las dos personas tienen comprobante de retención de la temporada %{seasons}: anula uno antes de fusionarlas."
           both_staff: "Las dos personas están en la planilla interna: deja a una sola antes de fusionarlas."
           failed: "No se pudo fusionar: %{detail}"
         payroll_timesheet:

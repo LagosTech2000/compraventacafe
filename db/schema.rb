@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -1122,6 +1122,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_200000) do
     t.index ["zone_id"], name: "index_purchases_on_zone_id"
   end
 
+  create_table "retention_receipts", force: :cascade do |t|
+    t.integer "number", null: false
+    t.bigint "producer_id", null: false
+    t.bigint "farm_id"
+    t.bigint "created_by_id", null: false
+    t.integer "season_year", null: false
+    t.date "issued_on", null: false
+    t.decimal "quintals", precision: 12, scale: 2, null: false
+    t.decimal "price_per_quintal", precision: 12, scale: 2, null: false
+    t.decimal "total", precision: 14, scale: 2, null: false
+    t.datetime "voided_at"
+    t.bigint "voided_by_id"
+    t.string "void_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_retention_receipts_on_created_by_id"
+    t.index ["farm_id"], name: "index_retention_receipts_on_farm_id"
+    t.index ["number"], name: "index_retention_receipts_on_number", unique: true
+    t.index ["producer_id", "season_year"], name: "index_retention_receipts_on_active_producer_season", unique: true, where: "(voided_at IS NULL)"
+    t.index ["producer_id"], name: "index_retention_receipts_on_producer_id"
+    t.index ["voided_by_id"], name: "index_retention_receipts_on_voided_by_id"
+  end
+
   create_table "sale_lines", force: :cascade do |t|
     t.bigint "sale_id", null: false
     t.bigint "shipment_id", null: false
@@ -1391,6 +1414,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_200000) do
     t.date "supply_stock_starts_on"
     t.decimal "count_admin_percent", precision: 5, scale: 2, default: "2.0", null: false
     t.decimal "shrink_tolerance_percent", precision: 5, scale: 2
+    t.string "ihcafe_code"
+    t.jsonb "operating_licenses", default: {}, null: false
   end
 
   create_table "staff_advances", force: :cascade do |t|
@@ -1856,6 +1881,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_200000) do
   add_foreign_key "purchases", "vehicles"
   add_foreign_key "purchases", "warehouses"
   add_foreign_key "purchases", "zones"
+  add_foreign_key "retention_receipts", "farms"
+  add_foreign_key "retention_receipts", "producers"
+  add_foreign_key "retention_receipts", "users", column: "created_by_id"
+  add_foreign_key "retention_receipts", "users", column: "voided_by_id"
   add_foreign_key "sale_lines", "sales"
   add_foreign_key "sale_lines", "shipment_parts"
   add_foreign_key "sale_lines", "shipments"

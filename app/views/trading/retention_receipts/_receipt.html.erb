@@ -1,0 +1,78 @@
+<%# One printed copy of the retention receipt: who bought, who sold, the
+    farm, and the quintals and their value, in figures and in letters. An
+    empty detail prints a line to write it by hand. `label` is ORIGINAL or
+    COPIA. %>
+<% producer = receipt.producer %>
+<% person = producer.person %>
+<% farm = receipt.farm %>
+<% license = site_setting.operating_license(receipt.season) %>
+<% blank = tag.span("", class: "inline-block w-40 border-b border-ink/40 align-baseline") %>
+<% sections = {
+     buyer: [
+       [ t(".name"), business_owner.presence || business_name ], [ Person.human_attribute_name(:rtn), business_rtn ],
+       [ Producer.human_attribute_name(:ihcafe_code), site_setting.ihcafe_code ], [ t(".license"), license ]
+     ],
+     producer: [
+       [ t(".name"), person.full_name ], [ Person.human_attribute_name(:rtn), person.rtn ],
+       [ Producer.human_attribute_name(:ihcafe_code), producer.ihcafe_code ], [ Person.human_attribute_name(:phone), format_phone(person.phone) ],
+       [ t(".home"), person.address_line ], [ Person.human_attribute_name(:municipality), person.municipality&.name ],
+       [ Person.human_attribute_name(:department), person.department&.name ]
+     ],
+     farm: [
+       [ t(".name"), farm&.name ], [ t(".village"), farm&.address_line ],
+       [ Person.human_attribute_name(:municipality), farm&.municipality&.name ], [ Person.human_attribute_name(:department), farm&.department&.name ]
+     ]
+   } %>
+<article class="rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgb(29_21_18/0.04)] break-inside-avoid print:p-3 print:shadow-none print:rounded-none print:border-ink">
+  <%= render "shared/print_letterhead", title: t(".title"), number: receipt.display_number, label:, rtn: true, contact: true,
+        subtitle: t(".season", season: receipt.season.label), badge: (tag.span(t(".voided"), class: "badge badge-danger") if receipt.voided?) %>
+
+  <dl class="mt-4 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 print:grid-cols-2">
+    <div><dt class="inline font-semibold"><%= RetentionReceipt.human_attribute_name(:issued_on) %>:</dt> <dd class="inline"><%= l(receipt.issued_on, format: :long) %></dd></div>
+    <div><dt class="inline font-semibold"><%= t(".place") %>:</dt> <dd class="inline"><%= business_location.presence || blank %></dd></div>
+  </dl>
+
+  <% sections.each do |key, rows| %>
+    <section class="mt-4">
+      <h2 class="border-b border-ink pb-0.5 text-sm font-bold"><%= t(".sections.#{key}") %></h2>
+      <dl class="mt-1.5 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 print:grid-cols-2">
+        <% rows.each do |name, value| %>
+          <div><dt class="inline font-semibold"><%= name %>:</dt> <dd class="inline"><%= value.presence || blank %></dd></div>
+        <% end %>
+      </dl>
+    </section>
+  <% end %>
+
+  <table class="mt-5 w-full border border-ink text-sm">
+    <thead>
+      <tr class="border-b border-ink text-left">
+        <th class="p-2"></th>
+        <th class="p-2 text-right"><%= t(".figure") %></th>
+        <th class="p-2"><%= t(".in_letters") %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-b border-ink">
+        <th class="p-2 text-left"><%= RetentionReceipt.human_attribute_name(:quintals) %></th>
+        <td class="whitespace-nowrap p-2 text-right text-base font-bold tabular-nums"><%= format_quintals(receipt.quintals) %></td>
+        <td class="p-2 uppercase"><%= t(".quintals_in_letters", words: NumberWords.hundredths(receipt.quintals)) %></td>
+      </tr>
+      <tr class="border-b border-ink">
+        <th class="p-2 text-left"><%= t(".price") %></th>
+        <td class="whitespace-nowrap p-2 text-right tabular-nums"><%= format_money(receipt.price_per_quintal) %></td>
+        <td class="p-2"></td>
+      </tr>
+      <tr>
+        <th class="p-2 text-left"><%= RetentionReceipt.human_attribute_name(:total) %></th>
+        <td class="whitespace-nowrap p-2 text-right text-base font-bold tabular-nums"><%= format_money(receipt.total) %></td>
+        <td class="p-2 uppercase"><%= NumberWords.amount(receipt.total) %></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <footer class="mt-14 flex flex-wrap items-end justify-between gap-6 text-sm print:mt-16">
+    <div class="w-64 border-t border-ink pt-1 text-center"><%= t(".producer_signature") %></div>
+    <div class="w-64 border-t border-ink pt-1 text-center"><%= t(".buyer_signature") %></div>
+    <p class="w-full text-xs text-ink-muted"><%= t(".registered_by", name: receipt.created_by.name) %></p>
+  </footer>
+</article>

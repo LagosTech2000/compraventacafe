@@ -15,6 +15,7 @@ class Farm < ApplicationRecord
   belongs_to :producer, optional: true
   has_many :payrolls, dependent: :restrict_with_error
   has_many :purchases, dependent: :restrict_with_error
+  has_many :retention_receipts, dependent: :restrict_with_error
   has_many :plots, -> { order(:name) }, class_name: "FarmPlot", dependent: :destroy, inverse_of: :farm
   accepts_nested_attributes_for :plots, allow_destroy: true, reject_if: :blank_plot?
 
@@ -67,7 +68,7 @@ class Farm < ApplicationRecord
   def area = (FarmArea.new(area_value, area_unit) if area_value && FarmArea::UNITS.include?(area_unit))
 
   # Who it belongs to can change while nothing names it yet.
-  def owner_locked? = persisted? && (purchases.exists? || payrolls.exists?)
+  def owner_locked? = persisted? && (purchases.exists? || payrolls.exists? || retention_receipts.exists?)
 
   # Its active plots for a form that picks one (a purchase): [id, name].
   def plot_options = plots.select(&:active?).map { [ it.id, it.name ] }

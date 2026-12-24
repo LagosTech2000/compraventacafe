@@ -199,6 +199,8 @@
         <% end %>
       </div>
       <% end %>
+    <% when "retentions" %>
+      <%= render "trading/producers/retentions", producer: @producer, receipts: @receipts %>
     <% end %>
   </div>
 </div>

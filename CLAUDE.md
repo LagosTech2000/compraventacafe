@@ -128,7 +128,7 @@ El primer administrador se crea con `db:seed` leyendo `ADMIN_NAME`,
 
 | Punto | Qué bloquea | Quién decide |
 | --- | --- | --- |
-| Retención de fin de temporada (2026-12-21: se le imprime al productor el «Comprobante de compra de café», formato por recibir en PDF; a veces los dueños la compran: precio de ellos, pago en efectivo, la pasan a su nombre en el IHCAFE y el banco les paga. Falta: ¿es una compra del sistema o un registro aparte?, ¿sale de los QQ del productor y suma a los de los dueños?, ¿el pago del banco entra a una cuenta?) | Comprobante y compra de la retención | Cliente |
+| Compra de la retención por los dueños (2026-12-21: a veces la compran: precio de ellos, pago en efectivo, la pasan a su nombre en el IHCAFE y el banco les paga; el comprobante para el productor ya está, 2026-12-24. Falta: ¿es una compra del sistema o un registro aparte?, ¿sale de los QQ del productor y suma a los de los dueños?, ¿el pago del banco entra a una cuenta?) | Compra de la retención | Cliente |
 | Reportes por temporada (qué muestran) | El reporte de temporada que pida el cliente; los reportes generales ya filtran por temporada | Cliente |
 | Si la factura siempre agrupa hasta 4 compras | Hoy no hay límite | Cliente |
 | Cómo calcula el dueño la ganancia (2026-12-18: nunca la calcularon; la quieren por semana, mes y temporada, todo es costo y cuenta el café sin vender; falta: ¿un préstamo es costo o solo cuentan sus intereses?, ¿semana de lunes a domingo?) | Reporte de utilidad neta | Cliente |

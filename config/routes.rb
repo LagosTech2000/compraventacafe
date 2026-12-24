@@ -116,7 +116,14 @@ Rails.application.routes.draw do
       # Payments to the producer ("abonos"), each with its receipt.
       resources :payments, only: %i[ new create show destroy ], controller: "invoice_payments"
     end
-    resources :producers, except: :destroy
+    resources :producers, except: :destroy do
+      # The end-of-season retention receipt (Fernando, 2026-12-24), and what
+      # it prints that is still empty, filled from it.
+      resource :retention_details, only: %i[ edit update ], controller: "retention_details"
+      resources :retention_receipts, only: %i[ new create show ] do
+        resource :void, only: %i[ new create ], controller: "retention_receipt_voids"
+      end
+    end
     # The card beside the purchase form: the producer picked, at a glance.
     resources :producer_cards, only: :show
     # Carreros: their commissions and the payments of them, each with its receipt.

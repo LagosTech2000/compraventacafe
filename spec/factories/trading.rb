@@ -38,6 +38,15 @@ FactoryBot.define do
     price_per_pound { 58 }
   end
 
+  # Its producer needs coffee of the season: create(:purchase, producer:) first.
+  factory :retention_receipt do
+    producer
+    created_by { SpecOwner.user || association(:user) }
+    season_year { Season.current.year }
+    issued_on { Time.zone.today }
+    price_per_quintal { 7_500 }
+  end
+
   factory :invoice do
     producer
     created_by { SpecOwner.user || association(:user) }

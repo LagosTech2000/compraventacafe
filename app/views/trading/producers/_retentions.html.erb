@@ -1,0 +1,39 @@
+<%# Retention tab of the producer page: the receipts made, one per season,
+    and the button to make the next one. %>
+<div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+  <p class="max-w-xl text-sm text-ink-muted"><%= t(".help") %></p>
+  <% if policy(RetentionReceipt).create? %>
+    <%= modal_link_to t(".new"), new_trading_producer_retention_receipt_path(producer), class: "btn btn-primary" %>
+  <% end %>
+</div>
+<% if receipts.any? %>
+  <div class="mt-4 overflow-x-auto panel">
+    <table class="data-table data-table-compact" data-controller="table-sort">
+      <thead>
+        <tr>
+          <th><%= RetentionReceipt.human_attribute_name(:number) %></th>
+          <th><%= RetentionReceipt.human_attribute_name(:season_year) %></th>
+          <th><%= RetentionReceipt.human_attribute_name(:issued_on) %></th>
+          <th class="text-right"><%= RetentionReceipt.human_attribute_name(:quintals) %></th>
+          <th class="text-right"><%= RetentionReceipt.human_attribute_name(:total) %></th>
+          <th data-sort="false"><span class="sr-only"><%= t("shared.detail") %></span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% receipts.each do |receipt| %>
+          <tr id="<%= dom_id(receipt) %>">
+            <td class="whitespace-nowrap tabular-nums"><%= receipt.display_number %>
+              <% if receipt.voided? %><span class="badge badge-neutral ml-1"><%= t(".voided") %></span><% end %></td>
+            <td class="whitespace-nowrap"><%= receipt.season.label %></td>
+            <td class="whitespace-nowrap"><%= l(receipt.issued_on) %></td>
+            <td class="whitespace-nowrap text-right tabular-nums"><%= format_quintals(receipt.quintals) %></td>
+            <td class="whitespace-nowrap text-right tabular-nums"><%= format_money(receipt.total) %></td>
+            <td class="cell-actions"><%= detail_button trading_producer_retention_receipt_path(producer, receipt) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="empty-state mt-4"><%= t(".empty") %></p>
+<% end %>

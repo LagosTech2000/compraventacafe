@@ -23,7 +23,8 @@ module Administration
       end
 
       def site_setting_params
-        params.expect(site_setting: [ :business_name, :location, :rtn, :owner_name, :phone, :secondary_phone, :weight_tolerance_percent, :shrink_tolerance_percent, :count_admin_percent, :cherry_warning_hours, :cherry_critical_hours, :cherry_yield_percent, :drying_yield_percent, :logo, :remove_logo ])
+        params.expect(site_setting: [ :business_name, :location, :rtn, :ihcafe_code, :owner_name, :phone, :secondary_phone, :weight_tolerance_percent, :shrink_tolerance_percent, :count_admin_percent, :cherry_warning_hours, :cherry_critical_hours, :cherry_yield_percent, :drying_yield_percent, :logo, :remove_logo,
+                                      season_licenses: SiteSetting.license_seasons.map { it.year.to_s } ])
       end
   end
 end

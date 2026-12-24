@@ -28,6 +28,25 @@
     <p class="mt-1 text-xs text-ink-muted"><%= t("administration.site_settings.form.rtn_help") %></p>
   </div>
 
+  <%# What the retention receipts say of the buyer (Fernando, 2026-12-24). %>
+  <div>
+    <%= form.label :ihcafe_code, class: "field-label" %>
+    <%= form.text_field :ihcafe_code, maxlength: 30, class: "field-input max-w-xs" %>
+  </div>
+  <fieldset>
+    <legend class="field-label"><%= SiteSetting.human_attribute_name(:operating_licenses) %></legend>
+    <div class="grid max-w-md gap-4 sm:grid-cols-2">
+      <% SiteSetting.license_seasons.each do |season| %>
+        <div>
+          <%= label_tag "site_setting_license_#{season.year}", format_season(season), class: "text-xs text-ink-muted" %>
+          <%= text_field_tag "site_setting[season_licenses][#{season.year}]", setting.operating_license(season),
+                id: "site_setting_license_#{season.year}", maxlength: 40, class: "field-input" %>
+        </div>
+      <% end %>
+    </div>
+    <p class="mt-1 text-xs text-ink-muted"><%= t("administration.site_settings.form.retention_help") %></p>
+  </fieldset>
+
   <%# Who the business belongs to and its phones: the shipments' remission. %>
   <div>
     <%= form.label :owner_name, class: "field-label" %>

@@ -39,6 +39,7 @@ El único lugar donde vive el español es `config/locales/es.yml`.
 | Factura (recibo al productor) | `Invoice` |
 | Cancelada / pago parcial / pendiente de pago (PXP) | `paid` / `partial` / `pending` (`Invoice::PAYMENT_STATUSES`; filtro `unpaid` = pendiente o parcial) |
 | Abono a factura (pago al productor) / recibo de pago | `InvoicePayment` / `trading/invoice_payments#show` |
+| Comprobante de retención / licencia de operación (por temporada) | `RetentionReceipt` / `SiteSetting#operating_licenses` |
 | Cierre diario | `DailyClose` |
 | Cierre del día (todo el negocio, con candado) / día cerrado | `BusinessDayClose` (`administration/day_closes`) / `DayLock` (`locks_day`) |
 | Préstamo / abono | `Loan` / `LoanPayment` |

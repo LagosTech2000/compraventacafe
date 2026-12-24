@@ -15,11 +15,12 @@ module Trading
       @last_purchased = Purchase.owned.active.where(producer_id: @producers.map(&:id)).group(:producer_id).maximum(:purchased_at)
     end
 
-    TABS = %w[summary purchases invoices].freeze
+    TABS = %w[summary purchases invoices retentions].freeze
 
     # Header with the pinned figures; a side column with the producer's
     # record, what is pending and their loans; then one tab at a time:
-    # summary (seasons and this season's mix), purchases or invoices.
+    # summary (seasons and this season's mix), purchases, invoices or the
+    # retention receipts.
     def show
       @tab = params[:tab].presence_in(TABS) || TABS.first
       @profile = ProducerProfile.new(@producer)
@@ -32,6 +33,8 @@ module Trading
       when "invoices"
         @filter = ProducerInvoiceFilter.new(params)
         @invoices, @next_page = @filter.results(@producer.invoices.owned)
+      when "retentions"
+        @receipts = @producer.retention_receipts.owned.newest_first
       end
     end
 

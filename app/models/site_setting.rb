@@ -4,7 +4,8 @@
 # digits like a person's) and its logo (the home button of the
 # navigation bar and the sign-in page). Admins set it in Administración →
 # Configuración del sitio. Its owner and phones go on the shipments'
-# remission (Fernando, 2026-11-12).
+# remission (Fernando, 2026-11-12). Its IHCAFE code and operating license
+# (one per season) go on the retention receipts (Fernando, 2026-12-24).
 #
 # One row. Until an admin saves it, the values come from es.yml (negocio.*).
 # The logo's bytes are stored in the row and served by SiteLogosController;
@@ -23,7 +24,7 @@ class SiteSetting < ApplicationRecord
   MAX_LOGO_SIZE = 1.megabyte
   # Every column but the logo's bytes, for pages that only need to know
   # whether there is a logo.
-  LIGHT_COLUMNS = %w[id business_name location rtn owner_name phone secondary_phone supply_stock_starts_on weight_tolerance_percent shrink_tolerance_percent cherry_warning_hours cherry_critical_hours cherry_yield_percent drying_yield_percent count_admin_percent logo_content_type logo_filename logo_byte_size created_at updated_at].freeze
+  LIGHT_COLUMNS = %w[id business_name location rtn ihcafe_code operating_licenses owner_name phone secondary_phone supply_stock_starts_on weight_tolerance_percent shrink_tolerance_percent cherry_warning_hours cherry_critical_hours cherry_yield_percent drying_yield_percent count_admin_percent logo_content_type logo_filename logo_byte_size created_at updated_at].freeze
 
   self.audit_skipped_attributes = %w[logo_data]
 
@@ -33,11 +34,15 @@ class SiteSetting < ApplicationRecord
   normalizes :business_name, :location, with: ->(value) { value.squish.presence }
   normalizes :rtn, with: FieldFormats::DIGITS
   normalizes :owner_name, with: ->(value) { value.squish.presence }
+  # Written as the IHCAFE gives it: a buyer's («I-0-0-0000») is not like a producer's.
+  normalizes :ihcafe_code, with: ->(value) { value.squish.upcase.presence }
   normalizes :phone, :secondary_phone, with: FieldFormats::PHONE
 
   validates :business_name, presence: true, length: { maximum: 80 }
   validates :location, length: { maximum: 120 }
   validates :rtn, field_format: :rtn
+  validates :ihcafe_code, length: { maximum: 30 }
+  validate :licenses_length
   validates :owner_name, field_format: :person_name, length: { maximum: 100 }
   validates :phone, :secondary_phone, field_format: :phone
   # Comercialización: from what difference between scales a shipment stands out.
@@ -70,12 +75,30 @@ class SiteSetting < ApplicationRecord
 
   def audit_label = self.class.model_name.human
 
+  # The operating license of a season («100-2025/2026»), or nil.
+  def operating_license(season) = operating_licenses[season.year.to_s]
+
+  # From the form: { "2026" => "100-2026/2027" }. The seasons not written
+  # keep theirs; an empty one is removed.
+  def season_licenses=(licenses)
+    written = licenses.to_h.filter_map { |year, number| [ year.to_s, number.to_s.squish ] if year.to_s.match?(/\A\d{4}\z/) }.to_h
+    self.operating_licenses = operating_licenses.merge(written).compact_blank
+  end
+
+  # The seasons the form asks a license for: this one and the last, whose
+  # receipts are still being made when a new one starts.
+  def self.license_seasons = [ Season.current, Season.new(Season.current.year - 1) ]
+
   def logo? = logo_byte_size.to_i.positive?
 
   # Changes when the logo does, so browsers can keep it cached until then.
   def logo_version = updated_at.to_i
 
   private
+    def licenses_length
+      errors.add(:operating_licenses, :too_long, count: 40) if operating_licenses.values.any? { it.length > 40 }
+    end
+
     def take_logo
       if logo.respond_to?(:read)
         @logo_bytes = logo.read.b

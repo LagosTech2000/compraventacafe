@@ -74,7 +74,7 @@ class Purchase < ApplicationRecord
   validate :voided_not_invoiced
   validate :invoiced_unchanged, on: :update, if: -> { invoice_id_in_database.present? && invoice_id == invoice_id_in_database && !Current.unlocked? }
   # «Café corriente» (Fernando, 2026-11-12): only wet parchment; it will not
-  # count in the end-of-season retention (an open point, not built yet).
+  # count in the end-of-season retention (RetentionReceipt).
   before_validation { self.common_coffee = false unless coffee_state == "wet_parchment" }
   # No farm, no plot: a plot goes with its farm.
   before_validation { self.farm_plot_id = nil if farm_id.nil? }

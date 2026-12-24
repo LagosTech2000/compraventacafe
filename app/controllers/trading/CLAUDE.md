@@ -41,7 +41,26 @@ textos; la clave y el código siguen siendo `trading`.
   sale **aparte, también por temporada** («QQ de café corriente»,
   `season_common_quintals`, columna en «Por temporada», en la lista y en el
   reporte). Compras, inventario, facturas y totales en lempiras siguen
-  contando todo. Qué se hace con la retención sigue abierto.
+  contando todo.
+- **Comprobante de retención** (Fernando, 2026-12-24) [CONFIRMADO]: el
+  impreso que se le entrega al productor al final de la temporada
+  (`RetentionReceipt`, pestaña «Retención» de su ficha,
+  `trading/retention_receipts`). El «Comprobante de compra de café» del
+  IHCAFE fue **solo referencia** de qué datos lleva: el nuestro va con el
+  encabezado y el número propio del negocio, nunca con el nombre, el rango
+  ni la numeración del IHCAFE. Quintales = los de la temporada sin café
+  corriente; **el precio por quintal se escribe al hacerlo**; los dos
+  quedan guardados. Lleva la clave IHCAFE del negocio y la licencia de
+  operación **de esa temporada** (`SiteSetting#operating_license`). Un dato
+  vacío sale como línea para llenarlo a mano, y «Llenar datos» lo
+  completa en una ventana encima, sin perder lo escrito
+  (`RetentionDetails`, `trading/retention_details`: lo del productor pide
+  editar Productores; lo del negocio, ser administrador). **Solo es papel**: no mueve
+  dinero, inventario ni QQ. Decisiones de implementación, **por
+  confirmar**: uno por productor y temporada; no se edita, lo anula un
+  administrador con motivo; cuenta las compras de todos los usuarios; lo
+  hace quien puede crear en Productores. La **compra** de la retención por
+  los dueños sigue abierta (CLAUDE.md raíz).
 - **Forma de pesar** (`Purchase#weight_mode`) [CONFIRMADO, Fernando,
   2026-10-10]: `single` (peso bruto directo; sacos = bruto ÷ 165 y tara como
   arriba) o `weighings` (por pesadas, `PurchaseWeighing`: peso + sacos
@@ -239,7 +258,7 @@ textos; la clave y el código siguen siendo `trading`.
   parcial `trading/_lifecycle` muestra los pasos y el botón del siguiente paso
   en el detalle de compra, el de factura y al facturar. El Resumen del módulo
   tiene el panel "Qué sigue" con el trabajo pendiente de cada paso. La
-  retención de fin de temporada no es un paso todavía (punto abierto).
+  retención de fin de temporada no es un paso de la compra: tiene su comprobante.
 - **Pago a carreros en efectivo** (cliente, 2026-12-18: al final de la
   temporada o en abonos, en efectivo): «Pagar al carrero» empieza en
   efectivo con su cuenta por defecto.
