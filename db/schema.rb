@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -349,6 +349,41 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
     t.index ["person_id"], name: "index_collaborators_on_person_id", unique: true
   end
 
+  create_table "completion_contracts", force: :cascade do |t|
+    t.string "title", null: false
+    t.text "body", null: false
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.text "payment_instructions"
+    t.bigint "signer_id", null: false
+    t.boolean "active", default: false, null: false
+    t.datetime "activated_at"
+    t.string "client_name"
+    t.string "client_dni"
+    t.datetime "accepted_at"
+    t.datetime "client_signed_at"
+    t.jsonb "client_signature"
+    t.string "client_ip"
+    t.string "client_device"
+    t.string "client_seal"
+    t.date "paid_on"
+    t.string "payment_method"
+    t.string "payment_reference"
+    t.string "developer_name"
+    t.string "developer_dni"
+    t.datetime "developer_signed_at"
+    t.jsonb "developer_signature"
+    t.string "developer_ip"
+    t.string "developer_device"
+    t.string "final_seal"
+    t.datetime "voided_at"
+    t.string "void_reason"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "((voided_at IS NULL))", name: "index_completion_contracts_on_current", unique: true, where: "(voided_at IS NULL)"
+    t.index ["signer_id"], name: "index_completion_contracts_on_signer_id"
+  end
+
   create_table "control_settings", force: :cascade do |t|
     t.decimal "hourly_rate", precision: 12, scale: 2, default: "100.0", null: false
     t.datetime "created_at", null: false
@@ -356,6 +391,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
     t.boolean "assistant_on", default: true, null: false
     t.decimal "assistant_monthly_cap", precision: 10, scale: 2, default: "10.0", null: false
     t.datetime "assistant_spend_reset_at"
+    t.datetime "paused_at"
+    t.string "pause_message"
+    t.date "first_used_on"
+    t.boolean "survey_answered_for", default: false, null: false
   end
 
   create_table "credit_suppliers", force: :cascade do |t|
@@ -1003,6 +1042,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "title"
+    t.string "used_for", default: "loan", null: false
+    t.boolean "active", default: true, null: false
     t.index ["key"], name: "index_private_documents_on_key", unique: true
     t.index ["updated_by_id"], name: "index_private_documents_on_updated_by_id"
   end
@@ -1780,6 +1822,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
   add_foreign_key "coffee_conversions", "warehouses"
   add_foreign_key "coffee_conversions", "warehouses", column: "output_warehouse_id"
   add_foreign_key "collaborators", "people"
+  add_foreign_key "completion_contracts", "users", column: "signer_id"
   add_foreign_key "daily_close_confirmations", "users", column: "confirmed_by_id"
   add_foreign_key "expense_categories", "expense_categories", column: "parent_id"
   add_foreign_key "expense_receipts", "expenses"

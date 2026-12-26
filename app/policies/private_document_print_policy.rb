@@ -12,7 +12,8 @@ class PrivateDocumentPrintPolicy < ApplicationPolicy
   def show? = create? || admin?
   def history? = admin?
 
-  def index? = false
+  # The templates to choose from.
+  def index? = create?
   def update? = false
   def destroy? = false
 

@@ -55,20 +55,20 @@ RSpec.describe "Asistente de IA" do
   it "refuses without a key, past the cap, while answering or with nothing to ask" do
     stub_const("ENV", ENV.to_h.except("ANTHROPIC_API_KEY"))
     post assistant_messages_path, params: { message: { content: "Hola" } }, headers: streams
-    expect(response.body).to include("todavía no tiene su clave")
+    expect(response.body).to include("todavía le falta su clave")
 
     with_assistant_key
     post assistant_messages_path, params: { message: { content: "  " } }, headers: streams
-    expect(response.body).to include("Escribe tu pregunta")
+    expect(response.body).to include("Cuéntame en qué te ayudo")
 
     post assistant_messages_path, params: { message: { content: "Hola" } }, headers: streams
     post assistant_messages_path, params: { message: { content: "Otra" } }, headers: streams
-    expect(response.body).to include("Espera a que termine la respuesta anterior.")
+    expect(response.body).to include("estoy terminando la respuesta anterior")
 
     AssistantMessage.update_all(status: "done")
     AssistantUsage.create!(user: admin, model_id: "claude-haiku-5-5", purpose: "answer", cost: 10)
     post assistant_messages_path, params: { message: { content: "Hola" } }, headers: streams
-    expect(response.body).to include("Se alcanzó el límite del mes.")
+    expect(response.body).to include("Este mes ya usamos todo lo disponible")
   end
 
   it "switches the model for this conversation and ends it, deleting its text" do
@@ -111,7 +111,7 @@ RSpec.describe "Asistente de IA" do
 
   it "asks for something to report" do
     post assistant_reports_path, params: { report: { note: "" } }, headers: streams
-    expect(response.body).to include("Cuenta qué pasó")
+    expect(response.body).to include("Cuéntame qué pasó")
     expect(AssistantReport.count).to eq(0)
   end
 end

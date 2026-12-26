@@ -1,0 +1,141 @@
+<% content_for :title, t(".title") %>
+<%= render "administration/nav" %>
+<%= turbo_stream_from "completion_contract", Current.user.id %>
+
+<h1 class="text-2xl font-bold"><%= t("administration.control_centers.show.title") %></h1>
+<p class="mt-1 max-w-3xl text-sm text-ink-muted"><%= t(".help") %></p>
+<%= render "administration/control_centers/tabs", current: :completion_contract %>
+
+<% path = administration_completion_contract_path %>
+<% if @contract.nil? %>
+  <div class="empty-state mt-6 grid justify-items-center gap-3">
+    <p><%= t(".empty") %></p>
+    <%= link_to t(".write"), edit_administration_completion_contract_path, class: "btn btn-primary" %>
+  </div>
+<% else %>
+  <div class="mt-6 grid gap-5" data-completion-contract>
+    <%= render "shared/form_errors", record: @contract %>
+    <% unless @contract.intact? %><p class="flash-alert"><%= t(".tampered") %></p><% end %>
+    <%= render "completion_contracts/steps", contract: @contract %>
+
+    <section class="panel grid gap-3 p-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="font-semibold"><%= @contract.title %></h2>
+        <% unless @contract.client_signed? %>
+          <span class="badge <%= @contract.active? ? "badge-success" : "badge-neutral" %>"><%= t(@contract.active? ? ".on" : ".off") %></span>
+        <% end %>
+      </div>
+      <p class="text-sm"><%= t(".signs", name: @contract.signer.name, amount: format_money(@contract.amount)) %></p>
+      <p class="text-sm text-ink-muted">
+        <% if @contract.completed? %><%= t(".state.completed", at: l(@contract.developer_signed_at)) %>
+        <% elsif @contract.client_signed? %><%= t(".state.client_signed", name: @contract.client_name, at: l(@contract.client_signed_at)) %>
+        <% elsif @contract.accepted? %><%= t(".state.accepted", at: l(@contract.accepted_at)) %>
+        <% else %><%= t(@contract.active? ? ".state.on" : ".state.off") %><% end %>
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <% unless @contract.client_signed? %>
+          <% if @contract.active? %>
+            <%= button_to t(".deactivate"), deactivate_administration_completion_contract_path, method: :patch, class: "btn btn-primary" %>
+          <% else %>
+            <%= button_to t(".activate"), activate_administration_completion_contract_path, method: :patch, class: "btn btn-primary",
+                  form: { data: { turbo_confirm: t(".confirm_activate", name: @contract.signer.name) } } %>
+          <% end %>
+          <%= link_to t(".preview"), preview_administration_completion_contract_path, class: "btn" %>
+          <%= link_to t(".edit"), edit_administration_completion_contract_path, class: "btn" %>
+        <% end %>
+        <%= link_to t(@contract.client_signed? ? ".download" : ".download_draft"), download_administration_completion_contract_path, class: "btn", data: { turbo: false } %>
+      </div>
+    </section>
+
+    <% if @contract.client_signed? && !@contract.completed? %>
+      <%= form_with model: @contract, url: payment_administration_completion_contract_path, method: :patch, class: "panel grid gap-4 p-4",
+            data: { controller: "form-validation" } do |form| %>
+        <div>
+          <h2 class="font-semibold"><%= t(".payment.title") %></h2>
+          <p class="text-sm text-ink-muted"><%= t(@contract.paid? ? ".payment.recorded" : ".payment.help", amount: format_money(@contract.amount)) %></p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div>
+            <%= form.label :paid_on, class: "field-label" %>
+            <%= form.date_field :paid_on, value: @contract.paid_on || Date.current, max: Date.current, required: true, class: "field-input" %>
+          </div>
+          <div>
+            <%= form.label :payment_method, class: "field-label" %>
+            <%= form.select :payment_method, CompletionContract::PAYMENT_METHODS.map { [ CompletionContract.human_attribute_name("payment_method/#{it}"), it ] }, {}, class: "field-input" %>
+          </div>
+          <div>
+            <%= form.label :payment_reference, class: "field-label" %>
+            <%= form.text_field :payment_reference, maxlength: 100, class: "field-input" %>
+          </div>
+        </div>
+        <div><%= form.button t(@contract.paid? ? ".payment.correct" : ".payment.save"), class: @contract.paid? ? "btn" : "btn btn-primary", data: { turbo_confirm: t(".payment.confirm") } %></div>
+      <% end %>
+    <% end %>
+
+    <% if @contract.paid? && !@contract.completed? %>
+      <%= form_with model: @contract, url: sign_administration_completion_contract_path, method: :patch, class: "panel grid max-w-3xl gap-4 p-4",
+            data: { controller: "signature-pad form-validation", turbo_confirm: t(".sign.confirm") } do |form| %>
+        <h2 class="font-semibold"><%= t(".sign.title") %></h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <%= form.label :developer_name, class: "field-label" %>
+            <%= form.text_field :developer_name, class: "field-input", **field_format_attributes(CompletionContract, :developer_name, :person_name, required: true) %>
+          </div>
+          <div>
+            <%= form.label :developer_dni, class: "field-label" %>
+            <%= form.text_field :developer_dni, autocomplete: "off", class: "field-input", **field_format_attributes(CompletionContract, :developer_dni, :dni, required: true) %>
+          </div>
+        </div>
+        <div><%= render "completion_contracts/signature_pad", form: %></div>
+        <div><%= form.button t(".sign.save"), class: "btn btn-primary", disabled: true, data: { signature_pad_target: "submit" } %></div>
+      <% end %>
+    <% end %>
+
+    <article class="document-sheet">
+      <h2 class="mb-4 text-center text-lg font-bold"><%= @contract.title %></h2>
+      <div class="document-body contract-body overflow-x-auto"><%= completion_contract_html(@contract.body) %></div>
+      <% if @contract.client_signed? %>
+        <div class="mt-8 grid grid-cols-2 gap-8 text-center text-sm">
+          <% [ [ "developer", @contract.completed? && @contract.developer_signature, @contract.completed? && @contract.developer_name ], [ "client", @contract.client_signature, @contract.client_name ] ].each do |party, strokes, name| %>
+            <div class="self-end">
+              <% if strokes %><%= signature_svg(strokes, label: t("completion_contracts.pdf.#{party}")) %><% end %>
+              <p class="border-t border-ink pt-1 font-semibold"><%= t("completion_contracts.pdf.#{party}") %></p>
+              <p><%= name || t(".not_signed") %></p>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </article>
+
+    <% if @contract.client_signed? && !@contract.completed? %>
+      <details class="panel p-4">
+        <summary class="cursor-pointer font-semibold"><%= t(".void.title") %></summary>
+        <%= form_with model: @contract, url: void_administration_completion_contract_path, method: :patch, class: "mt-3 grid gap-3",
+              data: { controller: "form-validation", turbo_confirm: t(".void.confirm") } do |form| %>
+          <p class="text-sm text-ink-muted"><%= t(".void.help") %></p>
+          <div>
+            <%= form.label :void_reason, class: "field-label" %>
+            <%= form.text_field :void_reason, required: true, minlength: 5, maxlength: 300, class: "field-input" %>
+          </div>
+          <div><%= form.button t(".void.save"), class: "btn" %></div>
+        <% end %>
+      </details>
+    <% end %>
+  </div>
+<% end %>
+
+<%= render "pause", setting: @setting %>
+
+<% if @voided.any? %>
+  <section class="mt-6">
+    <h2 class="font-semibold"><%= t(".voided") %></h2>
+    <ul class="mt-2 grid gap-2">
+      <% @voided.each do |contract| %>
+        <li class="panel flex flex-wrap items-center justify-between gap-3 p-3 text-sm">
+          <span class="min-w-0"><%= l(contract.voided_at) %> · <%= contract.signer.name %> · <%= contract.void_reason %></span>
+          <%= link_to t(".download"), download_administration_completion_contract_path(voided: contract.id), class: "btn btn-sm", data: { turbo: false } %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

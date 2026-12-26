@@ -1,0 +1,18 @@
+<% content_for :title, t(".title") %>
+<% if Current.user.data_exporter? %>
+  <p class="flash-alert mb-4"><%= t(".preview") %> <%= link_to t("completion_contracts.show.preview_back"), administration_completion_contract_path, class: "font-semibold underline" %></p>
+<% end %>
+
+<div class="clay mx-auto mt-6 grid max-w-xl justify-items-center gap-4 p-6 text-center ring-1 ring-line/60 sm:mt-16 sm:p-10">
+  <span class="grid size-14 place-items-center rounded-full bg-primary-soft text-primary"><%= icon(:info, css: "size-7") %></span>
+  <h1 class="text-2xl font-bold"><%= t(".title") %></h1>
+  <p class="whitespace-pre-line"><%= @setting.pause_message.presence || t(".message") %></p>
+  <p class="text-sm text-ink-muted"><%= t(".safe") %></p>
+
+  <%# The client's side of it, not for the rest of the staff. %>
+  <% if Current.user.admin? %>
+    <%= render "system_pauses/reminder", setting: @setting %>
+    <% if @contract %><%= link_to t(".contract"), completion_contract_path, class: "btn btn-primary" %><% end %>
+  <% end %>
+  <%= button_to t(".sign_out"), session_path, method: :delete, class: "btn btn-sm", form: { data: { turbo: false } } %>
+</div>

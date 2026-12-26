@@ -1,0 +1,7 @@
+<% content_for :title, t("private_documents.list.title") %>
+<h1 class="text-xl font-bold"><%= t("private_documents.list.title") %></h1>
+<p class="mt-1 mb-4 text-sm text-ink-muted"><%= t("private_documents.list.help", name: @person.full_name) %></p>
+<%= render "private_documents/list", documents: @documents, prints: @prints,
+      history: PersonDocumentPrintPolicy.new(Current.user, PrivateDocumentPrint).history?,
+      new_path: ->(document) { new_administration_person_document_print_path(@person, document: document.key) },
+      print_path: ->(print) { administration_person_document_print_path(@person, print) } %>

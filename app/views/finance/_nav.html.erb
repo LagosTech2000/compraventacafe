@@ -1,26 +1,15 @@
 <% unless modal_request? %>
-<nav class="mb-5 print:hidden" aria-label="<%= AppModule.human_name("finance") %>">
-  <div class="subnav" data-controller="scroll-to-current">
-    <%= render "shared/module_title", module_key: "finance" %>
-    <% if module_home_readable?("finance") %>
-      <%= link_to t("finance.nav.home"), finance_root_path, class: nav_link_class(finance_root_path, exact: true),
-            aria: { current: (current_page?(finance_root_path) ? "page" : nil) } %>
-    <% end %>
-    <%# «Presupuesto» is out of the menu (client, 2026-12-18: they prefer not to see it); its data stays. %>
-    <% { movements: finance_movements_path, incomes: finance_incomes_path, expenses: finance_expenses_path, investments: finance_investments_path,
-         accounts: finance_money_accounts_path, consolidation: finance_consolidation_path,
-         staff: finance_staff_members_path, owner_loans: finance_owner_loans_path }.each do |key, path| %>
-      <% next unless can_read?("finance.#{key}") %>
-      <%= link_to t("finance.nav.#{key}"), path, class: nav_link_class(path), aria: { current: (current_page?(path) ? "page" : nil) } %>
-    <% end %>
-    <span class="mx-1 h-6 w-px shrink-0 self-center bg-primary/20" aria-hidden="true"></span>
-    <% if can_read?("finance.categories") %>
-      <%= link_to t("finance.nav.categories"), finance_categories_path, class: nav_link_class(finance_categories_path),
-            aria: { current: (current_page?(finance_categories_path) ? "page" : nil) } %>
-    <% end %>
-    <% if policy(Expense).create? %>
-      <span class="subnav-action"><%= modal_link_to t("finance.nav.new_expense"), new_finance_expense_path, class: "btn btn-primary btn-sm" %></span>
-    <% end %>
-  </div>
-</nav>
+<%# «Presupuesto» is out of the menu (client, 2026-12-18: they prefer not to see it); its data stays.
+    «Utilidad» is for administrators (Finance::ProfitPolicy). %>
+<% entries = module_nav_entries(
+     profit: finance_profit_path,
+     money: { movements: finance_movements_path, accounts: finance_money_accounts_path, consolidation: finance_consolidation_path,
+              owner_loans: finance_owner_loans_path },
+     spending: { incomes: finance_incomes_path, expenses: finance_expenses_path, investments: finance_investments_path,
+                 categories: finance_categories_path },
+     staff: finance_staff_members_path
+   ) { |key| key == :profit ? policy([ :finance, :profit ]).show? : can_read?("finance.#{key}") } %>
+<%= render layout: "shared/module_nav", locals: { module_key: "finance", home: module_home_readable?("finance"), entries: } do %>
+  <% if policy(Expense).create? %><%= modal_link_to t("finance.nav.new_expense"), new_finance_expense_path, class: "btn btn-primary btn-sm" %><% end %>
+<% end %>
 <% end %>

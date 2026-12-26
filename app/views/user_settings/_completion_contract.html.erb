@@ -1,0 +1,11 @@
+<%# The signer's copy of the completion contract, to download again. %>
+<% if contract&.client_signed? %>
+  <section class="<%= form_surface_class("mt-6 max-w-3xl space-y-3") %>" aria-labelledby="settings-contract">
+    <h2 id="settings-contract" class="text-lg font-semibold"><%= t("user_settings.completion_contract.title") %></h2>
+    <p class="text-sm text-ink-muted"><%= t("user_settings.completion_contract.step_#{contract.step}") %></p>
+    <div class="flex flex-wrap gap-2">
+      <%= link_to t("user_settings.completion_contract.download"), download_completion_contract_path, class: "btn btn-primary", data: { turbo: false } %>
+      <%= link_to t("user_settings.completion_contract.view"), completion_contract_path, class: "btn", data: { turbo_frame: "_top" } %>
+    </div>
+  </section>
+<% end %>

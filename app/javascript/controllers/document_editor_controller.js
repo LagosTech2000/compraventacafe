@@ -9,12 +9,16 @@ import { Controller } from "@hotwired/stimulus"
 // mousedown keeps the cursor in the text). In the text they are one piece,
 // not editable letter by letter: deleting removes the whole variable.
 //
+// simple: only what a document printed as our own PDF keeps
+// (CompletionContractHtml): no fonts, sizes or colors.
+//
 // Every change reaches the form as an "input" event, so unsaved-changes
 // asks before leaving with changes.
 const VARIABLE = "span[data-variable]"
 
 export default class extends Controller {
   static targets = ["input"]
+  static values = { simple: Boolean }
 
   async connect() {
     await import("jodit")
@@ -28,7 +32,9 @@ export default class extends Controller {
       toolbarAdaptive: false,
       toolbarSticky: true,
       toolbarStickyOffset: 72,
-      buttons: [
+      buttons: this.simpleValue ? [
+        "undo", "redo", "|", "bold", "italic", "underline", "|", "paragraph", "align", "ul", "ol", "|", "table", "|", "eraser", "source", "fullsize"
+      ] : [
         "undo", "redo", "|", "bold", "italic", "underline", "strikethrough", "|",
         "paragraph", "font", "fontsize", "lineHeight", "brush", "|",
         "align", "ul", "ol", "indent", "outdent", "|",

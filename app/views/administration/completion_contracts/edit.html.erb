@@ -1,0 +1,50 @@
+<% content_for :title, t(".title") %>
+<%# The same editor as the private documents (document_editor_controller.js). %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+  <%= stylesheet_link_tag "jodit" %>
+<% end %>
+<%= render "administration/nav" %>
+<%= render "shared/breadcrumbs", crumbs: [ [ t("administration.completion_contracts.show.title"), administration_completion_contract_path ], [ t(".crumb") ] ] %>
+
+<h1 class="text-2xl font-bold"><%= t(".title") %></h1>
+<p class="mt-1 max-w-3xl text-sm text-ink-muted"><%= t(".help") %></p>
+
+<%= form_with model: @contract, url: administration_completion_contract_path, method: :patch, class: "@container mt-5",
+      data: { controller: "form-validation unsaved-changes document-editor", document_editor_simple_value: true,
+              action: "submit->document-editor#sync #{unsaved_changes_actions}", unsaved_changes_message_value: t("shared.unsaved_changes.leave") } do |form| %>
+  <%= render "shared/form_errors", record: @contract %>
+  <%= form.hidden_field :lock_version %>
+  <div class="grid grid-cols-1 items-start gap-6 @5xl:grid-cols-[minmax(0,1fr)_20rem]">
+    <div class="min-w-0 space-y-4">
+      <div>
+        <%= form.label :title, class: "field-label" %>
+        <%= form.text_field :title, required: true, maxlength: 150, class: "field-input" %>
+      </div>
+      <div>
+        <%= form.label :body, class: "field-label" %>
+        <%= form.text_area :body, rows: 24, class: "field-input font-mono text-xs", data: { document_editor_target: "input" } %>
+      </div>
+    </div>
+    <aside class="panel grid gap-4 p-4 @5xl:sticky @5xl:top-24">
+      <div>
+        <%= form.label :signer_id, class: "field-label" %>
+        <%= form.collection_select :signer_id, CompletionContract.signers, :id, :name, { prompt: t(".choose_signer") }, required: true, class: "field-input" %>
+        <p class="mt-1 text-xs text-ink-muted"><%= t(".signer_help") %></p>
+      </div>
+      <div>
+        <%= form.label :amount, class: "field-label" %>
+        <%= form.number_field :amount, required: true, min: 0, step: 0.01, inputmode: "decimal", class: "field-input", placeholder: "0.00" %>
+      </div>
+      <div>
+        <%= form.label :payment_instructions, class: "field-label" %>
+        <%= form.text_area :payment_instructions, rows: 4, maxlength: 1_000, class: "field-input" %>
+        <p class="mt-1 text-xs text-ink-muted"><%= t(".payment_help") %></p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <%= form.submit t(".save"), class: "btn btn-primary" %>
+        <%= cancel_button administration_completion_contract_path %>
+      </div>
+    </aside>
+  </div>
+<% end %>

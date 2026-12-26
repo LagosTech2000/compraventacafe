@@ -8,7 +8,9 @@
 class PayrollAdvance < ApplicationRecord
   include Auditable
   include OwnedRecord
+  include LiveUpdates
   include DayLock
+  live_updates :finance
   locks_day :given_on, free: %w[payroll_payment_id]
 
   belongs_to :payroll

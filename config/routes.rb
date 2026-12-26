@@ -52,6 +52,8 @@ Rails.application.routes.draw do
       resource :merge, only: %i[ new create ], controller: "person_merges"
       # Its fingerprints (Fernando, 2026-11-14): administrators only.
       resources :fingerprints, only: %i[ new create show destroy ]
+      # Printing a template for the person (Fernando, 2026-12-26).
+      resources :document_prints, only: %i[ index new create show ]
     end
     # The PCs with a fingerprint reader.
     resources :fingerprint_stations, except: %i[ edit update ] do
@@ -65,13 +67,21 @@ Rails.application.routes.draw do
     resources :zones, except: :show
     resources :audit_events, only: %i[ index show ]
     resource :site_setting, only: %i[ show edit update ]
-    # The promissory note and the loan contract: two fixed documents to edit.
-    resources :private_documents, only: %i[ index show edit update ]
+    # The promissory note, the loan contract and the templates of their own.
+    resources :private_documents, only: %i[ index show new create edit update ]
     # The data backup: a .zip with the database dump and a CSV per table.
     resource :backup, only: %i[ show create ]
     # Centro de control (only User::DATA_EXPORTER_ID): the developments
     # quoted apart (PaidFeature) and the data maintenance tasks.
     resource :control_center, only: :show
+    # The completion contract: its text, turning it on, the payment and the
+    # developer's signature (Fernando, 2026-12-24).
+    resource :completion_contract, path: "control-center/completion-contract", only: %i[ show edit update ] do
+      %i[ preview download ].each { get it }
+      %i[ activate deactivate payment sign void ].each { patch it }
+    end
+    # Pausing the whole system and what its page says (Fernando, 2026-12-26).
+    resource :system_pause, path: "control-center/pause", only: %i[ create update destroy ]
     # The satisfaction survey's answers and its test (Fernando, 2026-11-29).
     resources :satisfaction_responses, path: "control-center/survey", only: :index
     # The reports of the Asistente de IA to the developer (Fernando, 2026-12-02).
@@ -261,6 +271,8 @@ Rails.application.routes.draw do
   # business, its accounts, categories and budget.
   namespace :finance do
     root "home#index"
+    # What adds and what takes away, each with its switch (Fernando, 2026-12-24).
+    resource :profit, only: :show
     resources :movements, only: :index
     resources :incomes, only: :index
     resources :expenses, defaults: { kind: "expense" }
@@ -319,6 +331,13 @@ Rails.application.routes.draw do
 
   # «Confirmar cierre» of a daily close and the day's fuel close (Fernando, 2026-11-23).
   resources :daily_close_confirmations, only: %i[ create destroy ]
+  # The completion contract, for whoever signs it for the client (Fernando, 2026-12-24).
+  resource :completion_contract, path: "contract", only: %i[ show update ] do
+    patch :sign
+    get :download
+  end
+  # What everyone sees while the system is paused (Fernando, 2026-12-26).
+  resource :system_pause, path: "pause", only: :show
   # The satisfaction survey, in the modal (Fernando, 2026-11-29).
   resource :satisfaction_survey, only: %i[ show create ] do
     post :postpone
@@ -336,7 +355,7 @@ Rails.application.routes.draw do
     end
     resources :credit_accounts, only: %i[ index show ] do
       # Printing a private document for the person (PrivateDocumentPrint).
-      resources :document_prints, only: %i[ new create show ]
+      resources :document_prints, only: %i[ index new create show ]
     end
     # The card beside the loan form with the person picked.
     resources :borrowers, only: :show

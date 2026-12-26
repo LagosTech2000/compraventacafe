@@ -1,0 +1,27 @@
+<%# A page that takes the whole screen, with no way to the rest of the system
+    (the completion contract waiting for its signature, the system paused).
+    It listens, so it lets go as soon as user 1 opens it again. %>
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <title><%= [ content_for(:title), business_name ].compact.join(" · ") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <meta name="turbo-prefetch" content="false">
+    <meta name="turbo-cache-control" content="no-cache">
+    <%# Opened inside a frame or a modal of another page, it takes the whole page instead. %>
+    <meta name="turbo-visit-control" content="reload">
+    <meta name="presence" content="on" data-title="<%= content_for(:title) %>">
+    <link rel="icon" href="/icon.png?v=2" type="image/png">
+    <link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="min-h-screen font-sans text-ink" data-controller="live-refresh">
+    <main class="mx-auto w-full max-w-3xl px-4 py-5 sm:py-8"><%= yield %></main>
+    <div id="toasts"><%= render "shared/flash" %></div>
+    <%= turbo_stream_from "completion_contract", Current.user.id %>
+    <%= turbo_stream_from SystemPause::STREAM %>
+  </body>
+</html>

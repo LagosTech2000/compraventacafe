@@ -17,6 +17,10 @@
   </div>
   <div class="flex flex-wrap items-center gap-3">
     <%= render "loans/loans/print_buttons", loan: @loan, document_prints: @document_prints %>
+    <%# The templates of their own for a loan (Fernando, 2026-12-26). %>
+    <% if policy(PrivateDocumentPrint).index? && PrivateDocument.offered_for("loan").exists? %>
+      <%= modal_link_to t("private_documents.list.open_loan"), loans_credit_account_document_prints_path(@loan.person_id, loan_id: @loan.id), class: "btn btn-sm print:hidden" %>
+    <% end %>
     <% if policy(@loan).update? %>
       <%= link_to t(".edit"), edit_loans_loan_path(@loan), class: "btn" %>
     <% end %>

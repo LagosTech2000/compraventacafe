@@ -209,12 +209,23 @@ actual (`<meta name="assistant-screen">`) + la herramienta `read_guide`
   Mensajes y conversación no se auditan (la auditoría guardaría el texto).
 - **Responde aparte** (`AssistantReplyJob`, adaptador `:async` en el mismo
   proceso) y el texto llega por `AssistantChannel` mientras se escribe.
+- **Tono** (Fernando, 2026-12-24: «mucho más gentil y cálido … que no
+  parezca que está regañando»): `Assistant::Prompt`, «How you sound»; dice
+  qué pasó, no de quién fue la culpa. Los avisos del panel (`assistant.*`
+  en `es.yml`) hablan igual.
+- **Lee la auditoría** (Fernando, 2026-12-24) con la herramienta
+  `read_audit` (`Assistant::AuditTrail`), solo cuando la pregunta lo pide:
+  qué pasó, qué efecto tiene, cómo corregirlo y la mejor práctica. Lee lo
+  que el administrador ve en Auditoría, hasta 40 eventos por vez. **Sale al
+  servicio de IA** con nombres y montos (confirmado por Fernando, 2026-12-24); nunca DNI, RTN, teléfonos, correos,
+  direcciones, cuentas, claves ni lo técnico de un error (`PRIVATE`,
+  `WRITTEN`): una columna nueva con un dato así se agrega ahí.
 - **Guardarraíles** (`Assistant::Prompt`, fijos en el código): sin código ni
-  detalles del desarrollo, sin datos de personas ni del negocio, solo el
+  detalles del desarrollo, de los datos del negocio solo la auditoría, solo el
   sistema, sin rodeos, sin adivinar, lo del usuario es siempre pregunta.
   Las frases exactas están en `assistant.refusals`. **El servidor revisa
   cada respuesta** (`Assistant::CodeGuard`): con código se reemplaza por
-  «No estoy diseñado para eso».
+  `assistant.refusals.not_designed`.
 - **Créditos**: el ícono de monedas dice solo lo gastado este mes y lo que
   queda del tope; el detalle por modelo y por usuario, la clave
   («Configurada (…abcd)») y «Probar conexión» (gratis: lee el modelo) en
@@ -227,7 +238,7 @@ actual (`<meta name="assistant-screen">`) + la herramienta `read_guide`
   (la única excepción), la pantalla, el navegador y la versión
   (`RENDER_GIT_COMMIT`). Si la IA falla, el reporte llega sin resumen.
   Centro de control → «Reportes del Asistente de IA», nuevo o resuelto.
-- Nada de esto ve datos del negocio ni cambia nada. Pantalla nueva = su
+- Nada de esto cambia datos, y del negocio solo ve la auditoría. Pantalla nueva = su
   guía: el asistente la conoce sola.
 
 **Cierres diarios** (Compra de café, Comercialización y Préstamos;

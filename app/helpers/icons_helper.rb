@@ -23,6 +23,7 @@ module IconsHelper
     sign_out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
     arrow_left: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
     chevron_left: '<path d="m15 18-6-6 6-6"/>',
+    chevron_down: '<path d="m6 9 6 6 6-6"/>',
     info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     chevron_right: '<path d="m9 18 6-6-6-6"/>',
     online: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><circle cx="19" cy="8" r="3"/>',

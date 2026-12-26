@@ -1,17 +1,23 @@
 <% content_for :title, t(".title") %>
 <%= render "administration/nav" %>
 
-<h1 class="text-2xl font-bold"><%= t(".title") %></h1>
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <h1 class="text-2xl font-bold"><%= t(".title") %></h1>
+  <% if policy(PrivateDocument).create? %>
+    <%= link_to t(".new"), new_administration_private_document_path, class: "btn btn-primary" %>
+  <% end %>
+</div>
 <p class="mt-1 max-w-3xl text-sm text-ink-muted"><%= t(".help") %></p>
 
-<%# Always these two (PrivateDocument::KEYS): nothing to add or remove. %>
+<%# The fixed two (PrivateDocument::KEYS) and the templates of their own. %>
 <div class="mt-6 grid gap-6 lg:grid-cols-2">
   <% @documents.each do |document| %>
     <article class="panel flex flex-col p-5" id="<%= dom_id(document) %>" aria-labelledby="<%= dom_id(document, :title) %>">
       <div class="flex items-start gap-3">
         <span class="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary"><%= icon(:document) %></span>
         <div class="min-w-0">
-          <h2 id="<%= dom_id(document, :title) %>" class="text-lg font-semibold"><%= document.name %></h2>
+          <h2 id="<%= dom_id(document, :title) %>" class="flex flex-wrap items-center gap-2 text-lg font-semibold"><%= document.name %>
+            <% unless document.active? %><span class="badge badge-neutral"><%= t(".off") %></span><% end %></h2>
           <p class="text-sm text-ink-muted"><%= document.description %></p>
         </div>
       </div>

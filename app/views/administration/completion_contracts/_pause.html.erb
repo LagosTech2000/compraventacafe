@@ -1,0 +1,33 @@
+<%# The whole system's pause (SystemPause), apart from the contract. %>
+<section class="panel mt-6 grid gap-4 p-4" id="system-pause">
+  <div>
+    <h2 class="flex flex-wrap items-center gap-2 font-semibold"><%= t("administration.system_pauses.title") %>
+      <span class="badge <%= setting.paused_at ? "badge-danger" : "badge-success" %>"><%= t("administration.system_pauses.#{setting.paused_at ? "paused" : "open"}") %></span></h2>
+    <p class="mt-1 text-sm text-ink-muted"><%= setting.paused_at ? t("administration.system_pauses.since", at: l(setting.paused_at)) : t("administration.system_pauses.help") %></p>
+  </div>
+  <%= form_with model: setting, url: administration_system_pause_path, method: :patch, class: "grid gap-4" do |form| %>
+    <div>
+      <%= form.label :pause_message, class: "field-label" %>
+      <%= form.text_area :pause_message, rows: 2, maxlength: 250, class: "field-input", placeholder: t("system_pauses.show.message") %>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:items-end">
+      <div>
+        <%= form.label :first_used_on, class: "field-label" %>
+        <%= form.date_field :first_used_on, max: Date.current, class: "field-input" %>
+      </div>
+      <label class="flex min-h-11 items-center gap-2 text-sm font-medium"><%= form.check_box :survey_answered_for, class: "size-4 accent-primary" %> <%= t("administration.system_pauses.survey") %></label>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <%= form.button t("administration.system_pauses.save"), class: "btn btn-primary" %>
+      <%= link_to t("administration.system_pauses.preview"), system_pause_path, class: "btn" %>
+    </div>
+  <% end %>
+  <div class="border-t border-line pt-4">
+    <% if setting.paused_at %>
+      <%= button_to t("administration.system_pauses.resume"), administration_system_pause_path, method: :delete, class: "btn btn-primary" %>
+    <% else %>
+      <%= button_to t("administration.system_pauses.pause"), administration_system_pause_path, class: "btn",
+            form: { data: { turbo_confirm: t("administration.system_pauses.confirm", count: (Presence.online_user_ids - [ User::DATA_EXPORTER_ID ]).size) } } %>
+    <% end %>
+  </div>
+</section>

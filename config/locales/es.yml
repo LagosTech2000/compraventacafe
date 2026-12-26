@@ -25,8 +25,19 @@ es:
     descriptions:
       promissory_note: "El deudor reconoce la deuda y se obliga a pagarla a la orden del negocio."
       loan_contract: "Contrato de préstamo de dinero para mantenimiento de fincas cafetaleras, con pago en café."
+    uses:
+      loan: "Se imprime desde un préstamo, con sus datos y los de la persona."
+      person: "Se imprime desde la ficha de una persona, con sus datos."
+    list:
+      open_loan: "Otros documentos"
+      open_person: "Imprimir documento"
+      title: "Imprimir un documento"
+      help: "Elige cuál: se abre lleno con los datos de %{name} para revisarlo antes de imprimir."
+      empty: "Todavía no hay plantillas para esto. Un administrador las crea en Administración → Documentos privados."
+      choose: "Revisar e imprimir"
+      latest: "Últimas impresiones"
     variable_groups:
-      person: "Deudor (la persona)"
+      person: "La persona"
       loan: "Préstamo elegido al imprimir"
       today: "Fecha de impresión"
       business: "Negocio"
@@ -408,6 +419,90 @@ es:
     done: "cumplido"
     missing: "falta"
 
+  # The system paused, as everyone but user 1 sees it (Fernando, 2026-12-26).
+  system_pauses:
+    show:
+      title: "El sistema está en pausa"
+      message: "Por los momentos no se puede usar el sistema. Por favor, comunícate con el desarrollador."
+      safe: "Tu información está guardada y completa. El sistema se abre solo en cuanto termine la pausa."
+      contract: "Ver el contrato"
+      sign_out: "Cerrar sesión"
+      preview: "Así lo ven los demás usuarios. Las notas de abajo solo las ven los administradores."
+    reminder:
+      since: "Usan el sistema desde el %{date}: %{time}."
+      ready: "Lo que pidieron en la encuesta de conformidad ya está listo en el sistema:"
+    elapsed:
+      months:
+        one: "1 mes"
+        other: "%{count} meses"
+      days:
+        one: "1 día"
+        other: "%{count} días"
+      today: "desde hoy"
+  # The completion contract, as its signer sees it (Fernando, 2026-12-24).
+  completion_contracts:
+    steps:
+      label: "Pasos del contrato"
+      sign:
+        title: "El cliente firma"
+        help: "Leer el contrato y firmar si todo está conforme."
+        done: "Firmado."
+      pay:
+        title: "Se hace el pago"
+        help: "Efectuar el pago acordado."
+        done: "Pago recibido."
+      countersign:
+        title: "El desarrollador firma"
+        help: "Al recibir el pago, firma el desarrollador."
+        done: "Firmado. El contrato quedó completo."
+    pad:
+      label: "Firma"
+      clear: "Borrar y repetir"
+      hint: "Firma aquí con el dedo"
+    show:
+      title: "Contrato de finalización"
+      summary: "Léelo con calma. Si estás conforme, firma al final. El sistema se abre de nuevo en cuanto firmes."
+      summary_signed: "Ya está tu firma. Gracias por tu confianza."
+      preview: "Vista de prueba: así lo verá el cliente. Nada se guarda."
+      preview_back: "Volver"
+      accept_title: "¿Estás conforme?"
+      accept_help: "Escribe tu nombre y tu DNI como salen en tu identidad. En la siguiente pantalla firmas con el dedo."
+      agree: "Leí el contrato completo, estoy conforme y acepto firmarlo en esta pantalla."
+      continue: "Continuar a firmar"
+      sign_title: "Tu firma"
+      sign_help: "Firma con el dedo dentro del cuadro. Si gustas, gira el teléfono para tener más espacio."
+      sign: "Firmar contrato"
+      confirm: "¿Firmar el contrato? Tu firma queda guardada y ya no se puede cambiar."
+      read_again: "Volver a leer"
+      pay: "Siguiente paso: el pago"
+      waiting_developer: "Recibimos el pago. Falta la firma del desarrollador."
+      completed: "El contrato está completo"
+      copy_partial: "Ya puedes descargar tu copia con tu firma. Cuando firme el desarrollador, descarga aquí la final, con las dos firmas."
+      copy_final: "Descarga tu copia final, con las dos firmas. También queda en «Mi configuración»."
+      download: "Descargar mi copia (PDF)"
+      enter: "Entrar al sistema"
+      sign_out: "Cerrar sesión"
+    sign:
+      success: "Gracias: tu firma quedó guardada."
+    pdf:
+      notice:
+        draft: "BORRADOR SIN FIRMAR"
+        pending_developer: "FIRMADO POR EL CLIENTE. PENDIENTE DE LA FIRMA DEL DESARROLLADOR"
+        voided: "CONTRATO ANULADO"
+      developer: "EL DESARROLLADOR"
+      client: "EL CLIENTE"
+      dni: "DNI: %{dni}"
+      page: "Página <page> de <total>"
+      record:
+        title: "Constancia de las firmas"
+        client_signed: "Firmó el cliente"
+        developer_signed: "Firmó el desarrollador"
+        from: "Desde"
+        seal: "Huella del documento"
+        paid: "Pago recibido"
+        void: "Motivo de la anulación"
+        help: "La huella del documento (SHA-256) se calcula con todo lo firmado: si algo cambiara, ya no coincidiría."
+
   user_settings:
     edit:
       title: "Mi configuración"
@@ -428,6 +523,13 @@ es:
           left: "Los módulos en una columna fija a la izquierda (en el celular sigue arriba, en «Menú»)."
     update:
       success: "Tu configuración quedó guardada."
+    completion_contract:
+      title: "Contrato de finalización"
+      step_2: "Ya lo firmaste. Falta registrar el pago."
+      step_3: "Ya lo firmaste y se recibió el pago. Falta la firma del desarrollador."
+      step_4: "Está completo, con las dos firmas."
+      download: "Descargar mi copia (PDF)"
+      view: "Ver el contrato"
     passkeys:
       title: "Huella digital"
       summary: "Registra la huella (o el desbloqueo) de este dispositivo para entrar sin escribir la contraseña. La contraseña sigue sirviendo."
@@ -573,7 +675,7 @@ es:
       title: "Asistente de IA"
       hide: "Ocultar"
       loading: "Cargando…"
-      intro: "Pregúntame cómo usar el sistema: dónde está algo, qué hace un botón o cómo se registra una operación."
+      intro: "¡Hola! Con gusto te ayudo. Pregúntame cómo se hace algo en el sistema, o cuéntame qué pasó y lo revisamos en la auditoría."
       where: "Estás en:"
       model: "Modelo"
       sonnet_confirm: "Este modelo responde con más precisión, pero su costo es mucho más elevado (unas 20 veces). ¿Usarlo en esta conversación?"
@@ -592,22 +694,32 @@ es:
       report_writing: "Enviando el reporte…"
       report_sent: "Reporte enviado al desarrollador."
     refusals:
-      not_designed: "No estoy diseñado para eso."
-      no_data: "No tengo acceso a los datos del negocio ni puedo dar información de personas."
-      off_topic: "Solo puedo ayudarte con el uso del sistema."
-      no_information: "No tengo esa información."
+      not_designed: "Con eso no puedo ayudarte, pero con gusto te acompaño en lo que necesites del sistema."
+      no_data: "Ese dato no lo alcanzo a ver desde aquí."
+      off_topic: "Me encantaría ayudarte, pero solo conozco este sistema."
+      no_information: "Disculpa, eso no lo sé con seguridad y prefiero no adivinar."
+    # What an error of the audit log means, for the assistant (Assistant::AuditTrail).
+    audit:
+      errors:
+        "400": "la pantalla mandó datos incompletos."
+        "403": "no tenía permiso para esa pantalla o acción, o el registro es de otro usuario."
+        "404": "buscó un registro o una página que ya no existe (borrado, o un enlace viejo)."
+        "409": "otra persona cambió el mismo registro mientras lo editaba; hay que abrirlo de nuevo y repetir el cambio."
+        "422": "la página llevaba mucho tiempo abierta o faltaba un dato; hay que recargarla y repetir."
+        "500": "el sistema no pudo terminar la acción y no guardó nada."
+        other: "la acción no se completó."
     alerts:
-      not_configured: "El asistente todavía no tiene su clave configurada. Avisa a un administrador."
-      cap_reached: "Se alcanzó el límite del mes. El asistente vuelve el próximo mes."
-      busy_answering: "Espera a que termine la respuesta anterior."
-      blank: "Escribe tu pregunta (hasta 2,000 caracteres)."
-      report_blank: "Cuenta qué pasó o haz primero tu pregunta en la conversación."
+      not_configured: "Al asistente todavía le falta su clave. Un administrador puede ponerla."
+      cap_reached: "Este mes ya usamos todo lo disponible del asistente. Con gusto te ayudo de nuevo el próximo mes."
+      busy_answering: "Dame un momento, estoy terminando la respuesta anterior."
+      blank: "Cuéntame en qué te ayudo (hasta 2,000 caracteres)."
+      report_blank: "Cuéntame qué pasó, aquí o en la conversación, para poder enviar el reporte."
     errors:
-      no_credits: "La cuenta del asistente no tiene créditos. Avisa a un administrador."
-      bad_key: "La clave del asistente no es válida. Avisa a un administrador."
-      busy: "El servicio está ocupado. Intenta de nuevo en un momento."
-      connection: "No se pudo conectar con el servicio. Intenta de nuevo en un momento."
-      failed: "No se pudo responder. Intenta de nuevo; si sigue, envía un reporte al desarrollador."
+      no_credits: "Disculpa, la cuenta del asistente se quedó sin créditos. Un administrador puede recargarla."
+      bad_key: "Disculpa, la clave del asistente no está funcionando. Un administrador puede revisarla."
+      busy: "Disculpa, el servicio está ocupado. ¿Probamos de nuevo en un momento?"
+      connection: "Disculpa, no me pude conectar. ¿Probamos de nuevo en un momento?"
+      failed: "Disculpa, no pude responderte esta vez. Prueba de nuevo; si sigue igual, envía un reporte al desarrollador y lo revisa."
   assistant_reports:
     audit_label: "Reporte del asistente #%{id} de %{name}"
     statuses:
@@ -1975,6 +2087,17 @@ es:
       warehouses: "Bodegas"
       supplies: "Insumos"
       new_shipment: "Nueva salida"
+      groups:
+        warehouse: "Bodega"
+        contacts: "Clientes y transporte"
+      hints:
+        stock: "Cuánto café hay, de qué lotes y cuánto vale"
+        coffee_conversions: "Pasar café de uva a húmedo y de húmedo a seco"
+        warehouses: "Los lugares donde se guarda el café"
+        supplies: "Entradas, salidas y existencia de insumos"
+        buyers: "A quién se le vende, con sus anticipos"
+        carriers: "Quienes llevan el café"
+        vehicles: "Los camiones y su combustible"
     carriers:
       index:
         title: "Transportistas"
@@ -4077,6 +4200,84 @@ es:
           in_transit: "En camino (lb)"
           unsold: "Sin vender (lb)"
   finance:
+    # «Utilidad» (ProfitSheet; Fernando, 2026-12-24).
+    profits:
+      show:
+        title: "Utilidad"
+        help: "Lo que suma menos lo que resta. Enciende o apaga cada cosa para ver los números que quieres ver."
+        periods: "Período"
+        switches: "Qué contar"
+        adds: "Suma"
+        subtracts: "Resta"
+        profit: "Utilidad"
+        stock: "Café: de %{before} a %{after}"
+        receivable: "Por cobrar: de %{before} a %{after}"
+        about: "Qué cuenta «%{line}»"
+        verify: "Ver de dónde sale"
+        see_purchases: "Ver las compras"
+        unpriced:
+          one: "1 compra de estas fechas todavía no tiene precio: cuenta como L 0.00 hasta ponérselo."
+          other: "%{count} compras de estas fechas todavía no tienen precio: cuentan como L 0.00 hasta ponérselo."
+        presets:
+          all: "Todo"
+          without_loans: "Sin préstamos"
+          coffee: "Solo café"
+          none: "Apagar todo"
+        lines:
+          sales: "Ventas cobradas"
+          coffee_stock: "Café en bodega y por cobrar"
+          loan_principal: "Capital cobrado de préstamos"
+          loan_interest: "Intereses cobrados"
+          supply_sales: "Ventas de insumos"
+          other_incomes: "Otros ingresos"
+          owner_loans: "Préstamos recibidos por los dueños"
+          purchases: "Café comprado"
+          hauler_commissions: "Comisiones de carreros"
+          processing: "Gastos de procesamiento"
+          shipping: "Fletes y gastos de salidas"
+          loans: "Préstamos dados"
+          farm_payrolls: "Planillas de fincas"
+          farm_expenses: "Gastos de fincas"
+          staff: "Planilla interna"
+          expenses: "Gastos del negocio"
+          investments: "Inversiones"
+          owner_interest: "Intereses que pagan los dueños"
+          owner_principal: "Capital que pagan los dueños"
+        explain:
+          sales: "Lo que pagaron los compradores en estas fechas, en dinero o con un anticipo que ya habían dado. Lo que falta por cobrar está en «Café en bodega y por cobrar»."
+          coffee_stock: "Cuánto cambiaron en estas fechas dos cosas: el café que todavía es del negocio, a lo que costó (en bodega, en proceso y el que salió sin venderse), y las ventas pendientes de cobro. Si bajaron, resta."
+          loan_principal: "Lo que abonaron al capital: en dinero, con café y descontado en planilla."
+          loan_interest: "Lo que abonaron de intereses: en dinero, con café y descontado en planilla."
+          supply_sales: "Insumos vendidos aparte."
+          other_incomes: "Lo registrado con «Registrar ingreso»."
+          owner_loans: "Dinero que prestó un banco u otra persona. Hay que devolverlo: apágalo para ver solo lo que ganó el negocio."
+          purchases: "El total de las compras de este período, pagadas o no. No cuenta las anuladas."
+          hauler_commissions: "La comisión de las compras de este período, pagada o no."
+          processing: "Lo pagado por secar, despulpar y otros gastos de los procesos."
+          shipping: "Gastos registrados en las salidas y viajes pagados a transportistas."
+          loans: "Los préstamos dados en efectivo. Los insumos prestados ya se contaron al comprarlos."
+          farm_payrolls: "Lo pagado a los trabajadores, sus anticipos y lo que se les descontó para préstamos."
+          farm_expenses: "Los gastos registrados en las planillas."
+          staff: "Pagos y anticipos a los empleados del negocio."
+          expenses: "Los gastos de Control financiero, incluidos los asignados a una salida."
+          investments: "Insumos, mejoras y equipo, el día que se pagaron."
+          owner_interest: "Los intereses pagados de los préstamos de los dueños."
+          owner_principal: "Lo que se devolvió del capital."
+        parts:
+          sale_payments: "En dinero %{amount}"
+          with_advance: "Con anticipo %{amount}"
+          coffee_stock: "Café %{amount}"
+          receivable: "Por cobrar %{amount}"
+          in_money: "En dinero %{amount}"
+          with_coffee: "Con café %{amount}"
+          by_payroll: "En planilla %{amount}"
+          shipment_costs: "Gastos de salidas %{amount}"
+          trip_payments: "Viajes %{amount}"
+          payroll_payments: "Pagos %{amount}"
+          payroll_advances: "Anticipos %{amount}"
+          payroll_loans: "Descontado a préstamos %{amount}"
+          staff_payments: "Pagos %{amount}"
+          staff_advances: "Anticipos %{amount}"
     # The owners' loans (Fernando, 2026-11-15; a development quoted apart).
     owner_loans:
       index:
@@ -4143,7 +4344,20 @@ es:
       staff: "Planilla"
       owner_loans: "Préstamos de los dueños"
       categories: "Categorías"
+      profit: "Utilidad"
       new_expense: "Nuevo gasto"
+      groups:
+        money: "Dinero"
+        spending: "Ingresos y gastos"
+      hints:
+        movements: "Todo lo que entró y salió, de todos los módulos"
+        accounts: "Caja y bancos, con su saldo y su arqueo"
+        consolidation: "Dar cuenta a lo que se registró sin ella"
+        owner_loans: "Lo que los dueños deben a un banco u otra persona"
+        incomes: "Lo que entró: cobros, abonos y otros ingresos"
+        expenses: "Lo que se gastó, con su comprobante"
+        investments: "Insumos, mejoras y equipo"
+        categories: "Cómo se clasifican gastos e inversiones"
     home:
       index:
         no_accounts: "Todavía no hay cuentas. Registra la caja y los bancos para llevar sus saldos."
@@ -4797,6 +5011,8 @@ es:
         success: "Presupuesto guardado."
   loans:
     document_prints:
+      index:
+        title: "Documentos del préstamo %{number}"
       new:
         title: "%{name} · préstamo %{number}"
         help: "Así sale el documento de %{name}, con los datos de este préstamo. Revísalo y toca «Imprimir»."
@@ -4835,6 +5051,15 @@ es:
       seasons: "Por cosecha"
       daily_close: "Cierre diario"
       simulation: "Simulador"
+      groups:
+        collection: "Cobros"
+        tools: "Análisis"
+      hints:
+        coffee_collection: "Quién debe y está trayendo café"
+        collection_calendar: "Lo que vence cada semana"
+        portfolio: "Lo que deben, por días de atraso y por zona"
+        seasons: "Lo prestado y recuperado en cada cosecha"
+        simulation: "Calcular un préstamo antes de darlo"
     score:
       label: "Score de pago"
       categories:
@@ -7434,6 +7659,30 @@ es:
             - "Una frase con un número y un símbolo es fácil de recordar y segura, como «Bodega norte 42!»."
             - "No puede llevar tu nombre ni tu correo, ser una contraseña común ni repetir la actual."
             - "Al guardarla se cierran tus sesiones en otros dispositivos."
+      system_pauses:
+        show:
+          title: "El sistema está en pausa"
+          summary: "Por los momentos no se puede usar el sistema. La información está guardada."
+          steps:
+            - "Comunícate con el desarrollador."
+            - "Cuando termine la pausa, esta página se abre sola."
+      completion_contracts:
+        show:
+          title: "Contrato de finalización"
+          summary: "El contrato con el que se da por terminado el desarrollo del sistema. Solo lo ve quien lo firma."
+          steps:
+            - "Lee el contrato completo."
+            - "Escribe tu nombre y tu DNI, marca que estás conforme y toca «Continuar a firmar»."
+            - "Firma con el dedo y toca «Firmar contrato»."
+            - "Descarga tu copia."
+          tips:
+            - "Mientras no firmes no se abre otra pantalla; al firmar, el sistema sigue como siempre."
+            - "Tu copia queda también en «Mi configuración»."
+        download:
+          title: "Copia del contrato"
+          summary: "El contrato de finalización en PDF, con las firmas que ya tiene."
+          steps:
+            - "Guárdalo o envíalo por correo."
       profile_photos:
         show:
           title: "Foto de perfil"
@@ -7557,18 +7806,20 @@ es:
       assistants:
         show:
           title: "Asistente de IA"
-          summary: "Un chat que responde cómo usar el sistema, con lo que dicen las guías de ayuda. Solo lo ven los administradores, y solo si está activo."
+          summary: "Un chat que explica cómo usar el sistema, con lo que dicen las guías de ayuda, y qué pasó en él, con lo que dice la auditoría. Solo lo ven los administradores, y solo si está activo."
           steps:
             - "Toca el botón redondo de abajo a la derecha (✦) para abrirlo; ✕ lo oculta y la conversación sigue ahí al volver a abrirlo, aunque cambies de pantalla."
             - "Escribe tu pregunta y toca ➤ (o Enter; Shift+Enter hace otra línea). La respuesta aparece mientras se escribe."
             - "Pregunta por la pantalla donde estás («Estás en:») o por cualquier otra: el asistente sabe en cuál estás y lee la guía de la otra."
+            - "Si algo salió mal o no cuadra, cuéntaselo: «me salió un error al guardar la venta», «¿quién cambió la compra 57?», «¿qué se hizo hoy?». Lo busca en la auditoría y te dice qué pasó, cómo corregirlo y cómo evitarlo."
             - "«Modelo»: Haiku (económico) es el de siempre. Sonnet (más fino) responde con más precisión pero cuesta unas 20 veces más: pide confirmación y vale solo para esta conversación."
             - "El ícono de monedas dice cuánto se gastó este mes y cuánto queda del tope de US$10."
             - "«Terminar conversación» borra el texto (pide confirmación) y empieza otra con Haiku."
             - "Si algo no funciona como debería, abre «Enviar reporte al desarrollador», cuenta qué pasó si no lo contaste en la conversación y toca «Enviar reporte»."
           tips:
             - "La IA puede cometer errores. Haz preguntas claras y puntuales."
-            - "No ve los datos del negocio (compras, préstamos, saldos, personas) ni hace cambios: solo explica cómo usar el sistema."
+            - "De los datos del negocio solo lee la auditoría (quién hizo qué, cuándo y qué cambió, y los errores), cuando tu pregunta lo necesita. No ve saldos ni totales de hoy, y no hace cambios."
+            - "Lo que lee de la auditoría se envía al servicio de IA para responderte, con nombres y montos. DNI, RTN, teléfonos, correos, direcciones, claves y contraseñas no se envían."
             - "No responde sobre otros temas, no escribe código y no da rodeos para saltarse una regla: si algo está bloqueado, dice qué hacer primero o que envíes un reporte."
             - "Hasta 10 preguntas por minuto. Al llegar al tope del mes, deja de responder hasta el mes siguiente."
           effects:
@@ -7612,16 +7863,36 @@ es:
               - "Al terminar, vuelve sola a la página de la persona con la huella en su lista."
             tips:
               - "Si esa huella ya es de otra persona, no se guarda: puede ser la misma persona registrada dos veces."
+        document_prints:
+          index:
+            title: "Imprimir un documento de una persona"
+            summary: "Las plantillas del negocio que se imprimen para una persona, como una constancia o una autorización."
+            steps:
+              - "Elige la plantilla: se abre llena con los datos de la persona."
+              - "Revísala y toca «Imprimir»."
+          form:
+            title: "Revisar e imprimir un documento"
+            summary: "La plantilla llena con los datos de la persona, antes de imprimirla."
+            steps:
+              - "Revisa el documento: así saldrá en papel."
+              - "Lo que falta sale como línea en blanco; «Completar datos de la persona» abre su ficha encima."
+              - "Toca «Imprimir»."
+          show:
+            title: "Documento impreso"
+            summary: "El documento tal como salió: con los datos de ese día."
+            steps:
+              - "«Imprimir de nuevo» lo vuelve a llenar, lo imprime y cuenta otra vez."
         private_documents:
           index:
             title: "Documentos privados"
-            summary: "El pagaré y el contrato de préstamo, con una vista previa de cada uno. Solo para administradores."
+            summary: "El pagaré, el contrato de préstamo y las plantillas creadas, con una vista previa de cada uno. Solo para administradores."
             steps:
               - "Revisa la vista previa de cada documento."
               - "Toca «Ver» para leerlo completo o «Editar» para cambiar su texto."
             tips:
-              - "Siempre son estos dos: no se agregan ni se borran."
-              - "Se imprimen por préstamo, con «Pagaré» y «Contrato» en el detalle del préstamo o en el estado de cuenta de la persona."
+              - "«Nueva plantilla» crea un documento tuyo: una constancia, una autorización, un acuerdo de pago…"
+              - "El pagaré y el contrato se imprimen en cada préstamo. Las plantillas, con «Otros documentos» en el detalle del préstamo o con «Imprimir documento» en la ficha de la persona, según lo que elegiste."
+              - "Una plantilla no se borra: desactívala y deja de ofrecerse. Lo ya impreso se conserva."
           show:
             title: "Documento privado"
             summary: "El texto del documento como está guardado, con sus variables marcadas."
@@ -7630,13 +7901,14 @@ es:
               - "A la derecha están las variables que usa."
               - "Toca «Editar» para cambiarlo."
           form:
-            title: "Editar un documento privado"
+            title: "Escribir un documento privado"
             summary: "Un editor de texto como el de Word: negrita, alineación, tamaños, listas, tablas y más."
             steps:
               - "Escribe el texto, o pégalo desde Word: conserva el formato."
               - "Pon el cursor donde va un dato y toca su variable en el panel de la derecha (nombre, DNI, monto, plazo…)."
               - "Toca «Guardar»."
             tips:
+              - "Una plantilla para una persona no lleva datos del préstamo: no habría de dónde llenarlos."
               - "Una variable se borra entera, como una sola letra."
               - "«Código fuente» (</>) muestra el HTML: sirve para copiar el documento completo, con sus variables, de un sistema a otro."
               - "Si sales con cambios sin guardar, el sistema pregunta antes."
@@ -7683,6 +7955,39 @@ es:
             steps:
               - "«Ver la encuesta (prueba)» la abre como la verán los administradores; enviarla en prueba no guarda nada."
               - "Abajo salen las respuestas: quién, cuándo, si están satisfechos, si lo sienten completo y lo que falta."
+        completion_contracts:
+          show:
+            title: "Contrato de finalización"
+            summary: "El contrato con el que se da por terminado el proyecto: su texto, quién lo firma, el pago y tu firma. Solo lo ves tú y quien firma."
+            steps:
+              - "Escribe el texto, el monto y quién firma."
+              - "Mira «Vista de prueba» para ver lo que verá el cliente."
+              - "Toca «Activar» cuando estén listos: a quien firma se le abre el contrato, y a los demás les sale que el sistema está en pausa, hasta que firme."
+              - "Cuando recibas el pago, regístralo; después firma tú."
+              - "Descarga el PDF y envíalo por correo."
+            tips:
+              - "«Desactivar» abre el sistema para todos y no pierde lo avanzado."
+              - "«Pausar el sistema» funciona aparte, haya contrato o no: solo tú puedes usarlo hasta que lo abras."
+              - "Si cambias el texto antes de que firme, tiene que leerlo otra vez."
+              - "Después de la firma del cliente el texto no se puede cambiar; antes de la tuya, se puede anular con un motivo."
+          form:
+            title: "Escribir el contrato"
+            summary: "El texto, el monto, cómo se paga y quién firma por el cliente."
+            steps:
+              - "Escribe el texto o pégalo desde Word."
+              - "Elige el usuario que firma y escribe el monto."
+              - "Guarda: se guarda apagado hasta que lo actives."
+          preview:
+            title: "Vista de prueba del contrato"
+            summary: "Lo que verá quien firma. Nada se guarda."
+            steps:
+              - "Baja hasta el final y toca «Continuar a firmar»."
+              - "Dibuja una firma y toca «Firmar contrato»: ves lo que sigue, sin guardar nada."
+          download:
+            title: "Contrato en PDF"
+            summary: "El contrato con las firmas que ya tiene."
+            steps:
+              - "Guárdalo o envíalo por correo."
         control_centers:
           show:
             title: "Centro de control"
@@ -9544,7 +9849,30 @@ es:
               - "Revisa el presupuesto del mes y los últimos movimientos; cada uno abre su registro."
             tips:
               - "Aquí solo se suma lo que ya registran los módulos: nada se escribe dos veces."
-              - "La ganancia del negocio no se calcula aquí."
+              - "La utilidad está en su propia pestaña, «Utilidad» (solo administradores)."
+        profits:
+          show:
+            title: "Utilidad"
+            summary: "Lo que suma menos lo que resta en una semana, un mes, una temporada o las fechas que elijas, con un interruptor para cada cosa."
+            formulas:
+              - "Utilidad = total de lo que suma − total de lo que resta, contando solo los interruptores encendidos."
+              - "Café en bodega y por cobrar = (café al terminar − café al empezar) + (por cobrar al terminar − por cobrar al empezar). El café vale lo que costó: compra + comisión del carrero + gastos de sus procesos."
+              - "Por cobrar = total de las ventas (o lo que liquidó el comprador) − lo cobrado. Al cobrarse, una venta pasa de «por cobrar» a «Ventas cobradas»: no se cuenta dos veces."
+              - "El café es el que está en bodega, en proceso y el que ya salió y todavía no se vende. De una salida vendida en partes cuenta solo la parte que falta vender."
+              - "«Sin préstamos» apaga «Préstamos dados», «Capital cobrado de préstamos», «Préstamos recibidos por los dueños» y «Capital que pagan los dueños»; los intereses siguen contando."
+              - "El café comprado va por fecha de compra, pagado o no. Lo demás, por el dinero que se movió en esas fechas."
+            steps:
+              - "Elige el período arriba, o cambia las fechas: los números se actualizan solos."
+              - "En «Qué contar», enciende o apaga cada cosa: los números cambian al momento. El ⓘ de cada una dice qué cuenta."
+              - "«Todo», «Sin préstamos», «Solo café» y «Apagar todo» mueven varios interruptores de una vez."
+              - "Toca «Ver de dónde sale» en cada línea para abrir la lista donde se registró y comprobar el número."
+            tips:
+              - "Los interruptores quedan como los dejaste en este navegador, aunque cambies de período."
+              - "Se actualiza sola cuando alguien registra una compra, una venta, un préstamo, un pago o un gasto. Abajo a la izquierda dice «En vivo»."
+              - "Un mes en que se presta mucho puede salir en pérdida con los préstamos encendidos; se recupera cuando los pagan."
+              - "Los anticipos de compradores no suman: suma la venta que pagan. Las transferencias entre cuentas y los ajustes por arqueo tampoco cuentan."
+              - "Una compra sin precio cuenta como L 0.00 hasta ponérselo; la pantalla avisa cuántas hay."
+              - "Solo la ven los administradores, porque suma todo el negocio."
         movements:
           index:
             title: "Movimientos de dinero"
@@ -10216,6 +10544,12 @@ es:
               - "Una categoría que ya tiene subcategorías se queda en el primer nivel."
       loans:
         document_prints:
+          index:
+            title: "Otros documentos del préstamo"
+            summary: "Las plantillas del negocio que se imprimen para un préstamo."
+            steps:
+              - "Elige la plantilla: se abre llena con los datos de la persona y del préstamo."
+              - "Revísala y toca «Imprimir»."
           form:
             title: "Revisar e imprimir un documento"
             summary: "El pagaré o el contrato del préstamo, lleno con los datos de la persona y del préstamo, antes de imprimirlo."
@@ -10536,7 +10870,7 @@ es:
               - "El reporte de salidas trae la merma por salida; sus sugeridos «Cuadre por salida» y «Merma por semana» la muestran ya filtrada."
               - "En «Entradas y salidas de dinero» los abonos con café o por planilla no cuentan: no movieron dinero. Los insumos prestados tampoco."
               - "La exportación llega hasta 50,000 registros y se abre en Excel con sus acentos."
-              - "Los reportes solo leen: ver, filtrar o exportar no cambia nada en el sistema. La ganancia del negocio no se calcula."
+              - "Los reportes solo leen: ver, filtrar o exportar no cambia nada en el sistema. La utilidad está en Control financiero → Utilidad."
           charts:
             title: "Gráficos del reporte"
             summary: "Los gráficos de los datos filtrados del reporte."
@@ -10628,11 +10962,21 @@ es:
         busy: "El lector está ocupado con otro registro."
         other: "El lector no pudo registrar la huella."
         duplicate: "Esa huella ya está registrada para %{name} (%{finger}). Si es la misma persona, fusiona las dos personas."
+    document_prints:
+      new:
+        title: "%{name} · %{person}"
+        help: "Así sale el documento de %{name}. Revísalo y toca «Imprimir»."
+        back: "Volver a la persona"
+        print: "Imprimir"
+      show:
+        print_again: "Imprimir de nuevo"
     private_documents:
       index:
         title: "Documentos privados"
-        help: "El pagaré y el contrato de préstamo. Su texto se edita aquí y se imprime, lleno con los datos de cada persona, desde su estado de cuenta en Préstamos. Siempre son estos dos: no se agregan ni se borran."
+        help: "El pagaré, el contrato de préstamo y las plantillas que crees. Su texto se edita aquí y se imprime, lleno con los datos de cada caso, desde un préstamo o desde la ficha de una persona."
         blank: "Todavía no tiene texto."
+        new: "Nueva plantilla"
+        "off": "Desactivada"
         updated: "Editado el %{at} por %{name}"
         variables:
           zero: "Sin variables"
@@ -10641,11 +10985,17 @@ es:
         show: "Ver"
         edit: "Editar"
       show:
-        help: "Así se ve el texto. Lo marcado son variables: al imprimir se llenan con los datos de la persona y del préstamo elegido."
+        help: "Así se ve el texto. Lo marcado son variables: al imprimir se llenan con los datos de la persona o del préstamo."
         edit: "Editar"
         blank: "Todavía no tiene texto. Toca «Editar» para escribirlo o pegarlo desde Word."
         variables: "Variables que usa"
         no_variables: "No usa variables: se imprime igual para todos."
+      new:
+        title: "Nueva plantilla"
+        crumb: "Nueva plantilla"
+        help: "Ponle nombre, elige si se imprime desde un préstamo o desde una persona, y escribe o pega el texto. Donde va un dato, pon el cursor y toca su variable a la derecha."
+      form:
+        active: "Activa: se ofrece para imprimir"
       edit:
         title: "Editar: %{name}"
         crumb: "Editar"
@@ -10668,6 +11018,23 @@ es:
       backup: "Respaldo"
       fingerprint_stations: "Lectores de huella"
       control_center: "Centro de control"
+      groups:
+        records: "Registros"
+        security: "Usuarios y seguridad"
+        business: "Negocio"
+        system: "Sistema"
+      hints:
+        people: "Personas, clientes y colaboradores"
+        farms: "Las fincas de cada persona"
+        zones: "Las zonas de donde viene el café"
+        users: "Quién entra y qué puede hacer"
+        audit_events: "Quién hizo qué y cuándo"
+        fingerprint_stations: "Las PC con lector de huella"
+        site_setting: "Nombre, logo y datos del negocio"
+        private_documents: "Pagaré, contrato y plantillas"
+        day_closes: "Cerrar un día para que nada cambie"
+        control_center: "Mantenimiento, desarrollos y reportes"
+        backup: "Descargar una copia de los datos"
     # Centro de control (Fernando, 2026-11-15; only User::DATA_EXPORTER_ID).
     business_day_closes:
       index:
@@ -10778,6 +11145,7 @@ es:
         maintenance: "Mantenimiento de datos"
         survey: "Encuesta de conformidad"
         assistant_reports: "Reportes del Asistente de IA"
+        completion_contract: "Contrato de finalización"
       show:
         title: "Centro de control"
         help: "Los desarrollos que se cotizan aparte: cuáles están activos, sus horas, lo útiles que son y su precio. Uno apagado no existe para nadie más que para ti. Solo tú ves esta página."
@@ -10803,6 +11171,90 @@ es:
         totals: "Lo activo"
         total_on: "Suma de lo activo: %{amount} (precio acordado o, si no tiene, el sugerido)."
         access_help: "Al activar un desarrollo, los administradores entran; a los demás se les da en Usuarios → Permisos, como cualquier pestaña."
+    system_pauses:
+      title: "Pausar el sistema"
+      paused: "En pausa"
+      open: "Abierto"
+      help: "Nadie más que tú puede usarlo: a los demás les sale un aviso amable. Funciona aparte del contrato. No borra ni cambia nada."
+      since: "En pausa desde el %{at}. Solo tú puedes usarlo."
+      survey: "Decir que lo que pidieron en la encuesta ya está listo"
+      save: "Guardar el aviso"
+      preview: "Ver el aviso"
+      pause: "Pausar el sistema"
+      resume: "Abrir el sistema"
+      confirm:
+        zero: "¿Pausar el sistema? Nadie más que tú podrá usarlo hasta que lo abras."
+        one: "¿Pausar el sistema? Hay 1 usuario conectado: perderá lo que no haya guardado. Nadie más que tú podrá usarlo hasta que lo abras."
+        other: "¿Pausar el sistema? Hay %{count} usuarios conectados: perderán lo que no hayan guardado. Nadie más que tú podrá usarlo hasta que lo abras."
+      update:
+        success: "Aviso guardado."
+      create:
+        success: "El sistema está en pausa. Solo tú puedes usarlo."
+      destroy:
+        success: "El sistema está abierto para todos."
+    completion_contracts:
+      none: "Todavía no hay un contrato: escríbelo primero."
+      already_signed: "El cliente ya lo firmó: el texto no se puede cambiar."
+      show:
+        title: "Contrato de finalización"
+        help: "El contrato con el que se da por terminado el proyecto. Vive solo en la base de datos; lo leen tú y quien firma."
+        empty: "Todavía no has escrito el contrato."
+        write: "Escribir el contrato"
+        "on": "Activo"
+        "off": "Apagado"
+        signs: "Firma por el cliente: %{name} · Monto: %{amount}"
+        state:
+          "on": "Esperando su firma. Mientras tanto, el sistema está en pausa para todos menos para ti."
+          "off": "Nadie lo ve todavía. Al activarlo se le abre a quien firma."
+          accepted: "Lo leyó y aceptó el %{at}. Falta su firma."
+          client_signed: "Lo firmó %{name} el %{at}."
+          completed: "Completo, con las dos firmas, desde el %{at}."
+        activate: "Activar"
+        confirm_activate: "¿Activar el contrato? A %{name} se le abre de inmediato. El sistema queda en pausa para todos menos para ti, hasta que firme o hasta que lo desactives. Quien esté trabajando pierde lo que no haya guardado."
+        deactivate: "Desactivar"
+        preview: "Vista de prueba"
+        edit: "Editar"
+        download: "Descargar PDF"
+        download_draft: "Descargar borrador (PDF)"
+        not_signed: "Sin firmar"
+        tampered: "Lo guardado ya no coincide con lo que se firmó: alguien lo cambió en la base de datos. Compáralo con la copia en PDF."
+        voided: "Contratos anulados"
+        payment:
+          title: "Pago"
+          help: "Cuando recibas los %{amount}, regístralo aquí. Eso no mueve dinero en las cuentas del negocio."
+          recorded: "Registrado por %{amount}. Puedes corregirlo hasta que firmes."
+          save: "Pago recibido"
+          correct: "Corregir el pago"
+          confirm: "¿Guardar el pago del contrato?"
+        sign:
+          title: "Tu firma"
+          save: "Firmar contrato"
+          confirm: "¿Firmar el contrato? Con tu firma queda completo y ya no se puede cambiar ni anular."
+        void:
+          title: "Anular y empezar otro"
+          help: "El contrato firmado se conserva como anulado. El siguiente empieza con el mismo texto y el cliente firma de nuevo."
+          save: "Anular contrato"
+          confirm: "¿Anular el contrato que ya firmó el cliente?"
+      edit:
+        title: "Escribir el contrato"
+        crumb: "Escribir"
+        help: "Solo se guarda en la base de datos. Conserva negrita, cursiva, subrayado, alineación, títulos, listas y tablas, igual en pantalla y en el PDF."
+        choose_signer: "Elige el usuario"
+        signer_help: "Un administrador, con su propio usuario. A los demás les sale que el sistema está en pausa."
+        payment_help: "Se le muestra después de firmar: la cuenta, el banco o si es en efectivo."
+        save: "Guardar"
+      update:
+        success: "Contrato guardado."
+      activate:
+        success: "Contrato activo: ya se le abrió a quien firma."
+      deactivate:
+        success: "Contrato desactivado. Lo avanzado quedó guardado."
+      payment:
+        success: "Pago registrado. Ya puedes firmar."
+      sign:
+        success: "Contrato completo: ya están las dos firmas."
+      void:
+        success: "Contrato anulado. Puedes escribir el siguiente."
     control_settings:
       update:
         success: "Valor por hora guardado."
@@ -10920,7 +11372,7 @@ es:
           Guarde este respaldo en un lugar seguro: base.dump contiene todos los datos del sistema.
     home:
       index:
-        private_documents_description: "El pagaré y el contrato de préstamo: su texto y sus variables."
+        private_documents_description: "El pagaré, el contrato de préstamo y tus plantillas: su texto y sus variables."
         people_description: "Personas del negocio: clientes, colaboradores y productores. Desde aquí también se fusionan personas repetidas."
         farms_description: "Todas las fincas, del negocio y de los productores: crear, editar y borrar las que no se usan."
         zones_description: "Las zonas de donde vienen las personas: crear, editar y borrar las que no se usan."
@@ -11044,7 +11496,7 @@ es:
         owner_loan: "el préstamo de los dueños"
         owner_loan_payment: "el abono al préstamo de los dueños"
         paid_feature: "el desarrollo cotizado aparte"
-        control_setting: "el valor por hora del Centro de control"
+        control_setting: "la configuración del Centro de control"
         coffee_variety: "la variedad del café"
         shipment_cost: "el gasto de la salida"
         shipment_invoice: "la factura de la salida"
@@ -11081,6 +11533,21 @@ es:
         supply: "el insumo"
         loan_supply: "el insumo del préstamo"
         purchase_weighing: "la pesada"
+        retention_receipt: "el comprobante de retención"
+        profile_photo: "la foto de perfil"
+        webauthn_credential: "el dispositivo de huella digital"
+        private_document: "el documento privado"
+        private_document_print: "la impresión del documento privado"
+        cash_count: "el arqueo"
+        fingerprint: "la huella"
+        fingerprint_station: "el lector de huella"
+        business_day_close: "el cierre del día"
+        daily_close_confirmation: "la confirmación del cierre diario"
+        fuel_day_close: "el cierre del combustible del día"
+        satisfaction_response: "la encuesta de conformidad"
+        satisfaction_response_item: "la respuesta de la encuesta"
+        assistant_report: "el reporte del asistente"
+        completion_contract: "el contrato de finalización"
         farm: "la finca"
         expense_category: "la categoría de gasto"
         payroll: "la planilla"
@@ -11594,6 +12061,9 @@ es:
       purchase:
         one: "Compra"
         other: "Compras"
+      completion_contract:
+        one: "Contrato de finalización"
+        other: "Contratos de finalización"
       retention_receipt:
         one: "Comprobante de retención"
         other: "Comprobantes de retención"
@@ -12496,6 +12966,11 @@ es:
         created_by_id: "Registró"
       private_document:
         key: "Documento"
+        title: "Nombre"
+        used_for: "Se imprime desde"
+        used_for/loan: "Un préstamo"
+        used_for/person: "Una persona"
+        active: "Activa"
         body: "Texto"
         updated_by: "Editado por"
         updated_by_id: "Editado por"
@@ -12629,6 +13104,37 @@ es:
         voided_at: "Anulada el"
         voided_by: "Anuló"
         voided_by_id: "Anuló"
+      completion_contract:
+        client_signature: "Firma del cliente"
+        client_ip: "Dirección de red del cliente"
+        client_device: "Dispositivo del cliente"
+        client_seal: "Sello de la firma del cliente"
+        developer_signature: "Firma del desarrollador"
+        developer_ip: "Dirección de red del desarrollador"
+        developer_device: "Dispositivo del desarrollador"
+        final_seal: "Sello final"
+        title: "Título"
+        body: "Texto"
+        amount: "Monto del pago final (L)"
+        payment_instructions: "Cómo se paga"
+        signer: "Firma por el cliente"
+        signer_id: "Firma por el cliente"
+        active: "Activo"
+        activated_at: "Activado el"
+        accepted_at: "Leído y aceptado el"
+        client_name: "Nombre completo"
+        client_dni: "DNI"
+        client_signed_at: "Firmó el cliente"
+        paid_on: "Fecha del pago"
+        payment_method: "Forma de pago"
+        payment_method/cash: "Efectivo"
+        payment_method/transfer: "Transferencia"
+        payment_reference: "Referencia (opcional)"
+        developer_name: "Nombre completo"
+        developer_dni: "DNI"
+        developer_signed_at: "Firmó el desarrollador"
+        voided_at: "Anulado el"
+        void_reason: "Motivo"
       retention_receipt:
         number: "Número"
         producer: "Productor"
@@ -12776,6 +13282,10 @@ es:
         enabled_by_id: "Activado por"
       control_setting:
         hourly_rate: "Valor por hora (L)"
+        paused_at: "Sistema en pausa desde"
+        pause_message: "Mensaje de la pausa"
+        first_used_on: "Usan el sistema desde"
+        survey_answered_for: "Lo de la encuesta está listo"
         assistant_spend_reset_at: "Contador del Asistente reiniciado el"
         assistant_on: "Asistente de IA encendido"
         assistant_monthly_cap: "Tope mensual del Asistente (US$)"
@@ -13423,12 +13933,22 @@ es:
             paid_on:
               before_sale: "no puede ser antes de la fecha de la venta"
               before_last_payment: "no puede ser antes del último cobro"
+        private_document:
+          attributes:
+            base:
+              fixed: "El pagaré y el contrato de préstamo no cambian de nombre ni de uso."
+            used_for:
+              printed: "no se puede cambiar: ya se imprimió"
+            body:
+              loan_variables: "usa datos del préstamo (%{names}) y esta plantilla es de una persona: quítalos o elige «Un préstamo»"
         private_document_print:
           attributes:
             base:
+              document_off: "La plantilla está desactivada."
               document_blank: "El documento todavía no tiene texto: un administrador lo escribe en Administración → Documentos privados."
             loan:
               not_of_the_person: "no es de esta persona"
+              not_for_this_document: "no va en esta plantilla: es de una persona"
         person:
           role_required: "Marca al menos un rol: cliente, colaborador, productor o carrero."
           producer_in_use: "No se puede quitar el rol de productor: ya tiene compras, facturas o fincas."
@@ -13574,6 +14094,31 @@ es:
               blank: "faltan: agrega al menos una pesada"
             purchased_at:
               after_its_lot_left: "no puede ser después de que su café salió con el %{batch} (%{left})"
+        control_setting:
+          attributes:
+            first_used_on:
+              in_the_future: "no puede ser después de hoy"
+        completion_contract:
+          attributes:
+            base:
+              text_changed: "El contrato cambió desde que lo abriste: léelo de nuevo, por favor."
+              not_open: "El contrato no está abierto para firmar."
+              signature_missing: "Falta la firma: dibújala dentro del cuadro."
+              not_signed_yet: "Primero firma el cliente."
+              not_paid_yet: "Primero registra el pago."
+              not_voidable: "Este contrato ya no se puede anular."
+              tampered: "Lo guardado ya no coincide con lo que firmó el cliente: no se puede firmar."
+              signed: "Lo que ya se firmó no se puede cambiar."
+            signer:
+              cannot_sign: "debe ser un administrador activo que no seas tú"
+            title:
+              unprintable: "tiene signos que el PDF no puede imprimir: %{characters}"
+            body:
+              unprintable: "tiene signos que el PDF no puede imprimir: %{characters}"
+            payment_instructions:
+              unprintable: "tiene signos que el PDF no puede imprimir: %{characters}"
+            paid_on:
+              in_the_future: "no puede ser después de hoy"
         retention_receipt:
           attributes:
             base:

@@ -40,6 +40,10 @@ gem "bootsnap", require: false
 # Writes the data backup (.zip with the database dump and a CSV per table).
 gem "rubyzip", "~> 3.0", require: "zip"
 
+# The signed completion contract as a PDF, without a browser (CompletionContractPdf).
+gem "prawn", "~> 2.5", require: false
+gem "prawn-table", "~> 0.2", require: false
+
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"

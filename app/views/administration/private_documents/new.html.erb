@@ -1,0 +1,21 @@
+<% content_for :title, t(".title") %>
+<%# The editor is built in the page: a page brought back from Turbo's cache
+    would carry a second one. Its stylesheet is not tracked (data-turbo-track):
+    the next page without it would reload in full and lose its notice. %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+  <%= stylesheet_link_tag "jodit" %>
+<% end %>
+<%= render "administration/nav" %>
+<%= render "shared/breadcrumbs", crumbs: [ [ t("administration.nav.private_documents"), administration_private_documents_path ],
+                                           [ t(".crumb") ] ] %>
+
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold"><%= t(".title") %></h1>
+    <p class="mt-1 max-w-3xl text-sm text-ink-muted"><%= t(".help") %></p>
+  </div>
+  <%= help_guide_button HelpGuide.process(:private_documents), label: true %>
+</div>
+
+<%= render "form", document: @document %>

@@ -53,6 +53,6 @@ RSpec.describe "Owners' loans" do
     expect(page.css("tbody tr").size).to eq(1)
     expect(page.at_css("[data-total=principal] dd").text).to eq("L 2,000.00")
     get finance_root_path
-    expect(page.css(".subnav a").map(&:text)).to include("Préstamos de los dueños")
+    expect(page.css(".subnav a").map(&:text)).to include(a_string_including("Préstamos de los dueños"))
   end
 end

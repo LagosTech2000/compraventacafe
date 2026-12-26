@@ -1,0 +1,93 @@
+<% content_for :title, t(".title") %>
+<% preview = @preview.present?
+   signed = preview ? @signed_preview : @contract.client_signed? %>
+<% if preview %>
+  <p class="flash-alert mb-4"><%= t(".preview") %> <%= link_to t(".preview_back"), administration_completion_contract_path, class: "font-semibold underline" %></p>
+<% end %>
+
+<header class="mb-5">
+  <p class="text-sm text-ink-muted"><%= business_name %></p>
+  <h1 class="text-2xl font-bold"><%= t(".title") %></h1>
+  <p class="mt-1 text-sm text-ink-muted"><%= t(signed ? ".summary_signed" : ".summary") %></p>
+</header>
+<%= render "completion_contracts/steps", contract: @contract, step: (preview ? (signed ? 2 : 1) : @contract.step) %>
+
+<div class="mt-5 grid gap-5">
+  <%= render "shared/form_errors", record: @contract %>
+
+  <% unless signed %>
+    <%= render "system_pauses/reminder", setting: ControlSetting.current %>
+  <% end %>
+
+  <% if signed %>
+    <section class="panel grid gap-3 p-5">
+      <h2 class="text-lg font-semibold"><%= t(@contract.completed? ? ".completed" : (@contract.paid? ? ".waiting_developer" : ".pay")) %></h2>
+      <% unless @contract.paid? %>
+        <p class="text-2xl font-bold"><%= format_money(@contract.amount) %></p>
+        <% if @contract.payment_instructions %><div class="text-sm"><%= simple_format(h(@contract.payment_instructions)) %></div><% end %>
+      <% end %>
+      <p class="text-sm text-ink-muted"><%= t(@contract.completed? ? ".copy_final" : ".copy_partial") %></p>
+      <div class="flex flex-wrap gap-2">
+        <%= link_to t(".download"), (preview ? download_administration_completion_contract_path : download_completion_contract_path), class: "btn btn-primary", data: { turbo: false } %>
+        <%= link_to t(preview ? ".preview_back" : ".enter"), (preview ? administration_completion_contract_path : root_path), class: "btn" %>
+      </div>
+    </section>
+  <% end %>
+
+  <% if @signing && !signed %>
+    <%= form_with model: @contract, url: (preview ? preview_administration_completion_contract_path : sign_completion_contract_path), method: (preview ? :get : :patch), class: "panel grid gap-4 p-5",
+          data: { controller: "signature-pad", turbo_confirm: t(".confirm") } do |form| %>
+      <div>
+        <h2 class="text-lg font-semibold"><%= t(".sign_title") %></h2>
+        <p class="text-sm text-ink-muted"><%= t(".sign_help") %></p>
+      </div>
+      <% unless preview %>
+        <p class="text-sm"><strong><%= @contract.client_name %></strong> · <%= t("completion_contracts.pdf.dni", dni: CompletionContractPdf.grouped_dni(@contract.client_dni)) %></p>
+      <% end %>
+      <% if preview %><%= hidden_field_tag :step, "signed", id: nil %><% else %><%= form.hidden_field :text_digest, value: @contract.text_digest %><% end %>
+      <div><%= render "completion_contracts/signature_pad", form:, preview: %></div>
+      <div class="flex flex-wrap gap-2">
+        <%= form.button t(".sign"), name: nil, class: "btn btn-primary", disabled: true, data: { signature_pad_target: "submit" } %>
+        <%= link_to t(".read_again"), (preview ? preview_administration_completion_contract_path : completion_contract_path), class: "btn" %>
+      </div>
+    <% end %>
+  <% else %>
+    <article class="document-sheet">
+      <h2 class="mb-4 text-center text-lg font-bold"><%= @contract.title %></h2>
+      <div class="document-body contract-body overflow-x-auto"><%= completion_contract_html(@contract.body) %></div>
+    </article>
+
+    <% unless signed %>
+      <%= form_with model: @contract, url: (preview ? preview_administration_completion_contract_path : completion_contract_path),
+            method: (preview ? :get : :patch), class: "panel grid gap-4 p-5", data: { controller: "form-validation" } do |form| %>
+        <div>
+          <h2 class="text-lg font-semibold"><%= t(".accept_title") %></h2>
+          <p class="text-sm text-ink-muted"><%= t(".accept_help") %></p>
+        </div>
+        <% if preview %>
+          <%= hidden_field_tag :step, "sign", id: nil %>
+        <% else %>
+          <%= form.hidden_field :text_digest, value: @contract.text_digest %>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <%= form.label :client_name, class: "field-label" %>
+              <%= form.text_field :client_name, autocomplete: "name", class: "field-input", **field_format_attributes(CompletionContract, :client_name, :person_name, required: true) %>
+            </div>
+            <div>
+              <%= form.label :client_dni, class: "field-label" %>
+              <%= form.text_field :client_dni, autocomplete: "off", class: "field-input", **field_format_attributes(CompletionContract, :client_dni, :dni, required: true) %>
+            </div>
+          </div>
+          <label class="flex items-start gap-3 text-sm font-medium">
+            <input type="checkbox" required class="mt-0.5 size-5 shrink-0 accent-primary" <%= "checked" if @contract.accepted? %>> <%= t(".agree") %>
+          </label>
+        <% end %>
+        <div><%= form.button t(".continue"), name: nil, class: "btn btn-primary" %></div>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% unless preview %>
+    <%= button_to t(".sign_out"), session_path, method: :delete, class: "btn btn-sm", form: { data: { turbo: false } } %>
+  <% end %>
+</div>

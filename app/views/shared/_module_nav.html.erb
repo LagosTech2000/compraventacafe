@@ -1,0 +1,40 @@
+<%# A module's bar (ModuleNavHelper). module_key; home: whether «Resumen»
+    shows; entries: its tabs and groups, already the ones the user may see;
+    the block: the module's main action, at the end. One bar that scrolls
+    sideways on phones instead of wrapping; a group's menu opens over the
+    page (popover), so the bar never cuts it. %>
+<% scope = "#{module_key}.nav" %>
+<nav class="mb-5 print:hidden" aria-label="<%= AppModule.human_name(module_key) %>">
+  <div class="subnav" data-controller="scroll-to-current">
+    <%= render "shared/module_title", module_key: %>
+    <% if home %>
+      <% root = module_root_path(module_key) %>
+      <%= link_to t("#{scope}.home"), root, class: nav_link_class(root, exact: true), aria: { current: (current_page?(root) ? "page" : nil) } %>
+    <% end %>
+    <% entries.each do |key, value| %>
+      <% unless value.is_a?(Hash) %>
+        <%= link_to t("#{scope}.#{key}"), value, class: nav_link_class(value), aria: { current: (current_page?(value) ? "page" : nil) } %>
+        <% next %>
+      <% end %>
+      <% id = "nav-#{module_key}-#{key}"
+         current = value.find { |_, path| module_nav_active?(path) }&.first %>
+      <div class="flex shrink-0" data-controller="nav-menu">
+        <button type="button" class="nav-pill nav-group <%= "nav-pill-active" if current %>" popovertarget="<%= id %>" aria-haspopup="true"
+                data-nav-menu-target="button">
+          <span><%= t("#{scope}.groups.#{key}") %><% if current %><span class="font-normal"> · <%= t("#{scope}.#{current}") %></span><% end %></span>
+          <%= icon(:chevron_down, css: "nav-group-arrow size-4") %>
+        </button>
+        <div id="<%= id %>" popover class="nav-menu" data-nav-menu-target="menu" data-action="toggle->nav-menu#place" data-live-keep="style">
+          <% value.each do |page, path| %>
+            <%= link_to path, class: "nav-menu-item #{"nav-menu-item-active" if page == current}", aria: { current: (current_page?(path) ? "page" : nil) } do %>
+              <span class="block font-semibold"><%= t("#{scope}.#{page}") %></span>
+              <span class="block text-xs text-ink-muted"><%= t("#{scope}.hints.#{page}") %></span>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+    <% action = capture { yield } %>
+    <% if action.present? %><span class="subnav-action"><%= action %></span><% end %>
+  </div>
+</nav>

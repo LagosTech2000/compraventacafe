@@ -1,0 +1,60 @@
+<% content_for :title, t(".title") %>
+<%= live_updates_from :trading, :sales, :loans, :finance %>
+<%= render "finance/nav" %>
+
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <div class="min-w-0">
+    <h1 class="text-2xl font-bold"><%= t(".title") %></h1>
+    <p class="mt-1 max-w-3xl text-sm text-ink-muted"><%= t(".help") %></p>
+  </div>
+</div>
+
+<div class="mt-4 space-y-4">
+<%= render "periods" %>
+
+<%# A switch or a date sends the form at once and the figures come back as a
+    turbo stream. off and period are what the address says (profit_controller.js). %>
+<%= form_with url: finance_profit_path, method: :get, class: "space-y-5",
+      data: { controller: "profit", turbo_stream: true, action: "change->profit#changed", profit_storage_value: "profit-off-#{Current.user.id}",
+              profit_presets_value: @sheet.presets_off.to_json } do |form| %>
+  <%= form.hidden_field :off, value: @sheet.off.join(","), id: nil, data: { profit_target: "off" } %>
+  <%= form.hidden_field :period, value: (@period.key unless @period.key == "custom"), id: nil, data: { profit_target: "period" } %>
+  <div class="flex flex-wrap items-end gap-2 print:hidden">
+    <% { from: @sheet.range.begin, to: @sheet.range.end }.each do |name, date| %>
+      <div><%= form.label name, t("shared.filters.#{name}"), class: "field-label" %><%= form.date_field name, value: date, min: "2020-01-01", max: Time.zone.today, required: true, class: "field-input", data: { profit_target: "date" } %></div>
+    <% end %>
+  </div>
+
+  <section class="panel p-4 sm:p-5 print:hidden" aria-labelledby="profit-switches">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h2 id="profit-switches" class="text-lg font-semibold"><%= t(".switches") %></h2>
+      <div class="flex flex-wrap gap-2">
+        <% ProfitSheet::PRESETS.each_key do |preset| %>
+          <button type="button" class="btn btn-sm" data-action="profit#preset" data-profit-preset-param="<%= preset %>"><%= t(".presets.#{preset}") %></button>
+        <% end %>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <% { adds: @sheet.adds, subtracts: @sheet.subtracts }.each do |kind, lines| %>
+        <fieldset class="min-w-0">
+          <legend class="mb-2 text-sm font-semibold <%= kind == :adds ? "text-success" : "text-danger" %>"><%= t(".#{kind}") %></legend>
+          <div class="grid grid-cols-1 gap-x-5 gap-y-1 sm:grid-cols-2">
+            <% lines.each do |line| %>
+              <div class="flex min-w-0 items-center gap-1">
+              <label class="switch-row min-w-0 flex-1">
+                <%= tag.input type: "checkbox", role: "switch", class: "switch", id: "profit-switch-#{line.key}", checked: @sheet.on?(line), autocomplete: "off",
+                      data: { profit_target: "toggle", key: line.key } %>
+                <span class="min-w-0"><%= t(".lines.#{line.key}") %></span>
+              </label>
+              <%= info_tip t(".explain.#{line.key}"), label: t(".about", line: t(".lines.#{line.key}")) %>
+              </div>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<%= render "figures" %>
+</div>

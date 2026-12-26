@@ -1,28 +1,12 @@
 <% unless modal_request? %>
-<nav class="mb-5 print:hidden" aria-label="<%= AppModule.human_name("loans") %>">
-  <div class="subnav" data-controller="scroll-to-current">
-    <%= render "shared/module_title", module_key: "loans" %>
-    <% if module_home_readable?("loans") %>
-      <%= link_to t("loans.nav.home"), loans_root_path, class: nav_link_class(loans_root_path, exact: true),
-            aria: { current: (current_page?(loans_root_path) ? "page" : nil) } %>
-    <% end %>
-    <%# Collection screens (Fernando, 2026-11-03); «Cobrar con café» also reads Compra de café. %>
-    <% tabs = { loans: loans_loans_path, credit_accounts: loans_credit_accounts_path }
-       tabs[:coffee_collection] = loans_coffee_collection_path if policy([ :loans, :coffee_collection ]).show?
-       tabs.merge!(collection_calendar: loans_collection_calendar_path, portfolio: loans_portfolio_path,
-                   seasons: loans_seasons_path, daily_close: loans_daily_close_path) %>
-    <% tabs.each do |key, path| %>
-      <% next unless can_read?("loans.#{key}") %>
-      <%= link_to t("loans.nav.#{key}"), path, class: nav_link_class(path), aria: { current: (current_page?(path) ? "page" : nil) } %>
-    <% end %>
-    <span class="mx-1 h-6 w-px shrink-0 self-center bg-primary/20" aria-hidden="true"></span>
-    <% { simulation: loans_simulation_path }.each do |key, path| %>
-      <% next unless can_read?("loans.#{key}") %>
-      <%= link_to t("loans.nav.#{key}"), path, class: nav_link_class(path), aria: { current: (current_page?(path) ? "page" : nil) } %>
-    <% end %>
-    <% if policy(Loan).create? %>
-      <span class="subnav-action"><%= link_to t("loans.nav.new_loan"), new_loans_loan_path, class: "btn btn-primary btn-sm" %></span>
-    <% end %>
-  </div>
-</nav>
+<%# Collection screens (Fernando, 2026-11-03); «Cobrar con café» also reads Compra de café. %>
+<% entries = module_nav_entries(
+     loans: loans_loans_path, credit_accounts: loans_credit_accounts_path,
+     collection: { coffee_collection: loans_coffee_collection_path, collection_calendar: loans_collection_calendar_path, portfolio: loans_portfolio_path },
+     tools: { seasons: loans_seasons_path, simulation: loans_simulation_path },
+     daily_close: loans_daily_close_path
+   ) { |key| can_read?("loans.#{key}") && (key != :coffee_collection || policy([ :loans, :coffee_collection ]).show?) } %>
+<%= render layout: "shared/module_nav", locals: { module_key: "loans", home: module_home_readable?("loans"), entries: } do %>
+  <% if policy(Loan).create? %><%= link_to t("loans.nav.new_loan"), new_loans_loan_path, class: "btn btn-primary btn-sm" %><% end %>
+<% end %>
 <% end %>

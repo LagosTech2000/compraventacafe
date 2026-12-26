@@ -1,0 +1,27 @@
+<% document = @print.private_document %>
+<% content_for :title, t("loans.document_prints.show.title", name: document.name, person: @person.full_name) %>
+<% content_for :head do %>
+  <%# Back and forward ask the server again: the dialog opens only once. %>
+  <meta name="turbo-cache-control" content="no-cache">
+  <style>@page { size: letter; margin: 2cm; }</style>
+<% end %>
+<%= render "shared/breadcrumbs", crumbs: person_crumbs(@person, [ document.name ]) %>
+
+<div class="mb-6 flex flex-wrap items-start justify-between gap-4 print:hidden">
+  <div>
+    <h1 class="text-2xl font-bold"><%= t("loans.document_prints.show.title", name: document.name, person: @person.full_name) %></h1>
+    <p class="mt-1 text-sm text-ink-muted"><%= t("loans.document_prints.show.printed", at: l(@print.created_at, format: :default), name: @print.user.name) %></p>
+  </div>
+  <div class="flex flex-wrap gap-2" data-controller="print" data-print-auto-value="<%= params[:print].present? %>">
+    <% if document.active? && PersonDocumentPrintPolicy.new(Current.user, PrivateDocumentPrint).create? %>
+      <%= button_to t(".print_again"), administration_person_document_prints_path(@person), class: "btn btn-primary",
+            params: { private_document_print: { document_key: document.key } }, form: { data: { turbo_frame: "_top" } } %>
+    <% end %>
+    <%= link_to t("administration.document_prints.new.back"), administration_person_path(@person), class: "btn" %>
+  </div>
+</div>
+
+<article class="document-sheet">
+  <%= render "shared/print_letterhead", title: document.name, subtitle: @person.full_name %>
+  <div class="document-body mt-6"><%= private_document_html(@print.body) %></div>
+</article>

@@ -8,6 +8,14 @@ module Loans
   class DocumentPrintsController < ApplicationController
     before_action :set_person
 
+    # The templates for a loan (Fernando, 2026-12-26), to choose one.
+    def index
+      authorize PrivateDocumentPrint
+      @loan = @person.loans.find(params[:loan_id])
+      @documents = PrivateDocument.offered_for("loan")
+      @prints = PrivateDocumentPrint.where(loan: @loan).of_templates
+    end
+
     def new
       @print = authorize PrivateDocumentPrint.new(private_document: PrivateDocument.fetch(params[:document]),
                                                   person: @person, loan: @person.loans.find(params[:loan_id]))
@@ -24,7 +32,7 @@ module Loans
     end
 
     def show
-      @print = authorize @person.private_document_prints.includes(:private_document, :user, :loan).find(params[:id])
+      @print = authorize @person.private_document_prints.of_use("loan").includes(:private_document, :user, :loan).find(params[:id])
     end
 
     private

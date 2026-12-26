@@ -209,5 +209,30 @@ salidas de dinero (gastos, inversiones y similares). Reglas [CONFIRMADO]:
     anticipo o una meta no van en un período ya pagado; la cuenta es
     obligatoria; las vistas Mes y Acumulado cuentan por quincenas aunque
     un empleado se pague semanal o mensual.
-- **La ganancia no se calcula**: cómo la calcula el dueño sigue abierto
-  (pregunta 34).
+- **Utilidad** (`finance/profit`, `ProfitSheet`; cliente 2026-12-18 y Fernando 2026-12-24) [CONFIRMADO:
+  «todo es el mismo dinero», por semana, mes y temporada, el café sin vender
+  cuenta, un interruptor por cada cosa que suma y que resta]. **Solo
+  administradores** (`Finance::ProfitPolicy`; suma todo el negocio, así que
+  no es un submódulo de permisos). Cambiar un interruptor o una
+  fecha pide las cifras al momento como turbo stream, sin botón
+  (`profit_controller.js`); los apagados van en `?off=` (la actualización en
+  vivo vuelve con los mismos) y se recuerdan en ese navegador; escucha
+  `trading`, `sales`, `loans` y `finance` (también avisan los pagos,
+  anticipos y gastos de planillas de fincas). Cada línea enlaza a la lista
+  de donde sale. Decisiones de implementación, **pendientes de confirmar**:
+  - El café comprado va por fecha de compra, pagado o no; lo demás, por el
+    dinero que se movió (`MoneyMovements`).
+  - **«Café» es el café en bodega y las ventas pendientes de cobro**
+    (Fernando, 2026-12-24) [CONFIRMADO]; «Ventas cobradas» es solo lo
+    cobrado, así una venta no cuenta dos veces. Los dos por lo que
+    cambiaron: valor al terminar − valor al empezar; el café, a su costo
+    (`CoffeeLots`): en bodega, en proceso y el que salió y no se ha vendido
+    (de una salida en partes, lo que falta).
+  - Abonos con café o por planilla cuentan como cobrados (la compra y el
+    pago cuentan enteros); capital e intereses van aparte.
+  - El dinero prestado **a los dueños** suma y su devolución y sus
+    intereses restan, encendidos desde el inicio (Fernando, 2026-12-24)
+    [CONFIRMADO]. El atajo «Sin préstamos» apaga el capital de los dos tipos
+    de préstamo, no los intereses. Fuera: anticipos de compradores, transferencias y
+    ajustes por arqueo.
+  - Semana de lunes a domingo.

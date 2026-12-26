@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // into view so the user always sees where they are.
 export default class extends Controller {
   connect() {
-    const current = this.element.querySelector("[aria-current=page]")
+    const current = this.element.querySelector(".nav-pill-active, [aria-current=page]")
     if (current && this.element.scrollWidth > this.element.clientWidth) {
       this.element.scrollLeft = current.offsetLeft - (this.element.clientWidth - current.offsetWidth) / 2
     }

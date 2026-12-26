@@ -42,9 +42,18 @@ if psql -lqt | cut -d '|' -f 1 | grep -qw "$LOCAL_DB"; then
 fi
 
 echo "3/4 Reemplazando $LOCAL_DB con la copia de producción…"
+# Into a database apart, swapped in only once it is whole: a failure leaves
+# the local one as it was. Render's PostgreSQL marks columns with an option
+# of its own (pg_attver) that no other server takes: only that is left out.
+NEW_DB="${LOCAL_DB}_incoming"
+dropdb --if-exists --force "$NEW_DB"
+createdb "$NEW_DB"
+pg_restore --no-owner --no-acl --section=pre-data --file=- "$DUMP" \
+  | sed -E '/^ALTER TABLE (ONLY )?[^ ]+ ALTER COLUMN [^ ]+ SET \(pg_attver=[0-9]+\);$/d' \
+  | psql --quiet --no-psqlrc --set=ON_ERROR_STOP=1 --dbname="$NEW_DB" >/dev/null
+pg_restore --no-owner --no-acl --exit-on-error --section=data --section=post-data --dbname="$NEW_DB" "$DUMP"
 dropdb --if-exists --force "$LOCAL_DB"
-createdb "$LOCAL_DB"
-pg_restore --no-owner --no-acl --exit-on-error --dbname="$LOCAL_DB" "$DUMP"
+psql --quiet --no-psqlrc --dbname=postgres --command="ALTER DATABASE \"$NEW_DB\" RENAME TO \"$LOCAL_DB\""
 
 echo "4/4 Marcando la base como de desarrollo y aplicando las migraciones locales…"
 bin/rails db:environment:set RAILS_ENV=development >/dev/null

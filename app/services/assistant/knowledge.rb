@@ -69,6 +69,9 @@ module Assistant
         return false unless key.start_with?("#{SCREENS}.")
         return false if @user.data_exporter?
 
+        # The completion contract is between user 1 and whoever signs it.
+        return true if key.include?("completion_contracts")
+
         locked.any? { key.start_with?("#{SCREENS}.#{it}.") }
       end
 

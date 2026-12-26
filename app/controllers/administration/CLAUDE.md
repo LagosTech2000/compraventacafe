@@ -66,8 +66,45 @@ id 1**, `MaintenancePolicy`), con dos pestañas:
   2026-11-15: «ponlo en configuración del sitio»).
 - **Mantenimiento de datos** (abajo).
 
+### Contrato de finalización (Centro de control, Fernando, 2026-12-24)
+
+- `CompletionContract`, pestaña propia del Centro de control (solo el
+  usuario 1): escribe el texto, el monto, cómo se paga y qué administrador
+  firma; vista de prueba; activar y desactivar; registrar el pago; su firma;
+  anular; PDF. **El texto, los nombres, los DNI y el monto viven solo en la
+  base**: nunca en el repositorio (specs con datos inventados), ni en
+  Documentos privados, ni en la auditoría (`audit_skipped_attributes`), ni
+  en los logs (`filter_parameters`), ni en el Asistente.
+- **Tres pasos**: firma el cliente, paga (se registra a mano, no mueve
+  dinero), firma el desarrollador (solo con el pago registrado).
+- **Activo, el sistema queda en pausa para todos menos el usuario 1**
+  (Fernando, 2026-12-26) hasta que el cliente firme o se desactive: quien
+  firma solo puede leer, firmar o cerrar sesión; los demás ven «El sistema
+  está en pausa» (`SystemPause`, `Authentication#require_open_system`, en el
+  servidor). Desactivar conserva lo avanzado. Se abre y se quita en vivo.
+- **«Pausar el sistema»** es un interruptor aparte en la misma pestaña
+  (`ControlSetting#paused_at`), con contrato o sin él; un contrato firmado no
+  lo apaga. Su mensaje se escribe ahí. A los administradores, además, desde
+  cuándo usan el sistema (`first_used_on`) y que lo de la encuesta ya está
+  (`survey_answered_for`); lo mismo sale arriba del contrato.
+- Lo firmado no cambia: cada firma sella lo anterior (`client_seal`,
+  `final_seal`; `intact?`). Cambiar el texto antes de la firma pide leerlo
+  otra vez. Se puede anular antes de la segunda firma; el anulado se queda.
+- La firma son puntos, no una imagen (`DrawnSignature`,
+  `signature_pad_controller.js`). El PDF (`CompletionContractPdf`, Prawn)
+  imprime lo mismo que la pantalla: `CompletionContractHtml` solo deja lo
+  que los dos pueden mostrar.
+- Quien firmó vuelve a descargar su copia en «Mi configuración».
+
 ### Documentos privados (Administración, Fernando, 2026-10-22)
 
+- **Plantillas propias** (Fernando, 2026-12-26; las promete el adéndum):
+  «Nueva plantilla» con nombre y **para qué se imprime** (`used_for`:
+  préstamo o persona). Las de préstamo salen en el detalle del préstamo,
+  «Otros documentos»; las de persona, en su ficha, «Imprimir documento»
+  (`Administration::DocumentPrintsController`; pide crear en Personas) y no
+  llevan variables del préstamo. No se borran: se desactivan. Una ya impresa
+  no cambia de uso. La vista previa es la misma (`private_documents/_preview`).
 - **Dos documentos fijos**: el pagaré y el contrato privado de préstamo
   (`PrivateDocument::KEYS`). No se agregan ni se borran: `PrivateDocument.
   ensure_all!` crea las dos filas vacías si faltan (en GET, sin auditoría).

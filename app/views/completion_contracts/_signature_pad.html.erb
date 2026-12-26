@@ -1,0 +1,11 @@
+<%# The box to sign in (signature_pad_controller.js, on the form around it). %>
+<div class="flex items-end justify-between gap-3">
+  <p class="field-label"><%= t("completion_contracts.pad.label") %></p>
+  <button type="button" class="btn btn-sm" data-action="signature-pad#clear"><%= t("completion_contracts.pad.clear") %></button>
+</div>
+<div class="signature-pad mt-1">
+  <canvas data-signature-pad-target="canvas" aria-label="<%= t("completion_contracts.pad.label") %>"
+          data-action="pointerdown->signature-pad#start pointermove->signature-pad#move pointerup->signature-pad#end pointercancel->signature-pad#end"></canvas>
+  <p class="pointer-events-none absolute inset-0 grid place-items-center px-4 text-center text-sm text-ink-muted" data-signature-pad-target="hint"><%= t("completion_contracts.pad.hint") %></p>
+</div>
+<%= form.hidden_field :signature, value: "", name: (local_assigns[:preview] ? nil : form.field_name(:signature)), data: { signature_pad_target: "input" } %>

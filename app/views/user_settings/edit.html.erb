@@ -81,3 +81,4 @@
 <% end %>
 
 <%= render "user_settings/passkeys", user: @user %>
+<%= render "user_settings/completion_contract", contract: CompletionContract.for_signer(@user) %>

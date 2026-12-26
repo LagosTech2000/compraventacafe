@@ -1,0 +1,18 @@
+<%# Since when they use the system, and that what they asked for in the
+    survey is ready (both from the Centro de control). %>
+<% asked = setting.survey_answered_for? ? SatisfactionResponseItem.order(:id).pluck(:description) : [] %>
+<% if setting.first_used_on || asked.any? %>
+  <div class="panel grid w-full gap-2 p-4 text-left text-sm">
+    <% if setting.first_used_on %>
+      <p><%= t("system_pauses.reminder.since", date: l(setting.first_used_on, format: :long_plain), time: elapsed_time(setting.first_used_on)) %></p>
+    <% end %>
+    <% if asked.any? %>
+      <div>
+        <p><%= t("system_pauses.reminder.ready") %></p>
+        <ul class="mt-1 grid gap-1">
+          <% asked.each do |description| %><li class="flex items-start gap-2"><%= icon(:check, css: "size-5 shrink-0 text-success") %> <%= description %></li><% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+<% end %>

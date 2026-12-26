@@ -1,0 +1,26 @@
+<%# The templates to print for a loan or a person: each opens filled in, to
+    check it first. The latest prints, only for admins. Locals: documents,
+    prints, new_path and print_path (lambdas), history. %>
+<% if documents.any? %>
+  <ul class="grid gap-2">
+    <% documents.each do |document| %>
+      <li class="panel flex flex-wrap items-center justify-between gap-3 p-3" id="<%= dom_id(document) %>">
+        <span class="flex min-w-0 items-center gap-2 font-medium"><%= icon(:document, css: "size-5 text-primary") %> <%= document.name %></span>
+        <%= link_to new_path.call(document), class: "btn btn-sm btn-primary", data: { turbo_frame: "_top" }, aria: { label: "#{t("private_documents.list.choose")}: #{document.name}" } do %>
+          <%= icon(:print, css: "size-4") %> <%= t("private_documents.list.choose") %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="empty-state"><%= t("private_documents.list.empty") %></p>
+<% end %>
+<% if history && prints.any? %>
+  <h2 class="mt-6 text-sm font-semibold"><%= t("private_documents.list.latest") %></h2>
+  <ul class="mt-2 divide-y divide-line text-sm">
+    <% prints.each do |print| %>
+      <li class="py-2"><%= link_to print.private_document.name, print_path.call(print), class: "link font-medium", data: { turbo_frame: "_top" } %>
+        <span class="text-ink-muted">· <%= l(print.created_at) %> · <%= print.user.name %></span></li>
+    <% end %>
+  </ul>
+<% end %>

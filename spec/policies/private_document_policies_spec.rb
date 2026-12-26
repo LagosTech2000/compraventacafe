@@ -9,9 +9,10 @@ RSpec.describe "Private documents policies" do
   let(:document) { PrivateDocument.fetch("promissory_note") }
 
   describe PrivateDocumentPolicy do
-    it "lets only admins see and edit the documents, and nobody add or remove one" do
+    it "lets only admins see and edit the documents, add templates, and nobody remove one" do
       expect(described_class.new(admin, document)).to permit_actions(%i[index show edit update])
-      expect(described_class.new(admin, document)).to forbid_actions(%i[new create destroy])
+      expect(described_class.new(admin, document)).to permit_actions(%i[new create])
+      expect(described_class.new(admin, document)).to forbid_actions(%i[destroy])
 
       manager = user_with("administration", can_read: true, can_create: true, can_update: true, can_destroy: true)
       expect(described_class.new(manager, document)).to forbid_actions(%i[index show edit update create destroy])
@@ -24,8 +25,8 @@ RSpec.describe "Private documents policies" do
 
     it "lets whoever lends print, and only admins see who printed and when" do
       lender = user_with("loans", can_read: true, can_create: true)
-      expect(described_class.new(lender, print)).to permit_actions(%i[new create show])
-      expect(described_class.new(lender, print)).to forbid_actions(%i[history index update destroy])
+      expect(described_class.new(lender, print)).to permit_actions(%i[index new create show])
+      expect(described_class.new(lender, print)).to forbid_actions(%i[history update destroy])
 
       reader = user_with("loans", can_read: true)
       expect(described_class.new(reader, print)).to forbid_actions(%i[new create show history])

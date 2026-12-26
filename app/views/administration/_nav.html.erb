@@ -1,24 +1,14 @@
 <% unless modal_request? %>
 <%# Same bar as the other modules: each screen shows only if the user may see it. %>
-<nav class="mb-5 print:hidden" aria-label="<%= AppModule.human_name("administration") %>">
-  <div class="subnav" data-controller="scroll-to-current">
-    <%= render "shared/module_title", module_key: "administration" %>
-    <%= link_to t("administration.nav.home"), administration_root_path, class: nav_link_class(administration_root_path, exact: true),
-          aria: { current: (current_page?(administration_root_path) ? "page" : nil) } %>
-    <% { people: [ administration_people_path, policy(Person).index? ],
-         farms: [ administration_farms_path, policy([ :administration, Farm ]).index? ],
-         zones: [ administration_zones_path, policy([ :administration, Zone ]).index? ],
-         users: [ administration_users_path, policy(User).index? ],
-         audit_events: [ administration_audit_events_path, policy(AuditEvent).index? ],
-         private_documents: [ administration_private_documents_path, policy(PrivateDocument).index? ],
-         site_setting: [ administration_site_setting_path, policy(SiteSetting).show? ],
-         day_closes: [ administration_day_closes_path, policy(BusinessDayClose).index? ],
-         fingerprint_stations: [ administration_fingerprint_stations_path, policy(FingerprintStation).index? ],
-         control_center: [ administration_control_center_path, policy(:maintenance).index? ],
-         backup: [ administration_backup_path, policy(:backup).show? ] }.each do |key, (path, allowed)| %>
-      <% next unless allowed %>
-      <%= link_to t("administration.nav.#{key}"), path, class: nav_link_class(path), aria: { current: (current_page?(path) ? "page" : nil) } %>
-    <% end %>
-  </div>
-</nav>
+<% allowed = { people: policy(Person).index?, farms: policy([ :administration, Farm ]).index?, zones: policy([ :administration, Zone ]).index?,
+               users: policy(User).index?, audit_events: policy(AuditEvent).index?, fingerprint_stations: policy(FingerprintStation).index?,
+               site_setting: policy(SiteSetting).show?, private_documents: policy(PrivateDocument).index?, day_closes: policy(BusinessDayClose).index?,
+               control_center: policy(:maintenance).index?, backup: policy(:backup).show? }
+   entries = module_nav_entries({
+     records: { people: administration_people_path, farms: administration_farms_path, zones: administration_zones_path },
+     security: { users: administration_users_path, audit_events: administration_audit_events_path, fingerprint_stations: administration_fingerprint_stations_path },
+     business: { site_setting: administration_site_setting_path, private_documents: administration_private_documents_path, day_closes: administration_day_closes_path },
+     system: { control_center: administration_control_center_path, backup: administration_backup_path }
+   }) { |key| allowed.fetch(key) } %>
+<%= render layout: "shared/module_nav", locals: { module_key: "administration", home: true, entries: } do %><% end %>
 <% end %>

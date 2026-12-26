@@ -15,6 +15,9 @@
     <% if policy(@person).update? %>
       <%= link_to t(".edit"), edit_administration_person_path(@person), class: "btn btn-primary" %>
     <% end %>
+    <% if PersonDocumentPrintPolicy.new(Current.user, PrivateDocumentPrint).index? && PrivateDocument.offered_for("person").exists? %>
+      <%= modal_link_to t("private_documents.list.open_person"), administration_person_document_prints_path(@person), class: "btn" %>
+    <% end %>
     <% if policy([ :administration, PersonMerge ]).new? %>
       <%= page_link_to t(".merge"), new_administration_person_merge_path(@person), class: "btn" %>
     <% end %>

@@ -165,7 +165,14 @@ a "el español solo vive en `es.yml`".
   datos al lado (pesadas, ficha del productor) usan una columna lateral en
   `xl`/`lg`.
 - **Barra del módulo**: cada módulo tiene su `_nav` (también
-  `administration/_nav`, con lo que el usuario puede ver), que empieza con
+  `administration/_nav`, con lo que el usuario puede ver), que dibuja
+  `shared/_module_nav` (Fernando, 2026-12-24): lo de todos los días como
+  pestañas y el resto en **grupos con menú** (`ModuleNavHelper`,
+  `nav_menu_controller.js`), cada página con su frase
+  (`<módulo>.nav.groups` y `.hints` en `es.yml`). Un grupo con una sola
+  página visible sale como pestaña. Agrupados: Comercialización, Préstamos,
+  Control financiero y Administración; Compra de café y Fincas caben
+  enteros. Empieza con
   `shared/module_title` (ícono + nombre). No hay encabezado grande aparte.
   Se distingue del menú principal (Fernando, 2026-10-12): el principal son
   píldoras en una barra flotante; la del módulo (`.subnav`) es una banda

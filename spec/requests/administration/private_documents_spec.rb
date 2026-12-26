@@ -12,10 +12,10 @@ RSpec.describe "Private documents" do
 
     get administration_private_documents_path
     expect(response).to have_http_status(:ok)
-    expect(page.css("article h2").map(&:text)).to eq([ "Pagaré", "Contrato privado de préstamo" ])
+    expect(page.css("article h2").map { it.text.squish }).to eq([ "Pagaré", "Contrato privado de préstamo" ])
     expect(page.at_css("#private_document_#{note.id} .document-thumb").text).to include("PAGARÉ de [Nombre completo]")
     expect(page.at_css("#private_document_#{PrivateDocument.fetch("loan_contract").id}").text).to include("Todavía no tiene texto")
-    expect(page.css("nav a").map(&:text)).to include("Documentos privados")
+    expect(page.css("nav a").map(&:text)).to include(a_string_including("Documentos privados"))
 
     get administration_private_document_path(note)
     expect(page.at_css(".document-sheet").text).to include("PAGARÉ de [Nombre completo]")
@@ -46,7 +46,7 @@ RSpec.describe "Private documents" do
     expect(note.reload.body).to eq("<p>Nuevo</p>")
   end
 
-  it "is only for admins, and there is no adding or removing a document" do
+  it "is only for admins, and no document is removed" do
     manager = create(:user).tap { create(:permission, user: it, module_key: "administration", can_read: true, can_update: true) }
     sign_in manager
     get administration_private_documents_path
@@ -54,7 +54,6 @@ RSpec.describe "Private documents" do
     patch administration_private_document_path(note), params: { private_document: { body: "<p>x</p>" } }
     expect(note.reload.body).not_to eq("<p>x</p>")
 
-    expect(Rails.application.routes.recognize_path("/administration/private_documents", method: :post)[:action]).to eq("not_found")
     expect(Rails.application.routes.recognize_path("/administration/private_documents/promissory_note", method: :delete)[:action]).to eq("not_found")
   end
 end

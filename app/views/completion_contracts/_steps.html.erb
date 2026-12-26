@@ -1,0 +1,12 @@
+<%# The three steps and which one it is on (CompletionContract#step). %>
+<% step = local_assigns.fetch(:step, contract.step) %>
+<ol class="grid gap-2 sm:grid-cols-3" aria-label="<%= t("completion_contracts.steps.label") %>">
+  <% %w[sign pay countersign].each.with_index(1) do |key, position| %>
+    <% done = step > position %>
+    <%= tag.li class: [ "contract-step", ("is-done" if done) ], "aria-current": ("step" if step == position) do %>
+      <span class="contract-step-mark"><%= done ? icon(:check, css: "size-4") : position %></span>
+      <span class="min-w-0"><span class="block font-semibold"><%= t("completion_contracts.steps.#{key}.title") %></span>
+        <span class="block text-xs text-ink-muted"><%= t("completion_contracts.steps.#{key}.#{done ? "done" : "help"}") %></span></span>
+    <% end %>
+  <% end %>
+</ol>

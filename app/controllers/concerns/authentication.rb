@@ -4,6 +4,7 @@ module Authentication
   included do
     before_action :require_authentication
     before_action :require_own_password
+    before_action :require_open_system
     after_action :keep_private_pages_out_of_caches
     helper_method :authenticated?
   end
@@ -12,11 +13,18 @@ module Authentication
     def allow_unauthenticated_access(**options)
       skip_before_action :require_authentication, **options
       skip_before_action :require_own_password, **options
+      skip_before_action :require_open_system, **options
     end
 
     # Pages a user who must choose a new password can still reach.
     def allow_before_own_password(**options)
       skip_before_action :require_own_password, **options
+      allow_while_paused(**options)
+    end
+
+    # Pages everyone can still reach while the system is paused.
+    def allow_while_paused(**options)
+      skip_before_action :require_open_system, **options
     end
   end
 
@@ -60,6 +68,17 @@ module Authentication
       else
         head :forbidden
       end
+    end
+
+    # While the system is paused (SystemPause, Fernando, 2026-12-26), only
+    # user 1 works: whoever signs the completion contract gets it, to read
+    # and sign it; everyone else, the page that says it is paused.
+    def require_open_system
+      return unless Current.user && SystemPause.holds?(Current.user)
+      return head(:forbidden) unless request.format.html? || request.format.turbo_stream?
+
+      flash.keep
+      redirect_to CompletionContract.holds?(Current.user) ? completion_contract_path : system_pause_path, status: :see_other
     end
 
     # A page shown with a session is never kept by a proxy, and the browser

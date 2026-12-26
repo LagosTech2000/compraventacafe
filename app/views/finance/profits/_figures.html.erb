@@ -1,0 +1,60 @@
+<%# What the switches and the dates change, sent again by show.turbo_stream. %>
+<div id="profit-figures" class="space-y-5">
+  <p class="text-sm font-medium text-ink-muted"><%= date_range_label(@sheet.range.begin, @sheet.range.end) %></p>
+
+  <dl class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div class="stat ring-2 ring-primary">
+      <dt><%= t("finance.profits.show.profit") %></dt>
+      <dd data-live-value="profit" class="<%= "text-danger" if @sheet.profit.negative? %>"><%= signed_money(@sheet.profit) %></dd>
+    </div>
+    <div class="stat">
+      <dt><%= t("finance.profits.show.adds") %></dt>
+      <dd data-live-value="profit-adds" class="text-success"><%= signed_money(@sheet.adds_total) %></dd>
+    </div>
+    <div class="stat">
+      <dt><%= t("finance.profits.show.subtracts") %></dt>
+      <dd data-live-value="profit-subtracts"><%= signed_money(@sheet.subtracts_total) %></dd>
+    </div>
+  </dl>
+
+  <% if @sheet.unpriced_count.positive? %>
+    <p class="flash-notice flex flex-wrap items-center justify-between gap-3">
+      <span><%= t("finance.profits.show.unpriced", count: @sheet.unpriced_count) %></span>
+      <%= link_to t("finance.profits.show.see_purchases"), trading_purchases_path(from: @sheet.range.begin, to: @sheet.range.end), class: "btn btn-sm" %>
+    </p>
+  <% end %>
+
+  <% widest = @sheet.lines.map { it.amount.abs }.max %>
+  <div class="grid grid-cols-1 gap-5 xl:grid-cols-2">
+    <% { adds: @sheet.adds, subtracts: @sheet.subtracts }.each do |kind, lines| %>
+      <section class="panel min-w-0 p-4 sm:p-5" aria-labelledby="profit-<%= kind %>">
+        <h2 id="profit-<%= kind %>" class="mb-3 text-lg font-semibold"><%= t("finance.profits.show.#{kind}") %></h2>
+        <ul class="divide-y divide-line">
+          <% lines.each do |line| %>
+            <li id="profit-line-<%= line.key %>" class="profit-line" data-off="<%= !@sheet.on?(line) %>">
+              <div class="flex items-baseline justify-between gap-3">
+                <span class="flex min-w-0 items-center gap-1.5 text-sm font-medium"><%= t("finance.profits.show.lines.#{line.key}") %></span>
+                <span class="font-semibold whitespace-nowrap tabular-nums <%= "text-danger" if line.amount.negative? %>" data-live-value="profit-line-<%= line.key %>"><%= signed_money(line.amount) %></span>
+              </div>
+              <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
+                <span class="block h-full rounded-full <%= kind == :adds && !line.amount.negative? ? "bg-success" : "bg-accent" %>" style="width: <%= widest.positive? ? (line.amount.abs * 100 / widest).round(2) : 0 %>%"></span>
+              </div>
+              <p class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
+                <% if line.key == "coffee_stock" %>
+                  <span><%= t("finance.profits.show.stock", before: signed_money(@sheet.stock_before), after: signed_money(@sheet.stock_after)) %></span>
+                  <span><%= t("finance.profits.show.receivable", before: signed_money(@sheet.receivable_before), after: signed_money(@sheet.receivable_after)) %></span>
+                <% end %>
+                <% line.parts.each do |part| %>
+                  <% next if line.parts.many? && part.amount.zero? %>
+                  <%= link_to public_send(*part.route), class: "font-medium text-primary hover:underline print:hidden" do %>
+                    <%= line.parts.many? ? t("finance.profits.show.parts.#{part.key}", amount: signed_money(part.amount)) : t("finance.profits.show.verify") %> →
+                  <% end %>
+                <% end %>
+              </p>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+  </div>
+</div>

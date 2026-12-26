@@ -18,7 +18,7 @@ RSpec.describe Assistant::Responder do
     first, second = requests
     expect(first[:model]).to eq("claude-haiku-5-5")
     expect(first[:thinking]).to eq(type: "disabled")
-    expect(first[:system_].first[:text]).to include("No estoy diseñado para eso.", "screens.trading.purchases.index")
+    expect(first[:system_].first[:text]).to include(I18n.t("assistant.refusals.not_designed"), "screens.trading.purchases.index")
     # Exact figures from «Cómo se calcula», and no talk about the guides (Fernando, 2026-12-03).
     expect(first[:system_].first[:text]).to include("never mention the guides", "give the exact figures", "Never call them approximate")
     # Nothing written before read_guide (2026-12-04).
@@ -32,7 +32,7 @@ RSpec.describe Assistant::Responder do
   it "replaces an answer with code" do
     claude_streams(claude_text("Usa esto:\n```ruby\nPurchase.find(1)\n```"))
     described_class.new(answer).call
-    expect(answer.reload.content).to eq("No estoy diseñado para eso.")
+    expect(answer.reload.content).to eq(I18n.t("assistant.refusals.not_designed"))
   end
 
   it "uses Sonnet when the conversation chose it" do
@@ -48,6 +48,6 @@ RSpec.describe Assistant::Responder do
       Anthropic::Errors::APIStatusError.for(url: nil, status: 402, headers: {}, body: { error: { type: "billing_error" } }, request: nil, response: nil)
     )
     described_class.new(answer).call
-    expect(answer.reload).to have_attributes(status: "failed", content: "La cuenta del asistente no tiene créditos. Avisa a un administrador.")
+    expect(answer.reload).to have_attributes(status: "failed", content: "Disculpa, la cuenta del asistente se quedó sin créditos. Un administrador puede recargarla.")
   end
 end

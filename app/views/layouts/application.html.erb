@@ -55,6 +55,11 @@
     </main>
     </div>
 
+    <%# The system paused (or the completion contract turned on) shows at once (SystemPause). %>
+    <% if authenticated? && !Current.user.data_exporter? %>
+      <%= turbo_stream_from SystemPause::STREAM %>
+    <% end %>
+
     <%# Toasts live in their own place, always there with its id: a page that
         comes back to itself (morphed) pairs it by id instead of mixing its
         new notice into the page's first nodes. %>

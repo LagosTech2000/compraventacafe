@@ -1,0 +1,6 @@
+<% content_for :title, t(".title", number: @loan.id) %>
+<h1 class="text-xl font-bold"><%= t(".title", number: @loan.id) %></h1>
+<p class="mt-1 mb-4 text-sm text-ink-muted"><%= t("private_documents.list.help", name: @person.full_name) %></p>
+<%= render "private_documents/list", documents: @documents, prints: @prints, history: policy(PrivateDocumentPrint).history?,
+      new_path: ->(document) { new_loans_credit_account_document_print_path(@person, document: document.key, loan_id: @loan.id) },
+      print_path: ->(print) { loans_credit_account_document_print_path(@person, print) } %>

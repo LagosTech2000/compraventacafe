@@ -1,0 +1,8 @@
+<%# By week, month and season. The switches are not in these links: the
+    browser remembers them (profit_controller.js). %>
+<nav id="profit-periods" class="flex flex-wrap gap-1.5 print:hidden" aria-label="<%= t("finance.profits.show.periods") %>">
+  <% Finance::ProfitsController::PERIODS.each do |key| %>
+    <%= link_to t("reports.periods.#{key}"), finance_profit_path(period: key), class: "nav-pill #{"nav-pill-active" if @period.key == key}",
+          aria: { current: ("true" if @period.key == key) } %>
+  <% end %>
+</nav>

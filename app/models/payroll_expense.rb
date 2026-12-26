@@ -4,7 +4,9 @@ class PayrollExpense < ApplicationRecord
   include Auditable
   include OwnedRecord
   include HasMoneyAccount
+  include LiveUpdates
   include DayLock
+  live_updates :finance
   locks_day :spent_on
 
   belongs_to :payroll
