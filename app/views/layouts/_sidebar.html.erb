@@ -36,6 +36,10 @@
         <span class="sidebar-icon grid shrink-0 place-items-center rounded-full bg-primary-soft text-[0.6rem] font-bold text-primary" aria-hidden="true"><%= initials(Current.user.name) %></span>
         <span class="sidebar-label"><%= Current.user.name %> <span class="sr-only">· <%= t("layouts.navigation.settings") %></span></span>
       <% end %>
+      <%= link_to manual_path, class: "sidebar-link #{"sidebar-link-active" if nav_link_class(manual_path).include?("active")}" do %>
+        <%= icon(:manual, css: "sidebar-icon") %>
+        <span class="sidebar-label"><%= t("layouts.navigation.manual") %></span>
+      <% end %>
       <div class="sidebar-help"><%= help_guide_button %></div>
       <%= button_to session_path, method: :delete, class: "sidebar-link w-full", form: { class: "contents" } do %>
         <%= icon(:sign_out, css: "sidebar-icon") %>

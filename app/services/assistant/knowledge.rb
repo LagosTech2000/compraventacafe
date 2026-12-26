@@ -12,6 +12,7 @@ module Assistant
   class Knowledge
     SCREENS = "screens".freeze
     PROCESSES = "processes".freeze
+    MANUAL = "manual".freeze
 
     def initialize(user)
       @user = user
@@ -24,6 +25,8 @@ module Assistant
         found = {}
         collect(all[:screens], SCREENS, found)
         all[:processes].each { |name, content| found["#{PROCESSES}.#{name}"] = content }
+        # The manual's tasks, with their examples.
+        ManualTask.all.each { |task| found["#{MANUAL}.#{task.key}"] = task.as_guide }
         found.reject { |key, _| hidden?(key) }
       end
     end

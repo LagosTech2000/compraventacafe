@@ -1,0 +1,2 @@
+<%# The name of a group of guides (Manual::PAGES). %>
+<%= access.start_with?(":") ? t("manual.access.#{access.delete_prefix(":")}") : (access.include?(".") ? AppModule.human_submodule(*access.split(".")) : t("manual.access.module")) %>

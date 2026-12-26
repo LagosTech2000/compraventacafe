@@ -57,7 +57,7 @@ RSpec.describe "Toasts", type: :system do
     expect(on_top.call).to be(true)
     within("dialog[open]") { click_button "Cancelar" }
 
-    find("header .help-button", match: :first).click
+    find("header button.help-button", match: :first).click
     expect(page).to have_css("dialog#help-guide[open]")
     expect(on_top.call).to be(true)
 

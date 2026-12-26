@@ -156,6 +156,16 @@ a "el español solo vive en `es.yml`".
   2026-12-03: el usuario y el Asistente de IA no adivinan). **Cambiar un
   cálculo = cambiar su fórmula en la guía**; los ejemplos con cifras se
   comprueban contra el código en `spec/models/help_guide_spec.rb`.
+- **Manual de usuario** (`/manual`, Fernando, 2026-12-26): el libro junto al
+  «?», «Manual de usuario» en el menú y al pie de cada guía. Junta las
+  mismas guías (`Manual::PAGES` dice en qué módulo y con qué permiso sale
+  cada una; **pantalla nueva = agregarla ahí** o en `LEFT_OUT`) y las
+  **tareas con ejemplo** (`ManualTask::CATALOG`, texto en `es.yml` bajo
+  `manual.tasks`). Cada quien ve solo lo que puede usar. Los datos de los
+  ejemplos son **inventados** (apellido «Ejemplo») y sus cuentas salen del
+  código. Sin capturas de pantalla: el rediseño las dejaría viejas. El Asistente
+  de IA también lee las tareas (`Assistant::Knowledge`). Hay de todos
+  los módulos menos Administración.
 - **Ancho de página**: el contenido llega a `max-w-[96rem]` para
   aprovechar monitores anchos; `form_surface_class` limita los formularios
   cortos a `max-w-5xl` salvo que pidan otro ancho. Los formularios de

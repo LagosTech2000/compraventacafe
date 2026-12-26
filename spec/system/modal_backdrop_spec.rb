@@ -27,7 +27,7 @@ RSpec.describe "Modal backdrop", type: :system do
 
   it "does the same with the help guide" do
     visit administration_people_path
-    find("header .help-button", match: :first).click
+    find("header button.help-button", match: :first).click
     expect(page).to have_css("dialog#help-guide[open]")
 
     x, y = center_of("dialog#help-guide[open] h2")

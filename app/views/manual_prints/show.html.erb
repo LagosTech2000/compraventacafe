@@ -1,0 +1,42 @@
+<% one = @sections.one? %>
+<% content_for :title, t(".title") %>
+<div class="mx-auto max-w-4xl print:max-w-none">
+  <%= render "shared/breadcrumbs", crumbs: [ [ t("manuals.show.title"), manual_path ], *([ [ @sections.first.name, manual_section_path(@sections.first.key) ] ] if one), [ t(".crumb") ] ] %>
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
+    <p class="text-sm text-ink-muted"><%= t(".help") %></p>
+    <div data-controller="print"><button type="button" class="btn btn-primary" data-action="print#print"><%= t(".print") %></button></div>
+  </div>
+  <header class="mb-8">
+    <p class="font-semibold text-primary"><%= business_name %></p>
+    <h1 class="text-3xl font-bold"><%= t(".title") %></h1>
+    <p class="mt-1 text-sm text-ink-muted"><%= [ (@sections.first.name if one), l(Date.current, format: :long_plain) ].compact.join(" · ") %></p>
+  </header>
+  <nav class="panel mb-8 p-4 text-sm" aria-label="<%= t(".contents") %>">
+    <h2 class="mb-2 font-semibold"><%= t(".contents") %></h2>
+    <% @sections.each do |section| %>
+      <p class="mt-2 font-medium"><a href="#section-<%= section.key %>" class="link"><%= section.name %></a></p>
+      <% if section.tasks.any? %><ul class="list-disc pl-5"><% section.tasks.each do |task| %><li><a href="#task-<%= task.key %>"><%= task.title %></a></li><% end %></ul><% end %>
+    <% end %>
+  </nav>
+  <% @sections.each do |section| %>
+    <section id="section-<%= section.key %>" class="break-before-page">
+      <h2 class="mt-10 mb-4 border-b-2 border-primary pb-2 text-2xl font-bold print:mt-0"><%= section.name %></h2>
+      <% section.tasks.each do |task| %>
+        <article id="task-<%= task.key %>" class="mb-10">
+          <h3 class="mb-2 text-xl font-bold break-after-avoid"><%= task.title %></h3>
+          <%= render "manuals/task", task: %>
+        </article>
+      <% end %>
+      <% section.groups.each do |group| %>
+        <h3 class="mt-8 mb-3 text-lg font-bold text-primary break-after-avoid"><%= render "manuals/access", access: group.access %></h3>
+        <% group.guides.each do |guide| %>
+          <article class="mb-8">
+            <h4 class="font-bold break-after-avoid"><%= guide.guide.title %></h4>
+            <p class="mt-1 text-sm text-ink-muted"><%= guide.guide.summary %></p>
+            <%= render "shared/help_guide_body", guide: guide.guide %>
+          </article>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+</div>

@@ -1,0 +1,43 @@
+<%# What a guide (HelpGuide) says: in the "?" panel and in the manual. %>
+<h3 class="mt-6 text-sm font-semibold break-after-avoid"><%= t("help_guides.ui.steps") %></h3>
+<ol class="mt-3 space-y-3">
+  <% guide.steps.each_with_index do |step, index| %>
+    <li class="flex gap-3 text-sm">
+      <span class="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-on-primary print:text-ink print:ring-1 print:ring-ink-muted"><%= index + 1 %></span>
+      <span class="pt-0.5"><%= step %></span>
+    </li>
+  <% end %>
+</ol>
+
+<% if guide.formulas.any? %>
+  <section class="mt-6 rounded-xl border border-line bg-surface p-4" data-help-formulas>
+    <h3 class="text-sm font-semibold"><%= t("help_guides.ui.formulas") %></h3>
+    <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm">
+      <% guide.formulas.each do |formula| %>
+        <li><%= formula %></li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<% if guide.effects.any? %>
+  <section class="mt-6 rounded-xl border border-primary/40 bg-primary-soft p-4">
+    <h3 class="text-sm font-semibold"><%= t("help_guides.ui.effects") %></h3>
+    <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm text-ink-muted">
+      <% guide.effects.each do |effect| %>
+        <li><%= effect %></li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<% if guide.tips.any? %>
+  <section class="mt-6 rounded-xl border border-line bg-surface-2 p-4">
+    <h3 class="text-sm font-semibold"><%= t("help_guides.ui.tips") %></h3>
+    <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm text-ink-muted">
+      <% guide.tips.each do |tip| %>
+        <li><%= tip %></li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

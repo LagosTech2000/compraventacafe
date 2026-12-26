@@ -1,0 +1,16 @@
+<% content_for :title, t(".title", section: @section.name) %>
+<%= render "shared/breadcrumbs", crumbs: [ [ t("manuals.show.title"), manual_path ], [ @section.name ] ] %>
+<div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold"><%= t(".title", section: @section.name) %></h1>
+  <%= link_to manual_print_path(section: @section.key), class: "btn" do %><%= icon(:print, css: "size-4") %> <%= t(".print") %><% end %>
+</div>
+<% if @section.tasks.any? %>
+  <h2 class="mb-3 text-lg font-semibold"><%= t("manual.results.tasks") %></h2>
+  <div class="mb-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-3"><%= render partial: "manuals/task_card", collection: @section.tasks, as: :task %></div>
+<% end %>
+<% @section.groups.each do |group| %>
+  <section class="mb-8">
+    <h2 class="mb-3 text-lg font-semibold"><%= render "manuals/access", access: group.access %></h2>
+    <div class="grid gap-2"><%= render partial: "manuals/guide", collection: group.guides %></div>
+  </section>
+<% end %>

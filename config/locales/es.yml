@@ -148,6 +148,7 @@ es:
 
   layouts:
     navigation:
+      manual: "Manual de usuario"
       menu: "Menú"
       home: "Inicio"
       users: "Usuarios"
@@ -7267,8 +7268,1216 @@ es:
   # Guías de ayuda del botón "?" (HelpGuide). Una por pantalla en "screens"
   # (ruta del controlador + acción; "form" sirve para crear y editar) y una
   # por proceso en "processes". Solo describen lo que el sistema ya hace.
+  # The user manual (Manual, ManualTask; Fernando, 2026-12-26). The data of
+  # every example is made up; its figures are checked against the code in
+  # spec/models/manual_task_spec.rb. The screens' guides are help_guides'.
+  manual:
+    start: "Para empezar"
+    tasks_of: "Paso a paso: %{section}"
+    screens_by_module: "Cada pantalla, por módulo"
+    guides:
+      one: "1 guía"
+      other: "%{count} guías"
+    made_up: "Los nombres, precios y cantidades del ejemplo son inventados."
+    results:
+      tasks: "Paso a paso, con ejemplo"
+      guides: "Guías de las pantallas"
+      more: "Hay más resultados: escribe otra palabra para acercarte."
+      none: "No hay nada en el manual con «%{query}». Prueba con otra palabra, por ejemplo «abono» o «factura»."
+    access:
+      everyone: "Para todos"
+      assistant: "Asistente de IA"
+      admin: "Solo administradores"
+      main: "Solo el usuario principal"
+      module: "Visión general"
+    task:
+      before: "Antes de empezar"
+      example: "Ejemplo"
+      sums: "Las cuentas del ejemplo"
+      what: "Qué"
+      how: "Cómo sale"
+      result: "Resultado"
+      done: "Quedó bien si…"
+      problems: "Si algo no sale"
+    tasks:
+      purchase_and_pay:
+        title: "Comprar café y pagarlo de una vez"
+        summary: "Un productor llega con su café, se pesa y se le paga todo en ese momento."
+        story: "Rosa Ejemplo trae pergamino húmedo sin daño. La pesa marca 1,650 libras y el precio acordado es L 30.00 la libra. Se le paga en efectivo."
+        before:
+          - "El peso que marcó la pesa, con sacos."
+          - "La humedad y el precio por libra acordado."
+          - "La cuenta de donde sale el dinero, con saldo suficiente."
+        data:
+          - [ "Productor", "Rosa Ejemplo" ]
+          - [ "Carrero", "Sin carrero" ]
+          - [ "Estado del café", "Pergamino húmedo" ]
+          - [ "Forma de pesar", "Peso bruto directo" ]
+          - [ "Peso bruto (lb)", "1,650" ]
+          - [ "Humedad (%)", "51" ]
+          - [ "Daño (%)", "0" ]
+          - [ "Precio por libra (L)", "30.00" ]
+        steps:
+          - "Entra a Compra de café → «Nueva compra»."
+          - "Escribe «Rosa» en el buscador y elígela de la lista. Si es la primera vez que vende, toca «¿No está? Registrar productor»."
+          - "En «Carrero» elige «Sin carrero», porque ella trajo su café."
+          - "Deja «Pergamino húmedo» y «Peso bruto directo». Escribe 1650 en el peso bruto y 30 en el precio por libra. La humedad ya viene en 51 y el daño en 0."
+          - "Revisa el cálculo que sale mientras escribes: libras netas, quintales y total."
+          - "En «Facturar y pagar ahora» elige la forma de pago y la cuenta, y toca «Guardar, facturar y pagar»."
+          - "La ventana «Revisa antes de guardar» dice cómo queda la cuenta. Si está bien, toca «Confirmar y guardar»."
+          - "Imprime la factura: salen la original y la copia. La copia la firma la productora."
+        sums:
+          - [ "Tara", "1,650 ÷ 165 = 10 sacos, 1 libra por saco", "10 lb" ]
+          - [ "Peso neto", "(1,650 − 10) × 0.49, porque se quita el 51 % de humedad", "803.60 lb" ]
+          - [ "Quintales", "803.60 ÷ 125", "6.43 QQ" ]
+          - [ "Total a pagar", "803.60 × L 30.00", "L 24,108.00" ]
+        done:
+          - "La factura dice «Cancelada»."
+          - "El café aparece en Comercialización → Inventario y el pago en Control financiero → Movimientos."
+        problems:
+          - "No ves «Guardar, facturar y pagar»: ese botón solo sale a quien tiene permiso de crear facturas. Toca «Crear Compra» y pide que otra persona la facture."
+          - "La productora debe préstamos y quieres descontarlos: usa «Crear Compra», no el botón de pagar. Mira «Descontar un préstamo con el café»."
+          - "Sale un aviso debajo de la humedad o del precio: el número se aleja de lo normal. Revísalo; si está bien, puedes guardar igual."
+      damaged_coffee:
+        title: "Comprar café con daño"
+        summary: "El café trae broca, verde u otro daño, y se le resta un porcentaje al peso."
+        story: "Carlos Ejemplo trae pergamino seco con 2 % de broca. Pesa 990 libras, tiene 12 % de humedad y se paga a L 45.00 la libra."
+        data:
+          - [ "Productor", "Carlos Ejemplo" ]
+          - [ "Estado del café", "Pergamino seco" ]
+          - [ "Peso bruto (lb)", "990" ]
+          - [ "Humedad (%)", "12" ]
+          - [ "Daño (%)", "2" ]
+          - [ "Tipo de daño", "Broca" ]
+          - [ "Precio por libra (L)", "45.00" ]
+        steps:
+          - "En «Nueva compra» elige al productor y el carrero, o «Sin carrero»."
+          - "Cambia el estado del café a «Pergamino seco»: la humedad pasa sola a 12."
+          - "Escribe el peso bruto y, en «Daño (%)», escribe 2."
+          - "Al escribir el daño salen sus tipos. Marca «Broca»; puedes marcar más de uno."
+          - "Escribe el precio y revisa «Restado por daño» en el cálculo: son las libras y el dinero que quita el daño."
+          - "Toca «Crear Compra», o págala de una vez con «Guardar, facturar y pagar»."
+        sums:
+          - [ "Tara", "990 ÷ 165 = 6 sacos, 1 libra por saco", "6 lb" ]
+          - [ "Después de la humedad", "(990 − 6) × 0.88", "865.92 lb" ]
+          - [ "Restado por daño", "865.92 × 2 %", "17.32 lb" ]
+          - [ "Valor de lo restado", "17.32 × L 45.00", "L 779.40" ]
+          - [ "Peso neto", "865.92 − 17.32", "848.60 lb" ]
+          - [ "Total a pagar", "848.60 × L 45.00", "L 38,187.00" ]
+        done:
+          - "El detalle de la compra muestra el tipo de daño y lo restado."
+          - "La factura muestra el porcentaje y el tipo de daño."
+        problems:
+          - "No deja guardar: con daño mayor que 0 hay que marcar al menos un tipo."
+          - "No sale el campo del daño: en café en uva no se usa ni la humedad ni el daño."
+      cherry_by_weighings:
+        title: "Comprar café en uva, por pesadas"
+        summary: "El café no cabe en una sola pesada, así que se anota cada una con sus sacos."
+        story: "Ana Ejemplo trae uva en tres pesadas de 300 libras, con 2 sacos cada una. El precio es L 30.00 por libra neta."
+        data:
+          - [ "Productor", "Ana Ejemplo" ]
+          - [ "Estado del café", "Uva" ]
+          - [ "Forma de pesar", "Por pesadas" ]
+          - [ "Pesadas", "3 de 300 lb, con 2 sacos" ]
+          - [ "Rendimiento", "0.186" ]
+          - [ "Precio por libra (L)", "30.00" ]
+        steps:
+          - "En «Nueva compra» elige a la productora y el carrero, o «Sin carrero»."
+          - "Cambia el estado del café a «Uva»: en vez de humedad y daño sale el rendimiento, que empieza en 0.186."
+          - "En «Forma de pesar» elige «Por pesadas»."
+          - "Escribe la primera: 300 libras y 2 sacos. Toca «Agregar pesada» y repite con las otras dos."
+          - "El peso bruto se llena solo con la suma. Escribe el precio y revisa el cálculo."
+          - "Toca «Crear Compra», o págala de una vez con «Guardar, facturar y pagar»."
+        sums:
+          - [ "Peso bruto", "300 + 300 + 300", "900 lb" ]
+          - [ "Tara", "6 sacos contados × 1 libra", "6 lb" ]
+          - [ "Peso neto", "(900 − 6) × 0.186", "166.28 lb" ]
+          - [ "Quintales", "166.28 ÷ 125", "1.33 QQ" ]
+          - [ "Total a pagar", "166.28 × L 30.00", "L 4,988.40" ]
+        done:
+          - "La compra muestra el peso bruto de 900 libras y sus tres pesadas."
+          - "El café entra al inventario en uva."
+        problems:
+          - "El peso neto parece muy bajo: es lo normal. Son las libras de café que se espera sacar de esa uva, no lo que pesó."
+          - "Escribiste mal una pesada: corrígela en su fila. El peso bruto no se escribe a mano cuando es por pesadas."
+      price_when_invoicing:
+        title: "Comprar sin precio y ponerlo al facturar"
+        summary: "El café se recibe hoy, pero el precio se acuerda después, para una o varias compras."
+        story: "Rosa Ejemplo dejó dos compras de pergamino húmedo sin precio: una de 1,650 libras y otra de 825. Hoy se acordó L 30.00 la libra para las dos."
+        before:
+          - "Las compras registradas con el precio vacío: salen como «Por definir»."
+          - "El precio acordado con la productora."
+        data:
+          - [ "Primera compra", "803.60 lb netas" ]
+          - [ "Segunda compra", "401.80 lb netas" ]
+          - [ "Precio por libra de la factura", "30.00" ]
+          - [ "Pago", "Pendiente de pago" ]
+        steps:
+          - "El día que llega el café, registra cada compra y deja vacío el precio por libra."
+          - "Cuando ya haya precio, entra a Compra de café → Facturas → «Facturar compras» y elige a la productora."
+          - "Deja marcadas las dos compras. Las que no van en esta factura se desmarcan."
+          - "En «Precio por libra de la factura» escribe 30: se pone en todas las marcadas. Si una lleva otro precio, cámbialo en su fila."
+          - "En «Pago» elige si queda pendiente, si se paga completa o si se paga una parte."
+          - "Revisa el total y toca «Crear factura»."
+        sums:
+          - [ "Primera compra", "803.60 × L 30.00", "L 24,108.00" ]
+          - [ "Segunda compra", "401.80 × L 30.00", "L 12,054.00" ]
+          - [ "Quintales de la factura", "(803.60 + 401.80) ÷ 125", "9.64 QQ" ]
+          - [ "Total de la factura", "24,108.00 + 12,054.00", "L 36,162.00" ]
+        done:
+          - "Las dos compras salen con su precio y con el número de la factura."
+          - "La productora ya no aparece en «Facturar compras»."
+        problems:
+          - "No deja crear la factura: alguna compra marcada sigue sin precio. Ponle precio o desmárcala."
+          - "Falta una compra: toca «Nueva compra para este productor» y aparece en la lista al guardarla."
+          - "Una compra no va o está repetida: toca «Anular» en su fila."
+      invoice_in_parts:
+        title: "Pagar una factura en partes"
+        summary: "Se le entrega una parte al productor y el resto otro día. Cada abono tiene su recibo."
+        story: "La factura de Rosa Ejemplo es de L 36,162.00. Hoy se le dan L 20,000.00 y el resto la próxima semana."
+        before:
+          - "La factura ya creada y sin cancelar."
+        data:
+          - [ "A pagar", "L 36,162.00" ]
+          - [ "Primer abono", "L 20,000.00" ]
+          - [ "Segundo pago", "L 16,162.00" ]
+        steps:
+          - "Entra a Compra de café → Facturas y abre la factura. El filtro «Estado» ayuda a encontrar las pendientes."
+          - "Toca «Registrar abono». El monto empieza con todo el saldo: cámbialo a 20000."
+          - "Elige la forma de pago, la cuenta y la fecha, y toca «Registrar abono»."
+          - "Revisa cómo queda la cuenta y toca «Confirmar y guardar»."
+          - "Se abre el recibo: imprímelo y entrégaselo a la productora."
+          - "El día que se paga el resto, repite lo mismo y deja el monto completo. El botón ahora dice «Registrar pago», porque cancela la factura."
+        sums:
+          - [ "Saldo después del abono", "36,162.00 − 20,000.00", "L 16,162.00" ]
+          - [ "Saldo después del pago", "16,162.00 − 16,162.00", "L 0.00" ]
+        done:
+          - "Después del primer abono, la factura dice «Pago parcial»."
+          - "Después del segundo, dice «Cancelada», y cada pago tiene su recibo."
+        problems:
+          - "Te equivocaste en un abono: no se edita. En la factura, quita el último con «Quitar» (pide permiso de borrar) y regístralo de nuevo."
+          - "No acepta el monto: un abono no puede pasar del saldo."
+          - "No acepta la fecha: no puede ser futura, ni anterior a la factura o al último abono."
+      loan_with_coffee:
+        title: "Descontar un préstamo con el café"
+        summary: "El productor debe un préstamo y lo paga con la compra, en vez de recibir todo el dinero."
+        story: "Rosa Ejemplo debe un préstamo de L 10,000.00 al 5 % mensual, con 45 días de interés. Hoy vendió café por L 24,108.00 y quiere saldarlo."
+        before:
+          - "La compra registrada con precio y sin pagar. No uses «Guardar, facturar y pagar»: una factura ya cancelada no abona préstamos."
+        data:
+          - [ "Total de la compra", "L 24,108.00" ]
+          - [ "Capital que debe", "L 10,000.00" ]
+          - [ "Interés a la fecha", "L 750.00" ]
+        steps:
+          - "Abre el detalle de la compra: ahí dice cuánto debe la productora. Toca «Abonar con esta compra»."
+          - "También puedes entrar a Préstamos → «Cobrar con café», que lista a todos los que deben y tienen café, y tocar «Abonar con café»."
+          - "Revisa la fecha del abono: el interés se calcula hasta ese día."
+          - "Toca «Saldar» en el préstamo para pagarlo completo, o escribe un monto menor. Con varios préstamos, «Abonar todo lo posible» empieza por el que vence primero."
+          - "Revisa «Queda para el productor» y toca «Registrar abonos»."
+          - "Factura la compra como siempre: la factura muestra el abono restado y lo que falta entregarle."
+        sums:
+          - [ "Interés", "10,000.00 × 5 % ÷ 30 × 45 días", "L 750.00" ]
+          - [ "Lo que debe", "10,000.00 + 750.00", "L 10,750.00" ]
+          - [ "Queda para la productora", "24,108.00 − 10,750.00", "L 13,358.00" ]
+        done:
+          - "El préstamo queda saldado y el abono sale en su estado de cuenta."
+          - "La factura muestra L 13,358.00 por pagar."
+        problems:
+          - "No sale «Abonar con esta compra»: la persona no debe préstamos, la factura ya está cancelada o te falta el permiso."
+          - "Hay que corregir la compra: con abonos no se edita ni se anula. Primero se quita el abono."
+      hauler_payment:
+        title: "Pagarle la comisión a un carrero"
+        summary: "El carrero gana por cada libra neta que trae. Se le paga aparte, todo o en partes."
+        story: "Mario Ejemplo gana L 1.00 por libra neta. Trajo dos compras, de 803.60 y 401.80 libras netas, y hoy se le dan L 1,000.00."
+        before:
+          - "Las compras registradas con su nombre en «Carrero»."
+        data:
+          - [ "Carrero", "Mario Ejemplo" ]
+          - [ "Precio por libra neta", "L 1.00" ]
+          - [ "Pago de hoy", "L 1,000.00" ]
+        steps:
+          - "Entra a Compra de café → Carreros y abre su ficha."
+          - "Revisa «Compras que carreó» y «Se le debe»."
+          - "Toca «Registrar pago». El monto empieza con todo lo que se le debe: cámbialo a 1000."
+          - "Elige la forma de pago, la cuenta y la fecha, y toca «Registrar pago»."
+          - "Revisa cómo queda la cuenta, toca «Confirmar y guardar» e imprime el recibo."
+        sums:
+          - [ "Primera comisión", "803.60 × L 1.00", "L 803.60" ]
+          - [ "Segunda comisión", "401.80 × L 1.00", "L 401.80" ]
+          - [ "Se le debe", "803.60 + 401.80", "L 1,205.40" ]
+          - [ "Queda después del pago", "1,205.40 − 1,000.00", "L 205.40" ]
+        done:
+          - "Su ficha muestra el pago, su recibo y L 205.40 en «Se le debe»."
+          - "Lo que se le paga al productor no cambia: la comisión la paga el negocio."
+        problems:
+          - "Falta una compra en su ficha: revisa que se registró con su nombre. Si no está facturada, edítala y elígelo."
+          - "Cambió su precio por libra: el nuevo solo cuenta para las compras que se registren después."
+      fix_a_purchase:
+        title: "Corregir una compra mal hecha"
+        summary: "Se escribió mal el peso, el precio o el productor. Lo que se hace depende de si ya está facturada."
+        story: "Se registró una compra de Carlos Ejemplo con 1,560 libras, pero la pesa marcó 1,650."
+        data:
+          - [ "Peso escrito", "1,560 lb" ]
+          - [ "Peso correcto", "1,650 lb" ]
+        steps:
+          - "Entra a Compra de café → Compras y abre la compra. La barra de arriba dice en qué etapa está."
+          - "Si no está facturada: toca «Editar», corrige el peso y guarda. Todo se calcula de nuevo."
+          - "Si no debió existir y no está facturada: toca «Anular». Queda registrada, pero ya no cuenta."
+          - "Si ya está facturada, no se edita. Primero quita los abonos de la factura, del último al primero, y los abonos a préstamos hechos con ese café."
+          - "Pídele a un administrador que abra la factura, toque «Anular factura» y escriba el motivo. Todas las compras de esa factura quedan anuladas."
+          - "Registra otra vez las compras con los datos correctos y factúralas de nuevo."
+        done:
+          - "La compra correcta aparece en Compras y la anulada ya no suma en los totales."
+          - "Para ver las anuladas, elige «Anulada» en el filtro «Estado»."
+        problems:
+          - "No sale «Editar»: la compra está facturada, tiene abonos a préstamos, su día ya está cerrado o te falta el permiso."
+          - "No deja anular la factura: la pantalla dice qué quitar antes. Si su café ya salió en un lote, primero se saca de esa salida o proceso."
+      trading_day_close:
+        title: "Revisar y cerrar las compras del día"
+        summary: "Al terminar el día se revisa qué se compró, qué se pagó y qué quedó pendiente."
+        story: "Hoy hubo tres compras: la de Rosa Ejemplo por L 24,108.00, ya pagada; la de Carlos Ejemplo por L 38,187.00, facturada sin pagar; y la de Ana Ejemplo por L 4,988.40, sin facturar."
+        data:
+          - [ "Canceladas", "L 24,108.00" ]
+          - [ "Pendientes de pago", "L 38,187.00" ]
+          - [ "Sin facturar", "L 4,988.40" ]
+        steps:
+          - "Entra a Compra de café → «Cierre diario». Se abre en el día de hoy."
+          - "Compara las compras con las notas o los recibos del día: que no falte ni sobre ninguna."
+          - "En el estado de pago, revisa lo que quedó sin facturar y lo pendiente. Si algo debió pagarse hoy, regístralo ahora."
+          - "Cuenta el dinero y compáralo con lo que salió de la cuenta en Control financiero → Movimientos."
+          - "Toca «Confirmar cierre»: queda tu nombre y la hora. Si necesitas papel, toca «Imprimir»."
+        sums:
+          - [ "Comprado en el día", "24,108.00 + 38,187.00 + 4,988.40", "L 67,283.40" ]
+          - [ "Falta por pagar", "38,187.00 + 4,988.40", "L 43,175.40" ]
+        done:
+          - "El cierre dice «Confirmado por» y tu nombre."
+        problems:
+          - "Confirmaste antes de tiempo: toca «Quitar confirmación». Confirmar solo deja constancia; no impide cambiar nada."
+          - "Quieres que ya nadie cambie ese día: eso lo hace un administrador en Administración → «Cierre del día»."
+      retention_receipt:
+        title: "Hacer el comprobante de retención"
+        summary: "Al final de la temporada se le entrega al productor un comprobante con sus quintales y su valor."
+        story: "Rosa Ejemplo vendió 803.60 y 401.80 libras netas en la temporada. El precio por quintal de este ejemplo es L 500.00."
+        before:
+          - "Todas las compras de la temporada registradas: los quintales quedan guardados y no cambian después."
+          - "El precio por quintal."
+        data:
+          - [ "Productor", "Rosa Ejemplo" ]
+          - [ "Quintales", "9.64" ]
+          - [ "Precio por quintal", "L 500.00" ]
+        steps:
+          - "Entra a Compra de café → Productores y abre su ficha."
+          - "En la pestaña «Retención» toca «Hacer comprobante»."
+          - "Elige la temporada: los quintales salen solos."
+          - "Escribe el precio por quintal, elige la finca si tiene y revisa el valor."
+          - "Si falta un dato, toca «Llenar datos». Lo que quede vacío sale como línea para escribirlo a mano."
+          - "Toca «Guardar comprobante» e imprímelo."
+        sums:
+          - [ "Quintales", "(803.60 + 401.80) ÷ 125", "9.64 QQ" ]
+          - [ "Valor", "9.64 × L 500.00", "L 4,820.00" ]
+        done:
+          - "El comprobante aparece en la pestaña «Retención» con su número."
+          - "No mueve dinero ni inventario: es un impreso."
+        problems:
+          - "Los quintales salen más bajos: el café corriente no cuenta para la retención."
+          - "Quedó mal: un administrador lo anula con un motivo y se hace otro."
+      cash_loan:
+        title: "Dar un préstamo en efectivo"
+        summary: "Se le presta dinero a una persona, con su interés y su fecha límite, y se imprimen sus papeles."
+        story: "Rosa Ejemplo pide L 10,000.00 en efectivo. Se acuerda 5 % mensual y 90 días para pagar."
+        before:
+          - "El monto, la tasa mensual y el plazo acordados."
+          - "La cuenta de donde sale el efectivo."
+        data:
+          - [ "Persona", "Rosa Ejemplo" ]
+          - [ "Efectivo (L)", "10,000.00" ]
+          - [ "Tasa de interés mensual (%)", "5" ]
+          - [ "Plazo (días)", "90" ]
+        steps:
+          - "Entra a Préstamos → «Nuevo préstamo»."
+          - "Busca a la persona y elígela. Si no existe, toca «¿No está? Registrar persona»."
+          - "Mira su ficha: dice cuánto debe hoy y su score de pago. Si le falta el DNI u otro dato, toca «Completar datos»."
+          - "En «Qué se presta» escribe 10000 en el efectivo y elige la cuenta de donde sale."
+          - "Escribe 5 en la tasa mensual y 90 en «Plazo (días)»: la fecha límite se llena sola."
+          - "Revisa el resumen y guarda."
+          - "En el detalle del préstamo, abre «Pagaré» y «Contrato», revísalos e imprímelos para firmar."
+        sums:
+          - [ "Interés de 30 días", "10,000.00 × 5 %", "L 500.00" ]
+          - [ "Interés de 90 días, sin abonos", "10,000.00 × 5 % × 90 ÷ 30", "L 1,500.00" ]
+          - [ "Pagaría a los 90 días", "10,000.00 + 1,500.00", "L 11,500.00" ]
+        done:
+          - "El préstamo aparece en la lista y en el estado de cuenta de la persona."
+          - "El efectivo salió de la cuenta en Control financiero → Movimientos."
+        problems:
+          - "Te equivocaste en un dato: mientras no tenga abonos, corrígelo con «Editar»."
+          - "La persona es intermediaria y los primeros 10 días no cobran interés: marca «Préstamo tipo intermediario» antes de guardar."
+      supplies_loan:
+        title: "Prestar insumos, con o sin efectivo"
+        summary: "Se presta abono u otro insumo. Su valor se suma al capital, junto con el efectivo si lo hay."
+        story: "Carlos Ejemplo lleva 10 sacos de abono a L 850.00 cada uno y L 2,000.00 en efectivo, al 3 % mensual."
+        data:
+          - [ "Persona", "Carlos Ejemplo" ]
+          - [ "Insumo", "Abono, 10 sacos" ]
+          - [ "Precio de cada saco", "L 850.00" ]
+          - [ "Efectivo (L)", "2,000.00" ]
+          - [ "Tasa de interés mensual (%)", "3" ]
+        steps:
+          - "En «Nuevo préstamo» elige a la persona."
+          - "Escribe 2000 en el efectivo y elige la cuenta. Si solo lleva insumos, déjalo vacío."
+          - "Toca «Agregar insumo», elige el abono y escribe 10. El precio se pone solo y lo puedes cambiar."
+          - "Escribe la tasa y el plazo, y revisa el «Capital del préstamo»."
+          - "Guarda. El abono queda por entregar."
+          - "Cuando se lo lleve, un administrador lo marca entregado en el detalle del préstamo o en Comercialización → Insumos."
+        sums:
+          - [ "Valor de los insumos", "10 × L 850.00", "L 8,500.00" ]
+          - [ "Capital del préstamo", "2,000.00 + 8,500.00", "L 10,500.00" ]
+          - [ "Interés de 30 días", "10,500.00 × 3 %", "L 315.00" ]
+        done:
+          - "El detalle muestra el capital en efectivo y en insumos por separado."
+          - "Al marcarlo entregado, el abono sale de la bodega de insumos."
+        problems:
+          - "Dice que no hay existencias: puedes prestarlo igual, pero no se podrá entregar hasta que entre más."
+          - "El insumo no está en la lista: toca «Nuevo insumo»."
+      loan_payment:
+        title: "Registrar un abono a un préstamo"
+        summary: "La persona paga una parte. Primero se cubre el interés y lo que sobra baja el capital."
+        story: "Rosa Ejemplo debe L 10,000.00 al 5 % mensual. A los 45 días abona L 2,000.00 en efectivo."
+        data:
+          - [ "Capital pendiente", "L 10,000.00" ]
+          - [ "Días de interés", "45" ]
+          - [ "Abono", "L 2,000.00" ]
+        steps:
+          - "Entra a Préstamos → «Préstamos» y abre el de la persona."
+          - "Revisa el capital, el interés a hoy y toca «Registrar abono»."
+          - "Escribe 2000 y revisa la fecha: el interés se calcula hasta ese día."
+          - "Elige la forma de pago y la cuenta donde entra el dinero, y toca «Registrar abono»."
+          - "Revisa cómo queda la cuenta y toca «Confirmar y guardar»."
+          - "Se abre el recibo: imprímelo y entrégaselo."
+        sums:
+          - [ "Interés a la fecha", "10,000.00 × 5 % × 45 ÷ 30", "L 750.00" ]
+          - [ "Va a capital", "2,000.00 − 750.00", "L 1,250.00" ]
+          - [ "Capital que queda", "10,000.00 − 1,250.00", "L 8,750.00" ]
+          - [ "Interés de los 30 días siguientes", "8,750.00 × 5 %", "L 437.50" ]
+        done:
+          - "El detalle muestra el abono con lo que fue a interés y a capital."
+          - "El dinero entró a la cuenta en Control financiero → Movimientos."
+        problems:
+          - "El capital bajó menos que el abono: es normal, primero se paga el interés."
+          - "Te equivocaste: un abono no se edita. Quita el último y regístralo de nuevo."
+          - "Paga con café: mira «Descontar un préstamo con el café». Si es empleado de una finca, mira «Descontar anticipos y préstamos al pagar»."
+      settle_loan:
+        title: "Saldar un préstamo y dar el estado de cuenta"
+        summary: "La persona paga todo lo que debe y se lleva un papel que lo dice."
+        story: "Rosa Ejemplo debe L 8,750.00 de capital. Han pasado 30 días desde su último abono, al 5 % mensual, y viene a pagar todo."
+        data:
+          - [ "Capital pendiente", "L 8,750.00" ]
+          - [ "Interés acumulado", "L 437.50" ]
+        steps:
+          - "Abre el préstamo y revisa lo que debe hoy: capital más interés."
+          - "Toca «Registrar abono» y escribe el total que debe a la fecha del pago."
+          - "Elige la forma de pago y la cuenta, guarda y confirma."
+          - "Imprime el recibo."
+          - "Toca «Estado de cuenta» y después «Imprimir», para que se lleve su historial."
+        sums:
+          - [ "Interés a la fecha", "8,750.00 × 5 % × 30 ÷ 30", "L 437.50" ]
+          - [ "Total para saldar", "8,750.00 + 437.50", "L 9,187.50" ]
+        done:
+          - "El préstamo dice que está pagado por completo, con su fecha."
+          - "Si pagó antes de la fecha límite, cuenta a favor en su score de pago."
+        problems:
+          - "Quedó debiendo unos lempiras: pagó con otra fecha y corrió más interés. Registra otro abono por lo que falta."
+          - "No acepta el monto: es mayor que lo que debe a esa fecha."
+      collect_loans:
+        title: "Saber a quién cobrarle esta semana"
+        summary: "Ver qué préstamos vencen, cuáles ya se atrasaron y quién puede pagar con café."
+        story: "Es lunes y hay que decidir a quién llamar. Rosa Ejemplo vence el jueves y Carlos Ejemplo tiene 12 días de atraso."
+        steps:
+          - "Entra a Préstamos → «Calendario de cobro». Arriba salen los vencidos y después cada semana."
+          - "Toca la semana actual: ahí está Rosa, con su teléfono y lo que debe hoy."
+          - "Toca los vencidos: ahí está Carlos."
+          - "En «Cartera» mira cuánto se debe por días de atraso y por zona. Carlos está en el tramo de 1 a 30 días."
+          - "En «Cobrar con café» mira si alguno tiene compras con dinero disponible para abonar."
+          - "Cuando alguien pague, toca «Registrar abono» ahí mismo."
+        done:
+          - "Los que pagaron todo ya no salen en el calendario ni en la cartera."
+        problems:
+          - "Una persona no tiene teléfono: abre su ficha y complétalo."
+          - "Un préstamo atrasado no tiene recargo: el interés sigue igual, con la misma tasa."
+      simulate_loan:
+        title: "Calcular un préstamo antes de darlo"
+        summary: "Responder «¿y cuánto voy a pagar?» sin guardar nada."
+        story: "Ana Ejemplo pregunta cuánto pagaría por L 5,000.00 al 4 % mensual si los devuelve en 60 días."
+        data:
+          - [ "Monto", "L 5,000.00" ]
+          - [ "Tasa mensual", "4 %" ]
+          - [ "Días", "60" ]
+        steps:
+          - "Entra a Préstamos → «Simulador»."
+          - "Escribe el monto, la tasa y la fecha del préstamo."
+          - "Escribe 60 en «Días», o elige la fecha en que pagaría."
+          - "Dile el total y el interés por día. La tabla de abajo muestra cuánto sería a uno, dos y hasta seis meses."
+          - "Si acepta, registra el préstamo en «Nuevo préstamo»."
+        sums:
+          - [ "Interés por día", "5,000.00 × 4 % ÷ 30", "L 6.67" ]
+          - [ "Interés de 60 días", "5,000.00 × 4 % × 60 ÷ 30", "L 400.00" ]
+          - [ "Pagaría", "5,000.00 + 400.00", "L 5,400.00" ]
+        done:
+          - "No se guardó nada: el simulador solo calcula."
+        problems:
+          - "El resultado no coincide con un préstamo que ya tiene abonos: el simulador calcula sin abonos."
+      fix_a_loan:
+        title: "Corregir un préstamo o un abono"
+        summary: "Se escribió mal el monto, la tasa o un abono. Depende de si el préstamo ya tiene abonos."
+        story: "El préstamo de Carlos Ejemplo se registró al 5 % mensual, pero se acordó 3 %. Ya tiene un abono."
+        steps:
+          - "Abre el préstamo y mira si tiene abonos."
+          - "Sin abonos: toca «Editar», corrige y guarda. Si no debió existir, toca «Borrar»."
+          - "Con abonos no se edita. Anota la fecha, el monto, la forma de pago y la cuenta de cada abono."
+          - "Quita los abonos uno por uno, empezando por el último."
+          - "Toca «Editar», cambia la tasa a 3 y guarda."
+          - "Registra los abonos otra vez, en orden y con su fecha: el sistema calcula de nuevo el interés de cada uno."
+        done:
+          - "El préstamo muestra la tasa correcta y los mismos abonos, con otro reparto entre interés y capital."
+        problems:
+          - "No sale cómo quitar un abono: solo se quita el último, y pide permiso de borrar."
+          - "El abono se descontó en una planilla: se quita con el pago de esa planilla, no desde el préstamo."
+          - "El día ya está cerrado: pídele a un administrador que lo revise."
+      daily_payroll:
+        title: "Crear una planilla por día"
+        summary: "Se prepara una sola vez: la finca, cada cuánto se paga, los salarios y los empleados."
+        story: "En la Finca Ejemplo empieza la limpia. Se paga cada sábado a L 300.00 el día y a L 50.00 la hora extra. Trabajan Pedro y Luis Ejemplo."
+        data:
+          - [ "Finca", "Finca Ejemplo" ]
+          - [ "Nombre", "Limpia de lote 1" ]
+          - [ "Tipo", "Por día" ]
+          - [ "Se paga", "Semanal" ]
+          - [ "Valor de la hora extra (L)", "50.00" ]
+          - [ "Rol", "Jornalero, L 300.00 por día" ]
+        steps:
+          - "Entra a Fincas → «Nueva planilla»."
+          - "Elige la finca y escribe el nombre. Si la finca no está, toca «Nueva finca»."
+          - "Elige que se paga por día y semanal, y la fecha de inicio. La de fin puede quedar vacía."
+          - "Escribe 50 en el valor de la hora extra. Si no se pagan horas extra, déjalo vacío. Guarda."
+          - "En la pestaña «Empleados» crea el rol Jornalero con salario de 300 por día."
+          - "Toca «Agregar empleado», busca a Pedro y elige su rol. Repite con Luis."
+        done:
+          - "La planilla muestra a los dos empleados con su salario."
+          - "En «Períodos de pago» sale el período de esta semana, que termina el sábado."
+        problems:
+          - "El empleado no sale en el buscador: toca «¿No está? Registrar colaborador»."
+          - "Uno gana distinto a los demás: escríbele un salario propio, que manda sobre el del rol."
+          - "Una persona trabaja unos días en un rol y otros en otro: mira «Pagar a quien trabajó en dos roles»."
+      attendance_and_pay:
+        title: "Anotar la asistencia y pagar la semana"
+        summary: "Cada día se marca quién vino y al final del período se paga y se firma la planilla."
+        story: "Pedro Ejemplo trabajó 5 días y medio, con 2 horas extra. Luis Ejemplo trabajó 6 días. El día vale L 300.00 y la hora extra L 50.00."
+        before:
+          - "La planilla creada, con sus empleados y salarios."
+        data:
+          - [ "Pedro Ejemplo", "5.5 días y 2 horas extra" ]
+          - [ "Luis Ejemplo", "6 días" ]
+        steps:
+          - "Abre la planilla y toca «Asistencia de hoy»."
+          - "Toca la casilla de cada uno: una vez es día completo y dos veces es medio día. «Todos» marca a todos."
+          - "Escribe las horas extra al final de la fila y toca «Guardar»."
+          - "Al terminar la semana, revisa los días de cada uno y toca «Pagar este período»."
+          - "Revisa lo que gana cada empleado, la fecha y la cuenta de donde sale el dinero."
+          - "Toca «Registrar pago» y confirma. Imprime la planilla de pago para que cada uno firme."
+        sums:
+          - [ "Días de Pedro", "5.5 × L 300.00", "L 1,650.00" ]
+          - [ "Horas extra de Pedro", "2 × L 50.00", "L 100.00" ]
+          - [ "Gana Pedro", "1,650.00 + 100.00", "L 1,750.00" ]
+          - [ "Gana Luis", "6 × L 300.00", "L 1,800.00" ]
+          - [ "Total a entregar", "1,750.00 + 1,800.00", "L 3,550.00" ]
+        done:
+          - "El período queda pagado y su asistencia ya no se cambia."
+          - "El dinero salió de la cuenta en Control financiero → Movimientos."
+        problems:
+          - "Uno sale «Sin salario»: asígnale un rol o un salario propio en «Empleados»."
+          - "No deja escribir horas extra: la planilla no tiene su valor. Toca «Editar» y escríbelo."
+          - "Avisa que el período no ha terminado: si lo pagas, ya no podrás anotar los días que faltan."
+      payroll_deductions:
+        title: "Descontar anticipos y préstamos al pagar"
+        summary: "Al empleado se le adelantó dinero o debe un préstamo, y se le resta de su pago."
+        story: "Luis Ejemplo ganó L 1,800.00 en la semana. El miércoles se le adelantaron L 500.00 y pidió que le descuenten L 400.00 de su préstamo."
+        data:
+          - [ "Gana", "L 1,800.00" ]
+          - [ "Anticipo", "L 500.00" ]
+          - [ "A préstamos", "L 400.00" ]
+        steps:
+          - "El miércoles, abre la planilla y en la pestaña «Anticipos» toca «Dar anticipo»."
+          - "Elige a Luis, escribe 500, la fecha y la cuenta de donde sale. Imprime el recibo para que lo firme."
+          - "El día de pago, en «Períodos de pago» toca «Pagar»."
+          - "En la tarjeta de Luis, el anticipo ya sale restado. En su préstamo escribe 400, o toca «Saldar» para descontar todo lo que alcance."
+          - "Revisa lo que recibe y toca «Registrar pago»."
+          - "Imprime la planilla de pago: muestra lo que ganó, lo restado y lo que recibe."
+        sums:
+          - [ "Recibe", "1,800.00 − 500.00 − 400.00", "L 900.00" ]
+        done:
+          - "El anticipo dice «Descontado»."
+          - "El préstamo de Luis muestra un abono de L 400.00, primero a interés y después a capital."
+        problems:
+          - "No deja pagar porque los anticipos pasan de lo que ganó: revisa sus días, o quita el anticipo si está mal."
+          - "No sale su préstamo: hace falta permiso de crear en Préstamos."
+          - "El anticipo no aparece: su fecha es de otro período."
+      harvest_payroll:
+        title: "Pagar el corte de café por lata"
+        summary: "Los cortadores ganan por lata y el caporal gana por día, en la misma planilla."
+        story: "La lata se paga a L 60.00. María Ejemplo cortó 32.5 latas en la semana. El caporal, José Ejemplo, vino 6 días y gana L 400.00 el día."
+        data:
+          - [ "Tipo", "Corte de café" ]
+          - [ "Precio de la lata (L)", "60.00" ]
+          - [ "María Ejemplo", "32.5 latas" ]
+          - [ "José Ejemplo, caporal", "6 días a L 400.00" ]
+        steps:
+          - "Crea la planilla en Fincas → «Nueva planilla»: elige corte de café y escribe 60 en el precio de la lata."
+          - "Agrega a María sin rol ni salario: así gana por latas."
+          - "Agrega a José con el rol de caporal y su salario por día: así gana por día."
+          - "Cada tarde toca «Latas de hoy» y escribe las de cada cortador, de cuarto en cuarto: 5.25, 6.5, 7."
+          - "En la parte de los caporales marca si José vino. Toca «Guardar»."
+          - "El día de pago toca «Pagar este período», revisa y toca «Registrar pago»."
+        sums:
+          - [ "Gana María", "32.5 × L 60.00", "L 1,950.00" ]
+          - [ "Gana José", "6 × L 400.00", "L 2,400.00" ]
+          - [ "Total a entregar", "1,950.00 + 2,400.00", "L 4,350.00" ]
+        done:
+          - "La planilla de pago muestra las latas de María y los días de José."
+        problems:
+          - "Un cortador sale entre los caporales: tiene un rol o un salario propio. Quítaselo mientras no tenga trabajo anotado."
+          - "No acepta las latas: van de cuarto en cuarto, por ejemplo 5.25 o 5.5."
+      task_payroll:
+        title: "Pagar un trabajo por obra"
+        summary: "Se paga un precio por el trabajo terminado y se reparte en partes iguales."
+        story: "La chapia de un lote se acordó en L 1,000.00 y la hicieron Pedro, Luis y María Ejemplo."
+        data:
+          - [ "Tipo", "Por obra" ]
+          - [ "Tarea", "Chapia del lote 2" ]
+          - [ "Valor de la tarea (L)", "1,000.00" ]
+          - [ "La hicieron", "3 personas" ]
+        steps:
+          - "Crea la planilla en Fincas → «Nueva planilla» y elige que se paga por obra. Si es de un solo día, pon la misma fecha de inicio y de fin."
+          - "Agrega a los empleados. No llevan salario."
+          - "Toca «Nueva tarea», escribe el nombre y deja «Monto fijo» con 1000."
+          - "Marca a los tres que la hicieron: sale cuánto le toca a cada uno."
+          - "Escribe la fecha en que se terminó y guarda. Sin esa fecha no se paga."
+          - "En «Períodos de pago» toca «Pagar», revisa y toca «Registrar pago»."
+        sums:
+          - [ "Le toca al primero", "1,000.00 ÷ 3, más el centavo que sobra", "L 333.34" ]
+          - [ "Le toca a los otros dos", "1,000.00 ÷ 3", "L 333.33" ]
+        done:
+          - "La tarea queda pagada y ya no se edita."
+        problems:
+          - "La tarea no sale al pagar: le falta la fecha en que se terminó, o esa fecha es de otro período."
+          - "Se paga por manzana, por barril o por abono aplicado: elígelo en «Cómo se paga», escribe la cantidad y el precio, y el valor se calcula solo."
+      two_roles:
+        title: "Pagar a quien trabajó en dos roles"
+        summary: "La misma persona gana distinto según lo que hizo cada día."
+        story: "Pedro Ejemplo manejó 3 días, a L 500.00 el día, y otros 2 fue jornalero, a L 300.00."
+        before:
+          - "Una planilla por día con los dos roles creados."
+        data:
+          - [ "Chofer", "3 días a L 500.00" ]
+          - [ "Jornalero", "2 días a L 300.00" ]
+        steps:
+          - "En «Empleados», agrega a Pedro con el rol Chofer."
+          - "En su fila toca «Otro rol» y elige Jornalero."
+          - "En la asistencia sale en dos filas. Marca los 3 días en la de chofer y los otros 2 en la de jornalero."
+          - "Paga el período como siempre: sale en una sola tarjeta, con lo de cada rol."
+        sums:
+          - [ "Como chofer", "3 × L 500.00", "L 1,500.00" ]
+          - [ "Como jornalero", "2 × L 300.00", "L 600.00" ]
+          - [ "Gana en total", "1,500.00 + 600.00", "L 2,100.00" ]
+        done:
+          - "La planilla de pago trae una línea por rol, cada una con su firma."
+        problems:
+          - "No guarda la asistencia: marcaste el mismo día en los dos roles. Deja solo uno."
+      fix_a_paid_period:
+        title: "Corregir una planilla ya pagada"
+        summary: "Se pagó con un día de más o de menos. El período se abre, se corrige y se paga otra vez."
+        story: "A Luis Ejemplo se le pagaron 6 días, pero trabajó 5. El día vale L 300.00."
+        data:
+          - [ "Se pagó", "6 días, L 1,800.00" ]
+          - [ "Debió ser", "5 días, L 1,500.00" ]
+        steps:
+          - "Abre la planilla y, en «Períodos de pago», abre la planilla de pago de ese período."
+          - "Toca «Quitar pago» y confirma. El dinero vuelve a la cuenta, y se quitan los descuentos a préstamos."
+          - "Toca «Volver a la planilla», abre la asistencia del período y corrige los días de Luis. Guarda."
+          - "Paga el período otra vez. Si había descuentos a préstamos, escríbelos de nuevo."
+          - "Imprime la planilla nueva y que la firmen. Arregla con Luis la diferencia que ya recibió."
+        sums:
+          - [ "Diferencia", "1,800.00 − 1,500.00", "L 300.00" ]
+        done:
+          - "El período aparece pagado con el monto correcto."
+        problems:
+          - "No sale «Quitar pago»: solo se puede en el último período pagado, y pide permiso de borrar."
+          - "Ya se pagó un período después: hay que quitar primero ese, y pagarlos de nuevo en orden."
+      dispatch_truck:
+        title: "Mandar un camión de café a un comprador"
+        summary: "Se registra qué café va, quién lo lleva y cuánto pesó en la báscula local."
+        story: "Salen 100 sacos de pergamino húmedo para el Comprador Ejemplo. El camión pesa 12,100 lb brutas, con 12 % de humedad. Las facturas que lleva suman 10,600 lb netas."
+        before:
+          - "Las compras de ese café, ya facturadas."
+          - "El peso de la báscula local y los sacos contados."
+        data:
+          - [ "Peso bruto (lb)", "12,100" ]
+          - [ "Sacos", "100" ]
+          - [ "Humedad (%)", "12" ]
+          - [ "Neto de sus facturas", "10,600 lb" ]
+        steps:
+          - "Entra a Comercialización → «Nueva salida»."
+          - "Elige el comprador, la fecha, la bodega y el estado del café."
+          - "En «¿Quién lo lleva?» elige un transportista o un motorista, y el vehículo. Si le pagas el viaje al transportista, escribe el precio y la cuenta."
+          - "En «¿Qué café lleva?» marca las facturas que van en el camión. Si de una solo va una parte, escribe su porcentaje."
+          - "Escribe el peso bruto, los sacos y la humedad de la báscula local."
+          - "Revisa la merma. Si el sistema pide el motivo, escríbelo."
+          - "Toca «Registrar salida» y después «Imprimir remisión», para que viaje con el camión."
+        sums:
+          - [ "Tara", "100 sacos × 1 lb", "100 lb" ]
+          - [ "Peso neto local", "(12,100 − 100) × 88 %", "10,560 lb" ]
+          - [ "Merma", "10,600 − 10,560", "40 lb" ]
+        done:
+          - "La salida aparece en camino y el café ya no está en el inventario."
+        problems:
+          - "Una factura no aparece: su café es de otro estado o de otra bodega, o ya va en otra salida."
+          - "No deja guardar porque sale más de lo que hay: revisa el inventario de esa bodega y cuéntala si no coincide."
+      weigh_and_sell:
+        title: "Registrar el peso del comprador y vender"
+        summary: "El camión llegó. Se copia la nota de peso del comprador y se cobra con ese peso."
+        story: "El camión salió con 10,560 lb netas. El Comprador Ejemplo pesó 12,000 lb brutas, 100 sacos y 12 % de humedad, y paga L 3,600.00 el quintal de 120 lb."
+        before:
+          - "La nota de peso del comprador."
+        data:
+          - [ "Peso bruto (lb)", "12,000" ]
+          - [ "Sacos", "100" ]
+          - [ "Humedad (%)", "12" ]
+          - [ "Precio por quintal (L)", "3,600.00" ]
+        steps:
+          - "Abre la salida y toca «Registrar peso en destino»."
+          - "Escribe la fecha y el número de la nota, el peso bruto, los sacos y la humedad."
+          - "Compara los dos pesos. Si la diferencia es grande, el sistema pide el motivo."
+          - "Guarda. La salida queda lista para venderse."
+          - "Toca «Vender», escribe el precio por quintal y revisa que diga 120 libras."
+          - "Escribe el número de factura del comprador, elige si paga todo, una parte o a crédito, y guarda."
+        sums:
+          - [ "Tara del comprador", "100 sacos × ½ lb", "50 lb" ]
+          - [ "Peso neto del comprador", "(12,000 − 50) × 88 %", "10,516 lb" ]
+          - [ "Diferencia entre básculas", "10,516 − 10,560", "−44 lb" ]
+          - [ "Total de la venta", "10,516 ÷ 120 × L 3,600.00", "L 315,480.00" ]
+        done:
+          - "La salida dice en qué venta quedó, y sus pesos ya no cambian."
+          - "Lo que falta por cobrar sale en el Inicio."
+        problems:
+          - "Dice que la nota de peso ya existe: ese comprador ya tiene una con ese número. Busca si ya se registró."
+          - "El camión se vendió a varios: mira «Repartir un camión entre varios compradores»."
+      collect_sale:
+        title: "Cobrar una venta en partes"
+        summary: "El comprador paga por abonos y cada uno tiene su recibo."
+        story: "La venta es de L 315,480.00. El Comprador Ejemplo transfiere L 200,000.00 hoy y el resto la otra semana."
+        data:
+          - [ "Total de la venta", "L 315,480.00" ]
+          - [ "Primer cobro", "L 200,000.00" ]
+        steps:
+          - "Entra a Comercialización → «Ventas» y abre la venta."
+          - "Toca «Registrar cobro». El monto empieza con todo lo que falta: cámbialo a 200000."
+          - "Elige la forma de pago, la cuenta donde entró y la fecha. Guarda."
+          - "Imprime el recibo."
+          - "Cuando pague el resto, repite los pasos y deja el monto como sale."
+        sums:
+          - [ "Falta después del primer cobro", "315,480.00 − 200,000.00", "L 115,480.00" ]
+        done:
+          - "Con el primer cobro la venta dice «Cobro parcial» y con el segundo «Cobrada»."
+          - "El dinero está en la cuenta, en Control financiero → Movimientos."
+        problems:
+          - "Te equivocaste en un cobro: no se edita. Quita el último y regístralo de nuevo."
+          - "El comprador pagó un total distinto al de la venta: mira «El comprador pagó distinto a la venta»."
+      split_truck:
+        title: "Repartir un camión entre varios compradores"
+        summary: "Un camión se vende a dos o más compradores, cada uno con su peso y su precio."
+        story: "El camión llevó 10,560 lb netas. El Comprador Ejemplo se quedó con 50 sacos a L 3,600.00 el quintal y la Exportadora Ejemplo con 40 sacos a L 3,660.00. Los dos usan quintal de 120 lb y 12 % de humedad."
+        data:
+          - [ "Comprador Ejemplo", "6,875 lb brutas, 50 sacos" ]
+          - [ "Exportadora Ejemplo", "4,520 lb brutas, 40 sacos" ]
+        steps:
+          - "Abre la salida y toca «Repartir entre compradores»."
+          - "En la parte 1 copia la nota de peso del primer comprador y su precio."
+          - "Toca «+ Agregar comprador», elige al segundo y copia su nota y su precio."
+          - "Mira cuánto queda en el camión y di qué pasa con eso: «Todavía queda (lo vendo después)», «Ya no queda» o «Regresa a bodega»."
+          - "Si regresa, pésalo en la báscula local y escribe el peso y los sacos."
+          - "Toca «Guardar y vender»."
+        sums:
+          - [ "Neto del primero", "(6,875 − 25) × 88 %", "6,028 lb" ]
+          - [ "Venta del primero", "6,028 ÷ 120 × L 3,600.00", "L 180,840.00" ]
+          - [ "Neto del segundo", "(4,520 − 20) × 88 %", "3,960 lb" ]
+          - [ "Venta del segundo", "3,960 ÷ 120 × L 3,660.00", "L 120,780.00" ]
+          - [ "Queda en el camión", "10,560 − 6,028 − 3,960", "572 lb" ]
+        done:
+          - "Hay una venta por cada comprador, y cada una se cobra por separado."
+        problems:
+          - "Una parte quedó mal: anula su venta y sus libras vuelven a lo que queda en el camión."
+          - "Lo repartido pasa de lo que llevó el camión: revisa los pesos. Si están bien, se puede guardar."
+      buyer_advance:
+        title: "Recibir un anticipo y aplicarlo a una venta"
+        summary: "El comprador adelanta dinero y después lo paga con café."
+        story: "El Comprador Ejemplo adelanta L 100,000.00. Días después se le vende café por L 315,480.00 y se usa todo el anticipo."
+        data:
+          - [ "Anticipo", "L 100,000.00" ]
+          - [ "Venta", "L 315,480.00" ]
+        steps:
+          - "Entra a Comercialización → «Clientes comerciales», abre los anticipos y toca «Nuevo anticipo»."
+          - "Elige el comprador, escribe el monto, la fecha y la cuenta donde entró. Toca «Registrar anticipo» e imprime el recibo."
+          - "Cuando exista la venta, ábrela y toca «Aplicar anticipo»."
+          - "Marca el anticipo y escribe 100 en el porcentaje, o el monto en lempiras: uno llena el otro."
+          - "Revisa lo que le queda a la venta y toca «Aplicar»."
+        sums:
+          - [ "Falta por cobrar de la venta", "315,480.00 − 100,000.00", "L 215,480.00" ]
+        done:
+          - "El anticipo dice «Cancelado» y su saldo es cero."
+          - "La venta tiene un cobro con anticipo. No entró dinero otra vez: ya había entrado con el anticipo."
+        problems:
+          - "El anticipo no aparece en la venta: es de otro comprador. Solo los de un banco pagan ventas de cualquiera."
+          - "Ya no va a llevar café: en el anticipo toca «Registrar devolución» y se le devuelve el dinero."
+      buyer_settlement:
+        title: "El comprador pagó distinto a la venta"
+        summary: "Se anota lo que dice su liquidación, y la venta se cobra por ese monto."
+        story: "La venta es de L 315,480.00, pero la liquidación del Comprador Ejemplo dice L 314,000.00 porque descontó el análisis del café."
+        data:
+          - [ "Total de la venta", "L 315,480.00" ]
+          - [ "Liquidación del comprador", "L 314,000.00" ]
+        steps:
+          - "Abre la venta y toca «Liquidación del comprador»."
+          - "Escribe 314000 y el motivo de la diferencia. Guarda."
+          - "Toca «Registrar cobro»: el monto ya sale con lo de la liquidación."
+        sums:
+          - [ "Diferencia", "314,000.00 − 315,480.00", "−L 1,480.00" ]
+        done:
+          - "La venta dice cuánto menos paga y por qué. El total del café vendido no cambia."
+        problems:
+          - "No acepta el monto: es menor que lo que ya se le cobró."
+          - "La liquidación se anotó por error: déjala vacía y la venta vuelve a cobrar su propio total."
+      shipment_expenses:
+        title: "Anotar los gastos de una salida"
+        summary: "Flete, carga y otros gastos se suman a lo que costó mandar ese café."
+        story: "Por el camión de 10,560 lb netas se pagó L 2,500.00 de carga y descarga, y un flete de L 25.00 por cada quintal de 100 lb."
+        data:
+          - [ "Carga y descarga", "L 2,500.00 en total" ]
+          - [ "Flete", "L 25.00 por quintal de 100 lb" ]
+        steps:
+          - "Entra a Comercialización → «Salidas», abre la salida y agrega un gasto."
+          - "Elige carga y descarga, el monto total, y escribe 2500."
+          - "Elige la fecha, la forma de pago y la cuenta. Sube la foto del comprobante si la tienes, y guarda."
+          - "Agrega otro gasto: elige flete y que se cobra por quintal de 100 libras."
+          - "Elige las libras netas de la báscula local y escribe el precio, 25. El monto se calcula solo. Guarda."
+        sums:
+          - [ "Quintales del flete", "10,560 ÷ 100", "105.6" ]
+          - [ "Flete", "105.6 × L 25.00", "L 2,640.00" ]
+          - [ "Gastos de la salida", "2,500.00 + 2,640.00", "L 5,140.00" ]
+        done:
+          - "El costo de la salida subió y el dinero salió de la cuenta."
+        problems:
+          - "El viaje ya se pagó con el precio del viaje de la salida: no lo anotes otra vez como flete."
+          - "Un gasto quedó mal: quítalo y regístralo de nuevo."
+      fix_a_sale:
+        title: "Corregir una venta o un peso del comprador"
+        summary: "Una venta no se edita: se deshace en orden y se registra de nuevo."
+        story: "La venta al Comprador Ejemplo se hizo con 12,000 lb brutas, pero la nota de peso dice 12,200. Ya tiene un cobro."
+        steps:
+          - "Abre la venta y anota sus cobros: fecha, monto, forma de pago y cuenta."
+          - "Quita los cobros, del último al primero."
+          - "Toca «Anular venta» y escribe el motivo. La salida queda libre."
+          - "Abre la salida y quita la báscula del comprador."
+          - "Toca «Registrar peso en destino» y escribe el peso correcto."
+          - "Vende la salida otra vez y registra los cobros."
+        done:
+          - "La venta anulada queda como constancia y ya no cuenta en los totales."
+          - "La venta nueva tiene el peso correcto."
+        problems:
+          - "Solo estaba mal el precio: anula la venta y hazla de nuevo. No hace falta tocar el peso."
+          - "El café regresó a la bodega: después de anular la venta y quitar la báscula del comprador, anula también la salida."
+      process_coffee:
+        title: "Mandar café a secar y registrar lo que salió"
+        summary: "El café húmedo entra a un proceso y sale como pergamino seco, con su costo."
+        story: "Se mandan a secar 10,000 lb brutas de pergamino húmedo. Salen 5,100 lb brutas en 40 sacos, con 12 % de humedad. Secarlo costó L 0.50 por cada libra bruta que entró."
+        data:
+          - [ "Entró", "10,000 lb brutas" ]
+          - [ "Rendimiento estimado", "50 %" ]
+          - [ "Salió", "5,100 lb brutas, 40 sacos, 12 % de humedad" ]
+          - [ "Secado", "L 0.50 por libra" ]
+        steps:
+          - "Entra a Comercialización → «Procesos» y toca «Procesar café»."
+          - "Elige húmedo a seco, la bodega, el lugar y la fecha."
+          - "Marca las facturas que entran y revisa lo que debería salir."
+          - "Escribe los sacos que van y toca «Pesar y mandar a procesar»."
+          - "Cuando salga, abre el proceso y toca «Registrar resultado». Escribe el peso, los sacos, la humedad y la bodega a la que entra."
+          - "En el proceso toca «Registrar gasto»: secado, por libra, sobre lo que entró en libras brutas, a 0.50."
+        sums:
+          - [ "Debía salir", "10,000 × 50 %", "5,000 lb brutas" ]
+          - [ "Rindió", "5,100 ÷ 10,000", "51 %" ]
+          - [ "Neto que salió", "(5,100 − 40) × 88 %", "4,452.80 lb" ]
+          - [ "Secado", "10,000 × L 0.50", "L 5,000.00" ]
+        done:
+          - "El inventario tiene menos café húmedo y más café seco."
+          - "El costo del café seco incluye lo que costó secarlo."
+        problems:
+          - "El resultado quedó mal: toca «Quitar el resultado» y regístralo de nuevo. Primero quita los gastos cobrados sobre lo que salió."
+          - "No deja anular el proceso: tiene gastos. Quítalos primero."
+      count_warehouse:
+        title: "Contar una bodega y ajustar el inventario"
+        summary: "Se pesa lo que hay de verdad y el sistema queda igual."
+        story: "El sistema dice que en la Bodega Ejemplo hay 8,000 lb brutas de pergamino húmedo, que son 7,040 netas. Al pesarlo hay 7,900."
+        before:
+          - "Todas las compras, salidas y traslados de esa bodega ya registrados."
+        data:
+          - [ "El sistema dice", "8,000 lb brutas · 7,040 netas" ]
+          - [ "Se contaron", "7,900 lb brutas" ]
+        steps:
+          - "Pesa todo el café de un mismo estado en esa bodega."
+          - "Entra a Comercialización → «Inventario» y toca «Contar bodega»."
+          - "Elige la bodega, el estado del café y la fecha y hora."
+          - "Escribe 7900 y revisa el ajuste que sale al lado."
+          - "Elige el motivo de la diferencia, por ejemplo el secado, y toca «Guardar conteo»."
+        sums:
+          - [ "Ajuste en brutas", "7,900 − 8,000", "−100 lb" ]
+          - [ "Ajuste en netas", "7,900 × 88 % − 7,040", "−88 lb" ]
+        done:
+          - "El inventario dice lo que contaste."
+          - "En los movimientos sale un «Ajuste por conteo»."
+        problems:
+          - "Dice que solo lo registra un administrador: el ajuste es muy grande. Revisa primero si falta registrar una salida o un traslado."
+          - "Después de contar ya no deja sacar más café del que hay: así es desde el primer conteo."
+      transfer_coffee:
+        title: "Pasar café de una bodega a otra"
+        summary: "El café cambia de lugar, pero sigue siendo del negocio."
+        story: "Se llevan 2,000 lb brutas de pergamino húmedo de la Bodega Ejemplo a la Bodega Central. En la primera, cada libra bruta equivale a 0.88 netas."
+        data:
+          - [ "Sale de", "Bodega Ejemplo" ]
+          - [ "Entra a", "Bodega Central" ]
+          - [ "Libras brutas", "2,000" ]
+        steps:
+          - "Entra a Comercialización → «Inventario» y toca «Trasladar café»."
+          - "Elige la bodega de donde sale, a la que entra y el estado del café."
+          - "Escribe 2000 y revisa las libras netas que equivalen."
+          - "Toca «Trasladar»."
+        sums:
+          - [ "Libras netas que se trasladan", "2,000 × 0.88", "1,760 lb" ]
+        done:
+          - "Una bodega bajó y la otra subió. El total del inventario es el mismo."
+        problems:
+          - "Te equivocaste: abre el traslado y toca «Anular». El café vuelve a la bodega de donde salió."
+          - "Las facturas de ese café no salen para armar una salida en la otra bodega: un lote solo toma facturas con todas sus compras en su bodega."
+      reconcile_coffee_day:
+        title: "Revisar si el café del día cuadra"
+        summary: "Ver lo que había, lo que entró, lo que salió y lo que quedó."
+        story: "La Bodega Ejemplo empezó con 5,000 lb netas. Se compraron 3,200, se mandó un camión con 4,000 y el conteo de la tarde dio 4,190."
+        data:
+          - [ "Al empezar", "5,000 lb netas" ]
+          - [ "Compras", "3,200 lb netas" ]
+          - [ "Salidas", "4,000 lb netas" ]
+          - [ "Conteo", "4,190 lb netas" ]
+        steps:
+          - "Entra a Comercialización → «Inventario» y toca «Cuadre del día»."
+          - "Elige el día y, si quieres, una bodega."
+          - "En la parte por estado del café, revisa cada fila: lo que había, lo que entró, lo que salió y lo que quedó."
+          - "Si no hay conteo de ese día, toca «Contar bodega»."
+          - "En la parte por salida, compara las compras, la báscula local y la del comprador."
+        sums:
+          - [ "Debía quedar", "5,000 + 3,200 − 4,000", "4,200 lb" ]
+          - [ "Ajuste del conteo", "4,190 − 4,200", "−10 lb" ]
+        done:
+          - "Cada diferencia tiene un conteo o un motivo que la explica."
+        problems:
+          - "Falta mucho café: busca una salida o un proceso sin registrar antes de ajustar con un conteo."
+          - "Sobra café: puede faltar una compra, o alguna quedó en otra bodega."
+      supply_entry:
+        title: "Registrar insumos que se compraron"
+        summary: "El abono u otro insumo entra a la bodega, pagado o al crédito."
+        story: "Llegaron 50 sacos de abono por L 40,000.00. El Proveedor Ejemplo los dio al crédito, al 3 % mensual."
+        data:
+          - [ "Insumo", "Abono, 50 sacos" ]
+          - [ "Costo total", "L 40,000.00" ]
+          - [ "Interés", "3 % mensual" ]
+        steps:
+          - "Entra a Comercialización → «Insumos» y toca «Registrar entrada»."
+          - "Elige el insumo, la cantidad y lo que costó en total. Si la factura trae más, toca «Agregar otro insumo»."
+          - "Elige la categoría de la inversión."
+          - "Si lo pagaste, elige la forma de pago y la cuenta. Si es fiado, marca «Al crédito», elige el proveedor y escribe el interés."
+          - "Toca «Registrar entrada»."
+          - "Cuando le pagues al proveedor, abre la entrada y registra ahí el pago."
+        sums:
+          - [ "Costo de cada saco", "40,000.00 ÷ 50", "L 800.00" ]
+          - [ "Interés de 30 días", "40,000.00 × 3 %", "L 1,200.00" ]
+          - [ "Se debe a los 30 días", "40,000.00 + 1,200.00", "L 41,200.00" ]
+        done:
+          - "Hay 50 sacos más en bodega y ya se pueden entregar los que se debían por préstamos."
+          - "Si fue al crédito, lo que se debe sale en el Inicio."
+        problems:
+          - "No la registres también como inversión: el sistema lo hace solo."
+          - "Quedó mal: quita la entrada y regístrala de nuevo."
+      dispatch_fuel:
+        title: "Anotar el combustible de un vehículo"
+        summary: "Se descuenta de la bodega lo que se le puso a cada carro."
+        story: "Se le ponen 15 galones de diésel al camión. Hasta hoy han entrado 100 galones, que costaron L 11,000.00."
+        before:
+          - "La entrada del combustible registrada en Insumos."
+        data:
+          - [ "Diésel", "15 galones" ]
+          - [ "Entró", "100 galones por L 11,000.00" ]
+        steps:
+          - "Entra a Comercialización → «Insumos», abre la pestaña «Combustible» y toca «Despachar combustible»."
+          - "Toca el vehículo."
+          - "Escribe 15 en el diésel y deja vacío lo que no se le puso."
+          - "Revisa el día. Si ese carro fue por café, puedes elegir la compra."
+          - "Toca «Despachar»."
+        sums:
+          - [ "Costo de cada galón", "11,000.00 ÷ 100", "L 110.00" ]
+          - [ "Costo del despacho", "15 × L 110.00", "L 1,650.00" ]
+        done:
+          - "Hay 15 galones menos en bodega. No salió dinero: ya se había pagado al comprarlo."
+          - "Si ese día hubo salidas de café, ese costo se reparte entre ellas."
+        problems:
+          - "La casilla está apagada: no hay de ese combustible en bodega. Registra primero su entrada."
+          - "Te equivocaste: abre el despacho, toca «Quitar salida» y anótalo de nuevo."
+      record_expense:
+        title: "Registrar un gasto con su comprobante"
+        summary: "Se anota en qué se gastó, de qué cuenta salió y la foto del recibo."
+        story: "Se pagaron L 1,850.00 en efectivo por reparar una báscula."
+        data:
+          - [ "Detalle", "Reparación de báscula" ]
+          - [ "Monto (L)", "1,850.00" ]
+          - [ "Forma de pago", "Efectivo" ]
+        steps:
+          - "Entra a Control financiero → «Nuevo gasto»."
+          - "Escribe el detalle y elige la categoría. Si no existe, toca «Nueva categoría»."
+          - "Escribe la fecha y el monto."
+          - "Elige la forma de pago: se sugiere su cuenta. Revisa que sea la correcta."
+          - "Escribe a quién se le pagó y sube la foto o el PDF del recibo."
+          - "Toca «Registrar gasto»."
+        done:
+          - "El gasto sale en la lista y la cuenta tiene L 1,850.00 menos."
+          - "Suma a lo gastado de su categoría en el presupuesto."
+        problems:
+          - "Compraste algo para quedarte, como una báscula nueva: regístralo en «Inversiones»."
+          - "Es un pago de café, de planilla o de un préstamo: regístralo en su módulo. Aquí quedaría dos veces."
+          - "Es un gasto de una planilla de finca: va en la pestaña «Gastos» de esa planilla."
+      move_money:
+        title: "Pasar dinero del banco a la caja"
+        summary: "Cambia de cuenta sin ser gasto ni ingreso. También: anotar dinero que entra de afuera."
+        story: "La dueña deposita L 100,000.00 en el banco como aporte. Después se sacan L 60,000.00 para la caja, que tenía L 5,000.00."
+        data:
+          - [ "Aporte al banco", "L 100,000.00" ]
+          - [ "Del banco a la caja", "L 60,000.00" ]
+          - [ "Caja antes", "L 5,000.00" ]
+        steps:
+          - "En Control financiero toca «Otro ingreso»."
+          - "Escribe «aporte de la dueña», 100000, la fecha y la cuenta del banco. Toca «Registrar ingreso»."
+          - "Toca «Transferir entre cuentas»."
+          - "Elige que sale del banco y entra a la caja, y escribe 60000 y la fecha."
+          - "Toca «Registrar transferencia»."
+        sums:
+          - [ "Del aporte queda en el banco", "100,000.00 − 60,000.00", "L 40,000.00" ]
+          - [ "Caja", "5,000.00 + 60,000.00", "L 65,000.00" ]
+        done:
+          - "El banco bajó y la caja subió lo mismo."
+        problems:
+          - "No registres el retiro del banco como gasto: el dinero sigue siendo del negocio."
+          - "Quedó mal: ábrelo en la cuenta, quítalo y regístralo de nuevo."
+      count_cash:
+        title: "Contar la caja al final del día"
+        summary: "Se compara el dinero que hay con lo que dice el sistema."
+        story: "El sistema dice que la caja tiene L 25,300.00. Al contar el dinero hay L 25,000.00."
+        before:
+          - "Todos los pagos y cobros del día registrados con su cuenta."
+        data:
+          - [ "El sistema dice", "L 25,300.00" ]
+          - [ "Se contó", "L 25,000.00" ]
+        steps:
+          - "Entra a Control financiero → «Cuentas» y abre la caja."
+          - "Mira los movimientos del día y compáralos con tus recibos. Si falta alguno, regístralo antes."
+          - "Cuenta el dinero y toca «Hacer arqueo»."
+          - "Escribe 25000 y la fecha. En observaciones anota quién estuvo presente."
+          - "Toca «Guardar arqueo»."
+        sums:
+          - [ "Diferencia", "25,000.00 − 25,300.00", "−L 300.00" ]
+        done:
+          - "La cuenta dice lo que contaste, con un «Ajuste por arqueo» por la diferencia."
+        problems:
+          - "Encontraste después el pago que faltaba: quita el arqueo, registra el pago y haz el arqueo otra vez."
+          - "Solo se quita el último arqueo de cada cuenta."
+      assign_accounts:
+        title: "Darle cuenta a los pagos que no la tienen"
+        summary: "Un pago sin cuenta no se resta de ningún saldo. Aquí se corrige."
+        story: "Hay tres pagos en efectivo que se registraron sin cuenta, por L 1,200.00, L 800.00 y L 2,500.00. Los tres salieron de la caja."
+        data:
+          - [ "Pagos sin cuenta", "3" ]
+          - [ "Cuenta correcta", "Caja" ]
+        steps:
+          - "Entra a Control financiero → «Consolidación»."
+          - "Filtra por la forma de pago en efectivo y por las fechas."
+          - "Marca los tres pagos, o toca «Marcar todos»."
+          - "Elige la caja y toca «Asignar a los marcados»."
+        sums:
+          - [ "Baja el saldo de la caja", "1,200.00 + 800.00 + 2,500.00", "L 4,500.00" ]
+        done:
+          - "Los pagos ya no salen en «Consolidación» y la caja bajó esa cantidad."
+        problems:
+          - "El pago tiene una cuenta equivocada: marca «Incluir los que ya tienen cuenta», búscalo y cámbiala."
+          - "Un gasto o una transferencia no sale aquí: siempre llevan cuenta. Un gasto se cambia con «Editar»."
+      plan_budget:
+        title: "Poner un presupuesto y ver si se pasa"
+        summary: "Se escribe cuánto se piensa gastar por categoría cada mes."
+        story: "Para combustible se piensan gastar L 20,000.00 en enero. A mitad de mes van L 17,500.00."
+        data:
+          - [ "Presupuesto de enero", "L 20,000.00" ]
+          - [ "Gastado", "L 17,500.00" ]
+        steps:
+          - "Entra a Control financiero → «Presupuesto» y elige la temporada."
+          - "Busca la categoría y escribe 20000 en enero."
+          - "Toca «Guardar presupuesto»."
+          - "Durante el mes, vuelve a esta pantalla y mira lo gastado debajo de cada casilla."
+        sums:
+          - [ "Queda", "20,000.00 − 17,500.00", "L 2,500.00" ]
+          - [ "Usado", "17,500.00 ÷ 20,000.00", "87.5 %" ]
+        done:
+          - "Lo gastado se actualiza solo con cada gasto. Si pasa el presupuesto, sale en rojo y avisa en el Inicio."
+        problems:
+          - "Un gasto no cuenta: revisa su fecha y su categoría."
+          - "Las planillas de las fincas no cuentan en este presupuesto."
+      staff_payday:
+        title: "Pagar la quincena a un empleado del negocio"
+        summary: "Salario, horas extra y bonos, menos los anticipos que ya recibió."
+        story: "Julia Ejemplo gana L 12,000.00 al mes y trabajó la quincena completa. Hizo 4 horas extra a L 60.00, ganó un bono de L 500.00 y había recibido un anticipo de L 1,000.00."
+        before:
+          - "Su rol con salario, frecuencia de pago y valor de la hora extra."
+        data:
+          - [ "Salario mensual", "L 12,000.00" ]
+          - [ "Horas extra", "4 a L 60.00" ]
+          - [ "Bono", "L 500.00" ]
+          - [ "Anticipo", "L 1,000.00" ]
+        steps:
+          - "Entra a Control financiero → «Planilla» y abre la «Hoja de planilla»."
+          - "Marca los días que trabajó cada uno, o toca «Toda la quincena», y toca «Guardar asistencia»."
+          - "Abre a Julia y toca «Pagar»."
+          - "Escribe las 4 horas extra, y el bono con su motivo. Si tenía una meta, marca si la cumplió."
+          - "Revisa el anticipo, que ya sale restado, y elige la fecha, la forma de pago y la cuenta."
+          - "Toca «Pagar» e imprime el recibo para que lo firme."
+        sums:
+          - [ "Salario de la quincena", "12,000.00 ÷ 30 × 15", "L 6,000.00" ]
+          - [ "Horas extra", "4 × L 60.00", "L 240.00" ]
+          - [ "Total ganado", "6,000.00 + 240.00 + 500.00", "L 6,740.00" ]
+          - [ "Se le entrega", "6,740.00 − 1,000.00", "L 5,740.00" ]
+        done:
+          - "El período dice «Pagado» y el anticipo «Descontado»."
+        problems:
+          - "Nadie tiene horas extra ni bonos: en la hoja marca a todos y toca «Pagar a los marcados»."
+          - "Es un trabajador de una finca: se paga en Fincas, no aquí."
+          - "No deja pagar este período: hay uno anterior sin pagar. Se pagan en orden."
+      read_profit:
+        title: "Ver cuánto ganó el negocio"
+        summary: "Lo que suma menos lo que resta en una semana, un mes o una temporada."
+        story: "En un mes se cobraron ventas por L 500,000.00. Se compró café por L 380,000.00, se pagaron L 8,000.00 a carreros y L 12,000.00 en gastos. El café en bodega y lo que falta cobrar bajaron L 60,000.00."
+        data:
+          - [ "Ventas cobradas", "L 500,000.00" ]
+          - [ "Café comprado", "L 380,000.00" ]
+          - [ "Comisiones de carreros", "L 8,000.00" ]
+          - [ "Gastos del negocio", "L 12,000.00" ]
+          - [ "Café en bodega y por cobrar", "Bajó L 60,000.00" ]
+        steps:
+          - "Entra a Control financiero → «Utilidad» y elige el mes."
+          - "En «Qué contar» deja encendido lo que quieres ver, o toca «Todo», «Sin préstamos» o «Solo café»."
+          - "Compara lo que suma con lo que resta."
+          - "Si un número te extraña, toca «Ver de dónde sale»: abre la lista de donde viene."
+        sums:
+          - [ "Suma", "500,000.00", "L 500,000.00" ]
+          - [ "Resta", "380,000.00 + 8,000.00 + 12,000.00 + 60,000.00", "L 460,000.00" ]
+          - [ "Utilidad", "500,000.00 − 460,000.00", "L 40,000.00" ]
+        done:
+          - "Puedes decir de dónde sale cada número."
+        problems:
+          - "Sale pérdida en un mes en que se prestó mucho: toca «Sin préstamos» para ver solo lo demás."
+          - "Avisa que hay compras sin precio: cuentan como cero hasta que se les ponga."
+          - "No es lo mismo que el dinero en caja: el café que está en bodega también cuenta, a lo que costó."
+      purchases_report:
+        title: "Saber a quién se le compró más"
+        summary: "Un reporte de compras por productor, con el período que quieras, para verlo o bajarlo a Excel."
+        story: "Se quiere saber qué productores vendieron más este mes. Rosa Ejemplo vendió 5,000 lb netas y Carlos Ejemplo 3,750."
+        data:
+          - [ "Reporte", "Compras" ]
+          - [ "Período", "Este mes" ]
+          - [ "Agrupar por", "Productor" ]
+        steps:
+          - "Entra a Reportería y elige el reporte de compras."
+          - "En «Período» elige este mes."
+          - "En «Agrupar por» elige el productor y toca «Aplicar»."
+          - "Toca el encabezado de una columna de la tabla para ordenar por ella."
+          - "Para llevártelo, toca «Exportar a Excel (CSV)» o «Imprimir»."
+        sums:
+          - [ "Quintales de Rosa", "5,000 ÷ 125", "40 QQ" ]
+          - [ "Quintales de Carlos", "3,750 ÷ 125", "30 QQ" ]
+        done:
+          - "La tabla tiene una fila por productor."
+          - "Cada cifra de arriba dice si subió o bajó contra el período anterior."
+        problems:
+          - "No sale nada: prueba con otro período o quita algún filtro."
+          - "No encuentras el reporte de compras: hace falta permiso para ver Compras."
+      save_a_report:
+        title: "Guardar un reporte que usas seguido"
+        summary: "Se arma una vez y después se abre con un toque."
+        story: "Cada lunes se revisan las ventas que faltan por cobrar."
+        steps:
+          - "Entra a Reportería y en «Reportes sugeridos» elige «Ventas por cobrar (las más viejas primero)»."
+          - "Cambia los filtros que quieras y toca «Aplicar»."
+          - "Toca «Guardar filtros», escribe un nombre como «Cobros del lunes» y toca «Guardar»."
+          - "El otro lunes, elígelo en «Mis filtros»."
+        done:
+          - "El reporte guardado sale en «Mis filtros» y se abre con los datos de ese día."
+        problems:
+          - "Otra persona no lo ve: cada quien tiene sus propios filtros."
+          - "Lo quieres con otros filtros: ármalo, guárdalo con otro nombre y borra el anterior."
+      money_report:
+        title: "Ver en qué entró y salió el dinero"
+        summary: "Todo el dinero del mes, separado por de dónde vino y a dónde fue."
+        story: "En el mes entraron L 420,000.00 y salieron L 395,000.00. Se quiere saber en qué."
+        data:
+          - [ "Entró", "L 420,000.00" ]
+          - [ "Salió", "L 395,000.00" ]
+        steps:
+          - "Entra a Reportería y en «Reportes sugeridos» elige «Entradas y salidas del mes por origen»."
+          - "Mira la tabla: cada fila es un origen, como compras, ventas, préstamos o planillas."
+          - "Para verlo por caja y bancos, elige «Entradas y salidas del mes por cuenta»."
+          - "Para ver un solo movimiento, quita el agrupado y busca la persona o la descripción."
+        sums:
+          - [ "Diferencia del mes", "420,000.00 − 395,000.00", "L 25,000.00" ]
+        done:
+          - "Sabes de dónde vino el dinero y en qué se fue."
+        problems:
+          - "Un abono no sale: si se pagó con café o se descontó en una planilla, no movió dinero."
+          - "La diferencia no es la utilidad: no cuenta el café en bodega ni lo que falta por cobrar."
+  manuals:
+    show:
+      title: "Manual de usuario"
+      help: "Cómo hacer cada cosa en el sistema, paso a paso y con ejemplos. Solo ves lo que puedes usar."
+      print: "Imprimir todo"
+      search: "Buscar en el manual"
+      placeholder: "Por ejemplo: abono, anular, carrero"
+      submit: "Buscar"
+  manual_sections:
+    show:
+      title: "Manual: %{section}"
+      print: "Imprimir este módulo"
+  manual_tasks:
+    show:
+      open: "Abrir la pantalla"
+      print: "Imprimir"
+      more: "Más sobre estas pantallas"
+  manual_prints:
+    show:
+      title: "Manual de usuario"
+      crumb: "Imprimir"
+      contents: "Contenido"
+      help: "Para guardarlo en PDF, toca «Imprimir» y elige «Guardar como PDF» en vez de la impresora."
+      print: "Imprimir"
   help_guides:
     ui:
+      manual: "Ver el manual de usuario"
       label: "Guía de ayuda"
       open: "Ayuda: %{title}"
       eyebrow: "Guía de ayuda"
@@ -7745,6 +8954,45 @@ es:
           tips:
             - "Es una referencia del mercado, con unos minutos de retraso. No cambia el precio de las compras, que se escribe en cada una."
             - "Si dice que no está disponible, el servicio de la bolsa no respondió; vuelve a intentar más tarde."
+      manuals:
+        show:
+          title: "Manual de usuario"
+          summary: "Cómo hacer cada cosa en el sistema, con ejemplos, y la guía de cada pantalla."
+          steps:
+            - "Escribe una palabra en «Buscar en el manual», por ejemplo «abono»: los resultados salen mientras escribes."
+            - "En «Paso a paso», abre una tarea para verla de principio a fin con un ejemplo."
+            - "En «Cada pantalla, por módulo», entra a un módulo para ver la guía de cada una de sus pantallas."
+            - "Toca «Imprimir todo» para sacarlo en papel o guardarlo en PDF."
+          tips:
+            - "Solo sale lo que tienes permiso de usar."
+            - "Las guías son las mismas del botón «?» de cada pantalla."
+      manual_sections:
+        show:
+          title: "Un módulo del manual"
+          summary: "Las tareas paso a paso de un módulo y la guía de cada una de sus pantallas."
+          steps:
+            - "Abre una tarea para verla con su ejemplo."
+            - "Toca el nombre de una pantalla para ver su guía, y tócalo otra vez para cerrarla."
+            - "Toca «Imprimir este módulo» para sacar solo esta parte."
+      manual_tasks:
+        show:
+          title: "Una tarea del manual"
+          summary: "Una tarea de principio a fin, con un ejemplo y sus cuentas."
+          steps:
+            - "Lee el ejemplo y sigue los pasos."
+            - "Toca «Abrir la pantalla» para hacerlo con tus datos."
+            - "Abajo están las guías de las pantallas que se usan."
+          tips:
+            - "Los datos del ejemplo son inventados: no los escribas en el sistema."
+      manual_prints:
+        show:
+          title: "Imprimir el manual"
+          summary: "El manual completo, o un solo módulo, listo para papel o PDF."
+          steps:
+            - "Toca «Imprimir»."
+            - "Para guardarlo en PDF, elige «Guardar como PDF» en vez de la impresora."
+          tips:
+            - "Completo son muchas páginas: para imprimir solo un módulo, entra a él desde el manual."
       dashboard:
         show:
           title: "Inicio"

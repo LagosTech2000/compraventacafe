@@ -1,0 +1,25 @@
+<% content_for :title, t(".title") %>
+<div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+  <div class="min-w-0">
+    <h1 class="text-2xl font-bold"><%= t(".title") %></h1>
+    <p class="mt-1 max-w-2xl text-sm text-ink-muted"><%= t(".help") %></p>
+  </div>
+  <%= link_to manual_print_path, class: "btn" do %><%= icon(:print, css: "size-4") %> <%= t(".print") %><% end %>
+</div>
+
+<div data-controller="live-filter">
+  <%= form_with url: manual_path, method: :get, role: "search",
+        data: { live_filter_target: "form", turbo_frame: "manual-content", turbo_action: "replace",
+                action: "input->live-filter#type change->live-filter#change" } do |form| %>
+    <div class="flex flex-wrap items-end gap-2">
+      <div class="min-w-0 flex-1">
+        <%= form.label :q, t(".search"), class: "field-label" %>
+        <%= form.search_field :q, value: @query, maxlength: Manual::MAX_QUERY, placeholder: t(".placeholder"), autocomplete: "off", class: "field-input" %>
+      </div>
+      <%= form.button t(".submit"), name: nil, class: "btn", data: { live_filter_target: "submit" } %>
+    </div>
+  <% end %>
+  <%= turbo_frame_tag "manual-content", target: "_top", class: "mt-6 block" do %>
+    <%= render @results ? "results" : "index" %>
+  <% end %>
+</div>

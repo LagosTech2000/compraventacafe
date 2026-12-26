@@ -1,0 +1,20 @@
+<% content_for :title, @task.title %>
+<div class="mx-auto max-w-4xl">
+  <%= render "shared/breadcrumbs", crumbs: [ [ t("manuals.show.title"), manual_path ], [ AppModule.human_name(@task.section), manual_section_path(@task.section) ], [ @task.title ] ] %>
+  <article class="clay p-5 sm:p-8">
+    <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
+      <h1 class="min-w-0 text-2xl font-bold"><%= @task.title %></h1>
+      <div class="flex flex-wrap gap-2 print:hidden">
+        <%= link_to t(".open"), public_send(@task.route), class: "btn btn-primary" %>
+        <div data-controller="print"><button type="button" class="btn" data-action="print#print"><%= t(".print") %></button></div>
+      </div>
+    </div>
+    <%= render "manuals/task", task: @task %>
+  </article>
+  <section class="mt-6 print:hidden">
+    <h2 class="mb-3 text-lg font-semibold"><%= t(".more") %></h2>
+    <div class="grid gap-2">
+      <% @task.entry.guides.each do |key| %><%= render "manuals/guide", guide: Manual::Guide.new(key:, guide: HelpGuide.new("help_guides.#{key}")) %><% end %>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,17 @@
+<%# The tasks first (what people come for), then every module. %>
+<% @manual.sections.select { it.tasks.any? }.each do |section| %>
+  <section class="mb-8" aria-labelledby="manual-tasks-<%= section.key %>">
+    <h2 id="manual-tasks-<%= section.key %>" class="mb-3 text-lg font-semibold"><%= t("manual.tasks_of", section: section.name) %></h2>
+    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"><%= render partial: "manuals/task_card", collection: section.tasks, as: :task %></div>
+  </section>
+<% end %>
+<h2 class="mb-3 text-lg font-semibold"><%= t("manual.screens_by_module") %></h2>
+<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+  <% @manual.sections.each do |section| %>
+    <%= link_to manual_section_path(section.key), class: "tile flex items-center gap-3" do %>
+      <span class="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-primary"><%= icon(section.icon) %></span>
+      <span class="min-w-0"><span class="block font-semibold"><%= section.name %></span>
+        <span class="block text-sm text-ink-muted"><%= t("manual.guides", count: section.guides.size) %></span></span>
+    <% end %>
+  <% end %>
+</div>

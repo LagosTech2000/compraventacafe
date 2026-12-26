@@ -24,6 +24,12 @@ Rails.application.routes.draw do
   resource :coffee_market, only: :show
   # The home page's pending work in detail, with the way to solve each.
   resource :pending_work, only: :show, controller: "pending_work"
+  # The user manual (Fernando, 2026-12-26): its index and search, a module, a task with its example, and to print.
+  resource :manual, only: :show do
+    resources :sections, only: :show, controller: "manual_sections"
+    resources :tasks, only: :show, controller: "manual_tasks"
+    resource :print, only: :show, controller: "manual_prints"
+  end
   # What a searchable picker finds as the user types (JSON, PickerSearch).
   get "picker_search/:kind", to: "picker_searches#show", as: :picker_search, defaults: { format: :json }
   # A person's panel, opened by putting a finger on the reader (Fernando,

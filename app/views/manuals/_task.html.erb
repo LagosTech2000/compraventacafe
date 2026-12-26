@@ -1,0 +1,53 @@
+<%# A task and its example: on screen (manual_tasks/show) and on paper. %>
+<p class="text-ink-muted"><%= task.summary %></p>
+<% if task.before.any? %>
+  <h3 class="mt-6 font-semibold break-after-avoid"><%= t("manual.task.before") %></h3>
+  <ul class="mt-2 list-disc space-y-1 pl-5 text-sm"><% task.before.each do |text| %><li><%= text %></li><% end %></ul>
+<% end %>
+
+<section class="mt-6 rounded-xl border border-primary/40 bg-primary-soft p-4 break-inside-avoid" data-manual-example>
+  <h3 class="font-semibold"><%= t("manual.task.example") %></h3>
+  <p class="mt-1 text-sm"><%= task.story %></p>
+  <% if task.data.any? %>
+    <dl class="mt-3 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
+      <% task.data.each do |field, value| %>
+        <div class="flex justify-between gap-3 border-b border-primary/20 pb-1"><dt class="text-ink-muted"><%= field %></dt><dd class="text-right font-medium"><%= value %></dd></div>
+      <% end %>
+    </dl>
+  <% end %>
+  <p class="mt-3 text-xs text-ink-muted"><%= t("manual.made_up") %></p>
+</section>
+
+<h3 class="mt-6 font-semibold break-after-avoid"><%= t("help_guides.ui.steps") %></h3>
+<ol class="mt-3 space-y-3">
+  <% task.steps.each.with_index(1) do |step, number| %>
+    <li class="flex gap-3 text-sm break-inside-avoid">
+      <span class="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-on-primary print:text-ink print:ring-1 print:ring-ink-muted"><%= number %></span>
+      <span class="pt-0.5"><%= step %></span>
+    </li>
+  <% end %>
+</ol>
+
+<% if task.sums.any? %>
+  <h3 class="mt-6 mb-2 font-semibold break-after-avoid"><%= t("manual.task.sums") %></h3>
+  <div class="overflow-x-auto panel break-inside-avoid">
+    <table class="data-table">
+      <thead><tr><th><%= t("manual.task.what") %></th><th><%= t("manual.task.how") %></th><th class="text-right"><%= t("manual.task.result") %></th></tr></thead>
+      <tbody>
+        <% task.sums.each do |what, how, result| %>
+          <tr><td class="font-medium"><%= what %></td><td><%= how %></td><td class="text-right font-semibold whitespace-nowrap tabular-nums"><%= result %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+
+<% { done: task.done, problems: task.problems }.each do |part, items| %>
+  <% next if items.empty? %>
+  <h3 class="mt-6 font-semibold break-after-avoid"><%= t("manual.task.#{part}") %></h3>
+  <ul class="mt-2 grid gap-1.5 text-sm">
+    <% items.each do |text| %>
+      <li class="flex items-start gap-2"><%= icon(part == :done ? :check : :info, css: "size-5 shrink-0 #{part == :done ? "text-success" : "text-primary"}") %> <span><%= text %></span></li>
+    <% end %>
+  </ul>
+<% end %>
